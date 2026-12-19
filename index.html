@@ -327,6 +327,33 @@
       padding-top: 5px;
     }
 
+    /* Extra Multi-Town Quick Links */
+    .sub-links {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.71rem;
+      color: var(--muted);
+    }
+    .sub-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.70rem;
+    }
+    .sub-link-chip:hover {
+      border-color: var(--cwa-fg);
+      color: #fff;
+    }
+
     /* Optional Notes Toggle */
     .note-toggle {
       margin-top: 8px;
@@ -371,7 +398,7 @@
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
       <div class="rule-banner" id="priorityRule">
-        每站同步顯示「中央氣象署（高海拔優先取風景區／國家公園／森林遊樂區專區）」與「Google 天氣」；點擊任一區塊可直接另開官方網頁比對。
+        全數 28 站皆已綁定中央氣象署精準鄉鎮／專區連結；點擊右側 Google 天氣會自動帶入當天日期直接查詢。
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </header>
@@ -391,7 +418,7 @@
     <div class="cards" id="cards"></div>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 點擊任一來源區塊可直接開啟官網／Google 比對
+      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 72 小時內將自動升級為 CWA 逐 3 小時預報
     </footer>
   </div>
 
@@ -400,45 +427,100 @@
     let activeDayIdx = 0;
     let activeRisk = 'all';
 
-    // 高海拔站點直達 CWA 官方對應專頁（原鄉部落／國家森林遊樂區／國家公園）
+    // 全數 28 站皆為經中央氣象署官網驗證之精準地點網址（TID 鄉鎮代碼 / PID 育樂專區代碼）
+    // 備註：CWA 官網本身不支援透過網址參數指定預選日期，進入後請於「72小時預報」或「一週預報」檢視當日
     const CWA_URL_MAP = {
-      d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉部落專頁' },
-      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉部落專頁' },
-      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山專頁' },
-      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加專頁' },
-      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山專頁' }
+      d1_luzhou_xizhi: {
+        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100',
+        label: 'CWA 汐止區',
+        extras: [
+          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
+          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
+        ]
+      },
+      d1_nangang: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900', label: 'CWA 南港區' },
+      d1_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
+      d1_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
+      d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉南山' },
+      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉梨山' },
+      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山' },
+      d1_puli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000802', label: 'CWA 埔里鎮' },
+      d1_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
+
+      d2_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
+      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加' },
+      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山' },
+      d2_namaxia: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403800', label: 'CWA 那瑪夏區' },
+      d2_jiaxian: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403300', label: 'CWA 甲仙區' },
+      d2_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
+
+      d3_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
+      d3_xuhai: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001333', label: 'CWA 牡丹鄉(旭海)' },
+      d3_jinlun: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001409', label: 'CWA 太麻里(金崙)' },
+      d3_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
+
+      d4_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
+      d4_yuli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001503', label: 'CWA 玉里鎮' },
+      d4_fenglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001502', label: 'CWA 鳳林鎮' },
+      d4_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
+
+      d5_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
+      d5_xiulin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001511', label: 'CWA 秀林鄉' },
+      d5_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
+      d5_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
+      d5_taipei_return: {
+        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900',
+        label: 'CWA 南港區',
+        extras: [
+          { label: '🏛️ CWA 汐止區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100' },
+          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
+          { label: '📍 Google 汐止', googleQuery: '新北市汐止區' },
+          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
+        ]
+      }
     };
 
-    const GOOGLE_QUERY_MAP = {
-      d1_luzhou_xizhi: '新北市汐止區 天氣',
-      d1_nangang: '台北市南港區 天氣',
-      d1_pinglin: '新北市坪林區 天氣',
-      d1_yilan: '宜蘭市 天氣',
-      d1_nanshan: '宜蘭縣大同鄉南山村 天氣',
-      d1_lishan: '台中市和平區梨山 天氣',
-      d1_wuling: '南投縣仁愛鄉武嶺 天氣',
-      d1_puli: '南投縣埔里鎮 天氣',
-      d1_shuili: '南投縣水里鄉 天氣',
-      d2_shuili: '南投縣水里鄉 天氣',
-      d2_tataka: '南投縣信義鄉塔塔加 天氣',
-      d2_alishan: '嘉義縣阿里山 天氣',
-      d2_namaxia: '高雄市那瑪夏區 天氣',
-      d2_jiaxian: '高雄市甲仙區 天氣',
-      d2_fangliao: '屏東縣枋寮鄉 天氣',
-      d3_fangliao: '屏東縣枋寮鄉 天氣',
-      d3_xuhai: '屏東縣牡丹鄉旭海 天氣',
-      d3_jinlun: '台東縣太麻里鄉金崙 天氣',
-      d3_taitung: '台東市 天氣',
-      d4_taitung: '台東市 天氣',
-      d4_yuli: '花蓮縣玉里鎮 天氣',
-      d4_fenglin: '花蓮縣鳳林鎮 天氣',
-      d4_hualien: '花蓮市 天氣',
-      d5_hualien: '花蓮市 天氣',
-      d5_xiulin: '花蓮縣秀林鄉和平村 天氣',
-      d5_yilan: '宜蘭市 天氣',
-      d5_pinglin: '新北市坪林區 天氣',
-      d5_taipei_return: '台北市南港區 天氣'
+    // 各站點之精準地名（點擊 Google 天氣時會自動拼上「該站日期」，例如「新北市汐止區 12月24日 天氣」）
+    const GOOGLE_PLACE_MAP = {
+      d1_luzhou_xizhi: '新北市汐止區',
+      d1_nangang: '台北市南港區',
+      d1_pinglin: '新北市坪林區',
+      d1_yilan: '宜蘭市',
+      d1_nanshan: '宜蘭縣大同鄉南山村',
+      d1_lishan: '台中市和平區梨山',
+      d1_wuling: '南投縣仁愛鄉武嶺',
+      d1_puli: '南投縣埔里鎮',
+      d1_shuili: '南投縣水里鄉',
+      d2_shuili: '南投縣水里鄉',
+      d2_tataka: '南投縣信義鄉塔塔加',
+      d2_alishan: '嘉義縣阿里山',
+      d2_namaxia: '高雄市那瑪夏區',
+      d2_jiaxian: '高雄市甲仙區',
+      d2_fangliao: '屏東縣枋寮鄉',
+      d3_fangliao: '屏東縣枋寮鄉',
+      d3_xuhai: '屏東縣牡丹鄉旭海',
+      d3_jinlun: '台東縣太麻里鄉金崙',
+      d3_taitung: '台東市',
+      d4_taitung: '台東市',
+      d4_yuli: '花蓮縣玉里鎮',
+      d4_fenglin: '花蓮縣鳳林鎮',
+      d4_hualien: '花蓮市',
+      d5_hualien: '花蓮市',
+      d5_xiulin: '花蓮縣秀林鄉和平村',
+      d5_yilan: '宜蘭市',
+      d5_pinglin: '新北市坪林區',
+      d5_taipei_return: '台北市南港區'
     };
+
+    function formatZhDate(isoDate) {
+      const parts = (isoDate || '').split('-');
+      if (parts.length === 3) {
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        return { full: `${m}月${d}日`, short: `${m}/${d}` };
+      }
+      return { full: '', short: '' };
+    }
 
     function getCwaLink(stop) {
       return CWA_URL_MAP[stop.id] || {
@@ -447,9 +529,15 @@
       };
     }
 
-    function getGoogleWeatherUrl(stop) {
-      const q = GOOGLE_QUERY_MAP[stop.id] || `${stop.county || ''}${stop.name} 天氣`;
+    function buildGoogleUrl(placeText, isoDate) {
+      const dtInfo = formatZhDate(isoDate);
+      const q = dtInfo.full ? `${placeText} ${dtInfo.full} 天氣` : `${placeText} 天氣`;
       return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    }
+
+    function getGoogleWeatherUrl(stop, isoDate) {
+      const place = GOOGLE_PLACE_MAP[stop.id] || `${stop.county || ''}${stop.name}`;
+      return buildGoogleUrl(place, isoDate);
     }
 
     function riskDot(risk) {
@@ -488,6 +576,7 @@
 
     function renderDay() {
       const day = weatherData.days[activeDayIdx];
+      const dtInfo = formatZhDate(day.date);
       document.getElementById('daySummary').textContent = `${day.label}｜${day.summary}`;
       const container = document.getElementById('cards');
       container.innerHTML = '';
@@ -507,7 +596,7 @@
         const isCwaPrimary = st.sourceType === 'cwa';
         const isGooglePrimary = st.sourceType === 'google';
         const cwaLink = getCwaLink(st);
-        const googleUrl = getGoogleWeatherUrl(st);
+        const googleUrl = getGoogleWeatherUrl(st, day.date);
         const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
 
         const cwaTempHtml = cwa
@@ -526,7 +615,17 @@
         const gglSubHtml = ggl
           ? `<div class="box-wx">${ggl.wx || '—'}${ggl.pop != null ? ` · ☔${ggl.pop}%` : ''}${ggl.rh != null ? ` · 💧${ggl.rh}%` : ''}</div>
              <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}</div>`
-          : `<div class="box-meta">點擊下方直接搜尋比對</div>`;
+          : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
+
+        let extrasHtml = '';
+        if (cwaLink.extras && cwaLink.extras.length) {
+          const chips = cwaLink.extras.map(ex => {
+            const href = ex.googleQuery ? buildGoogleUrl(ex.googleQuery, day.date) : ex.url;
+            const txt = ex.googleQuery && dtInfo.short ? `${ex.label} ${dtInfo.short}` : ex.label;
+            return `<a class="sub-link-chip" href="${href}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>`;
+          }).join('');
+          extrasHtml = `<div class="sub-links"><span>同站其他地點：</span>${chips}</div>`;
+        }
 
         card.innerHTML = `
           <div class="card-top">
@@ -563,9 +662,11 @@
                 ${gglTempHtml}
                 ${gglSubHtml}
               </div>
-              <div class="link-cta"><span>Google 網頁比對</span><span>↗</span></div>
+              <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
             </a>
           </div>
+
+          ${extrasHtml}
 
           <button class="note-toggle" type="button">
             <span>🛣️ 地形提醒與來源備註</span>
