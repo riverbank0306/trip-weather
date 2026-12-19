@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本
+2026/12/24 - 12/28 環島天氣自動更新腳本（抗 429 額度保護版）
 優先順序：
-  1. 中央氣象署（CWA）官方預報：
-     - 高海拔站點優先比對 CWA 育樂 File API（登山 F-B0053-035/033、國家公園 F-B0053-039、國家風景區 F-B0053-045、國家森林遊樂區 F-B0053-057）
+  1. 中央氣象署（CWA）官方預報（完全免費、每次排程皆更新）：
+     - 高海拔站點優先比對 CWA 育樂 File API（登山 F-B0053-035/033、國家公園 F-B0053-039、國家風景區 F-B0053-045、森林遊樂區 F-B0053-057）
      - 一般鄉鎮比對 CWA 縣市鄉鎮 REST API（3天逐3小時 → 1週鄉鎮預報）
-  2. Google 天氣（Google Maps Platform Weather API：forecast/days:lookup、必要時 forecast/hours:lookup）→ CWA 尚未涵蓋時為主，並全程提供雙平台比對
-  3. 離線基準備份（僅在兩組 API Key 皆未設定或均呼叫失敗時保留）
+  2. Google 天氣（Google Maps Platform Weather API）：
+     - 內建冷卻保護（預設每 10 小時最多抓取 1 次，每日最多 42 次請求，遠低於 Demo Key 每日 100 次上限）
+     - 若遇 HTTP 429 立即中止剩餘座標請求，並自動保留上一輪已抓到的 Google 數據，絕不清空畫面
+  3. 離線基準備份（僅在兩組來源皆無資料時保留）
 """
 
 from __future__ import annotations
@@ -30,7 +32,6 @@ CWA_FILE_BASE = "https://opendata.cwa.gov.tw/fileapi/v1/opendataapi"
 GOOGLE_DAYS_URL = "https://weather.googleapis.com/v1/forecast/days:lookup"
 GOOGLE_HOURS_URL = "https://weather.googleapis.com/v1/forecast/hours:lookup"
 
-# 縣市對應之 CWA 鄉鎮預報資料集代碼（REST API）
 COUNTY_DATASETS = {
     "宜蘭縣": {"3d": "F-D0047-001", "7d": "F-D0047-003"},
     "南投縣": {"3d": "F-D0047-021", "7d": "F-D0047-023"},
@@ -44,7 +45,6 @@ COUNTY_DATASETS = {
     "臺中市": {"3d": "F-D0047-073", "7d": "F-D0047-075"},
 }
 
-# CWA 育樂天氣預報資料集（經官網確認屬 rawData / File API，須走 /fileapi/v1/opendataapi/）
 CWA_RECREATION_DATASETS = {
     "F-B0053-035": {"gran": "3d", "label": "中央氣象署・登山逐3小時"},
     "F-B0053-033": {"gran": "7d", "label": "中央氣象署・登山一週日夜"},
@@ -455,36 +455,36 @@ ITINERARY = [
 ]
 
 
-def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None]:
+def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, int | None]:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.1 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/1.2 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read().decode("utf-8", errors="replace"), None
+            return resp.read().decode("utf-8", errors="replace"), None, getattr(resp, "status", 200)
     except urllib.error.HTTPError as exc:
         body = ""
         try:
             body = exc.read().decode("utf-8", errors="ignore")[:180]
         except Exception:
             pass
-        return None, f"HTTP {exc.code}: {body}"
+        return None, f"HTTP {exc.code}: {body}", exc.code
     except Exception as exc:
-        return None, str(exc)
+        return None, str(exc), None
 
 
-def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, str | None]:
-    raw, err = http_get_text(url, timeout=timeout)
+def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, str | None, int | None]:
+    raw, err, code = http_get_text(url, timeout=timeout)
     if err or raw is None:
-        return None, err
+        return None, err, code
     try:
-        return json.loads(raw), None
+        return json.loads(raw), None, code
     except Exception as exc:
-        return None, f"JSON decode error: {exc}"
+        return None, f"JSON decode error: {exc}", code
 
 
 def parse_iso(ts: str) -> dt.datetime | None:
@@ -496,6 +496,16 @@ def parse_iso(ts: str) -> dt.datetime | None:
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=TZ_TW)
         return parsed.astimezone(TZ_TW)
+    except ValueError:
+        return None
+
+
+def parse_cst_stamp(ts: str | None) -> dt.datetime | None:
+    if not ts:
+        return None
+    try:
+        clean = ts.replace(" CST", "").strip()
+        return dt.datetime.strptime(clean, "%Y-%m-%d %H:%M").replace(tzinfo=TZ_TW)
     except ValueError:
         return None
 
@@ -526,7 +536,6 @@ def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | No
 
 
 def normalize_cwa_locations(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    """支援 CWA REST API (records.Locations) 與 File API (cwaopendata.Dataset.Locations)。"""
     result: list[dict[str, Any]] = []
 
     records = payload.get("records")
@@ -549,7 +558,6 @@ def normalize_cwa_locations(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def parse_cwa_xml_locations(xml_text: str) -> list[dict[str, Any]]:
-    """將 CWA File API XML 轉換為與 JSON 相同結構之 Location dict 清單。"""
     def strip_ns(tag: str) -> str:
         return tag.split("}", 1)[-1] if "}" in tag else tag
 
@@ -597,7 +605,6 @@ def parse_cwa_xml_locations(xml_text: str) -> list[dict[str, Any]]:
 def parse_cwa_location_record(
     loc_obj: dict[str, Any], target_dt: dt.datetime, granularity: str
 ) -> dict[str, Any] | None:
-    """從單一 CWA Location 物件抽取最接近 target_dt 的預報數值。"""
     elements = _as_list(loc_obj.get("WeatherElement") or loc_obj.get("weatherElement"))
     if not elements:
         return None
@@ -719,9 +726,8 @@ def _to_int(v: Any) -> int | None:
 
 
 def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, Any]], str | None]:
-    """透過 CWA File API 抓取育樂天氣預報（先試 JSON，失敗則自動回退解析 XML）。"""
     url_json = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
-    raw, err = http_get_text(url_json, timeout=35)
+    raw, err, _ = http_get_text(url_json, timeout=35)
     if not err and raw:
         stripped = raw.lstrip()
         if stripped.startswith("{"):
@@ -740,7 +746,7 @@ def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, 
                 pass
 
     url_xml = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=XML"
-    raw_xml, err_xml = http_get_text(url_xml, timeout=35)
+    raw_xml, err_xml, _ = http_get_text(url_xml, timeout=35)
     if err_xml or not raw_xml:
         return [], f"{ds_id}: {err_xml or err}"
     try:
@@ -750,14 +756,13 @@ def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, 
 
 
 def fetch_cwa_all(api_key: str) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
-    """抓取所有需要的 CWA 縣市鄉鎮（REST API）與育樂專區（File API）預報資料集。"""
     cache: dict[str, list[dict[str, Any]]] = {}
     errors: list[str] = []
 
     for ds in COUNTY_DATASETS.values():
         for ds_id in (ds["3d"], ds["7d"]):
             url = f"{CWA_REST_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
-            data, err = http_get_json(url)
+            data, err, _ = http_get_json(url)
             if err or not data:
                 errors.append(f"{ds_id}: {err}")
                 continue
@@ -778,11 +783,6 @@ def lookup_cwa_for_stop(
     stop: dict[str, Any],
     target_dt: dt.datetime,
 ) -> dict[str, Any] | None:
-    """
-    查詢單一站點的 CWA 資料：
-    1. 若有設定 recreation_lookups（高海拔風景區／國家公園／森林遊樂區／登山），優先依序查詢
-    2. 否則查詢 縣市鄉鎮三天3小時 → 縣市鄉鎮一週預報
-    """
     for ds_id, keywords in stop.get("recreation_lookups") or []:
         meta = CWA_RECREATION_DATASETS.get(ds_id)
         if not meta:
@@ -828,7 +828,8 @@ def fetch_google_weather_for_coords(
     lon: float,
     needed_dates: set[dt.date],
     now_tw: dt.datetime,
-) -> tuple[dict[str, Any], list[str]]:
+) -> tuple[dict[str, Any], list[str], bool]:
+    """回傳 (bundle, errors, quota_exceeded)"""
     errors: list[str] = []
     days_by_date: dict[str, dict[str, Any]] = {}
     hours_by_key: dict[str, dict[str, Any]] = {}
@@ -847,7 +848,10 @@ def fetch_google_weather_for_coords(
         }
         if day_page_token:
             q_days["pageToken"] = day_page_token
-        data, err = http_get_json(f"{GOOGLE_DAYS_URL}?{urllib.parse.urlencode(q_days)}")
+        data, err, code = http_get_json(f"{GOOGLE_DAYS_URL}?{urllib.parse.urlencode(q_days)}")
+        if code == 429:
+            errors.append(f"HTTP 429 Quota exceeded at ({lat},{lon}); aborting remaining Google calls and keeping cached data.")
+            return {"days": days_by_date, "hours": hours_by_key}, errors, True
         if err or not data:
             errors.append(f"days({lat},{lon}): {err}")
             break
@@ -876,7 +880,7 @@ def fetch_google_weather_for_coords(
         if not day_page_token:
             break
 
-    fetch_hourly = os.environ.get("GOOGLE_FETCH_HOURLY", "auto").lower()
+    fetch_hourly = os.environ.get("GOOGLE_FETCH_HOURLY", "false").lower()
     max_hourly_horizon = 240 if fetch_hourly == "true" else 72
     if fetch_hourly != "false":
         max_needed_hours = 0
@@ -902,7 +906,10 @@ def fetch_google_weather_for_coords(
                 }
                 if page_token:
                     q["pageToken"] = page_token
-                hdata, herr = http_get_json(f"{GOOGLE_HOURS_URL}?{urllib.parse.urlencode(q)}")
+                hdata, herr, hcode = http_get_json(f"{GOOGLE_HOURS_URL}?{urllib.parse.urlencode(q)}")
+                if hcode == 429:
+                    errors.append(f"HTTP 429 Quota exceeded on hours({lat},{lon})")
+                    return {"days": days_by_date, "hours": hours_by_key}, errors, True
                 if herr or not hdata:
                     errors.append(f"hours({lat},{lon}): {herr}")
                     break
@@ -924,7 +931,7 @@ def fetch_google_weather_for_coords(
                 if not page_token:
                     break
 
-    return {"days": days_by_date, "hours": hours_by_key}, errors
+    return {"days": days_by_date, "hours": hours_by_key}, errors, False
 
 
 def lookup_google_for_stop(
@@ -967,7 +974,6 @@ def lookup_google_for_stop(
 
 
 def fmt_temp_display(rec: dict[str, Any]) -> str:
-    """區間預報優先顯示 Min–Max，單點逐時預報顯示單一溫度。"""
     mn, mx = rec.get("min_temp"), rec.get("max_temp")
     if mn is not None and mx is not None:
         lo, hi = int(round(mn)), int(round(mx))
@@ -1005,7 +1011,6 @@ def compute_risk(
     primary: dict[str, Any] | None,
     altitude_warning: bool,
 ) -> tuple[str, str]:
-    """回傳 (level: green|yellow|red, short_status)"""
     if altitude_warning:
         return "red", "無高海拔公開代碼／請點左側官網專頁覆核"
     if not primary:
@@ -1039,20 +1044,60 @@ def compute_risk(
     return "green", wx
 
 
+def _parse_cached_temp_to_rec(cached_g: dict[str, Any]) -> dict[str, Any]:
+    """將上一輪快取的 Google comparison 物件轉回內部 rec 格式以便計算燈號。"""
+    t_str = (cached_g.get("temp") or "").replace("°C", "").strip()
+    mn = mx = single = None
+    if "–" in t_str:
+        parts = t_str.split("–", 1)
+        mn, mx = _to_float(parts[0]), _to_float(parts[1])
+    elif "-" in t_str and not t_str.startswith("-"):
+        parts = t_str.split("-", 1)
+        mn, mx = _to_float(parts[0]), _to_float(parts[1])
+    else:
+        single = _to_float(t_str)
+    return {
+        "granularity": cached_g.get("granularity") or "daily",
+        "temp": single,
+        "min_temp": mn,
+        "max_temp": mx,
+        "pop": cached_g.get("pop"),
+        "rh": cached_g.get("rh"),
+        "wind_kmh": None,
+        "wx": cached_g.get("wx"),
+        "matched_window": cached_g.get("window"),
+        "is_cached": True,
+    }
+
+
 def build_data() -> dict[str, Any]:
     now_tw = dt.datetime.now(TZ_TW)
+    now_str = now_tw.strftime("%Y-%m-%d %H:%M CST")
     cwa_key = os.environ.get("CWA_API_KEY", "").strip()
     google_key = os.environ.get("GOOGLE_WEATHER_API_KEY", "").strip()
+    force_google = os.environ.get("FORCE_GOOGLE", "false").lower() == "true"
+    cooldown_hours = float(os.environ.get("GOOGLE_COOLDOWN_HOURS", "10"))
 
     baseline_by_id: dict[str, dict[str, Any]] = {}
+    prev_google_updated_at: str | None = None
     if DATA_PATH.exists():
         try:
             old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            prev_google_updated_at = (old.get("sourcesStatus") or {}).get("googleUpdatedAt")
             for d in old.get("days", []):
                 for s in d.get("stops", []):
                     baseline_by_id[s["id"]] = s
         except Exception:
             pass
+
+    cached_google_count = sum(
+        1 for s in baseline_by_id.values() if (s.get("comparison") or {}).get("google")
+    )
+    skip_google_cooldown = False
+    if google_key and not force_google and prev_google_updated_at and cached_google_count >= 20:
+        prev_dt = parse_cst_stamp(prev_google_updated_at)
+        if prev_dt and (now_tw - prev_dt).total_seconds() < cooldown_hours * 3600:
+            skip_google_cooldown = True
 
     cwa_cache: dict[str, list[dict[str, Any]]] = {}
     cwa_errors: list[str] = []
@@ -1061,7 +1106,10 @@ def build_data() -> dict[str, Any]:
 
     google_cache: dict[tuple[float, float], dict[str, Any]] = {}
     google_errors: list[str] = []
-    if google_key:
+    google_quota_hit = False
+    google_fetched_any = False
+
+    if google_key and not skip_google_cooldown:
         coord_dates: dict[tuple[float, float], set[dt.date]] = {}
         for day in ITINERARY:
             d_obj = dt.date.fromisoformat(day["date"])
@@ -1069,9 +1117,16 @@ def build_data() -> dict[str, Any]:
                 coord = (round(stop["lat"], 4), round(stop["lon"], 4))
                 coord_dates.setdefault(coord, set()).add(d_obj)
         for (lat, lon), dset in coord_dates.items():
-            bundle, errs = fetch_google_weather_for_coords(google_key, lat, lon, dset, now_tw)
-            google_cache[(lat, lon)] = bundle
+            bundle, errs, hit_429 = fetch_google_weather_for_coords(google_key, lat, lon, dset, now_tw)
+            if bundle.get("days") or bundle.get("hours"):
+                google_cache[(lat, lon)] = bundle
+                google_fetched_any = True
             google_errors.extend(errs)
+            if hit_429:
+                google_quota_hit = True
+                break
+
+    google_updated_at = now_str if (google_fetched_any and not google_quota_hit) else prev_google_updated_at
 
     output_days: list[dict[str, Any]] = []
     cwa_used_count = 0
@@ -1088,7 +1143,14 @@ def build_data() -> dict[str, Any]:
 
             cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if cwa_key else None
             coord = (round(stop["lat"], 4), round(stop["lon"], 4))
-            google_rec = lookup_google_for_stop(google_cache.get(coord), target_dt) if google_key else None
+            google_rec = lookup_google_for_stop(google_cache.get(coord), target_dt) if (google_key and not skip_google_cooldown) else None
+
+            old_stop = baseline_by_id.get(stop["id"])
+            old_google_comp = (old_stop.get("comparison") or {}).get("google") if old_stop else None
+            google_from_cache = False
+            if google_rec is None and old_google_comp:
+                google_rec = _parse_cached_temp_to_rec(old_google_comp)
+                google_from_cache = True
 
             altitude_warning = False
             source_type = "baseline"
@@ -1107,10 +1169,11 @@ def build_data() -> dict[str, Any]:
                 cwa_used_count += 1
                 source_badge = f"🏛️ {cwa_rec.get('source_label') or '中央氣象署'}"
                 if google_rec:
+                    cache_tag = "・快取保留" if google_from_cache else ""
                     source_remark = (
                         f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
                         f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）；"
-                        f"同時已比對 Google 天氣（{fmt_temp_display(google_rec)}）"
+                        f"同時已比對 Google 天氣（{fmt_temp_display(google_rec)}{cache_tag}）"
                     )
                 else:
                     source_remark = (
@@ -1126,16 +1189,18 @@ def build_data() -> dict[str, Any]:
                 source_type = "google"
                 google_used_count += 1
                 g_label = "Google 天氣・逐時" if google_rec["granularity"] == "hourly" else "Google 天氣・每日"
+                if google_from_cache:
+                    g_label += " (快取)"
                 source_badge = f"📍 {g_label}"
+                cache_note = "（因額度冷卻或 429 保護沿用上一輪數據）" if google_from_cache else ""
                 source_remark = (
-                    f"暫以 Google 天氣呈現（時段：{google_rec.get('matched_window') or '當日'}），"
+                    f"暫以 Google 天氣呈現{cache_note}（時段：{google_rec.get('matched_window') or '當日'}），"
                     "中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主"
                 )
                 if altitude_warning:
                     source_remark += " ⚠️ 注意：Google 高山網格常因平均海拔偏低而高估氣溫，不代表實測山溫"
             else:
                 fallback_used_count += 1
-                old_stop = baseline_by_id.get(stop["id"])
                 if old_stop:
                     day_stops.append(old_stop)
                     continue
@@ -1177,6 +1242,7 @@ def build_data() -> dict[str, Any]:
                         "rh": google_rec.get("rh"),
                         "window": google_rec.get("matched_window"),
                         "granularity": google_rec.get("granularity"),
+                        "cached": google_from_cache,
                     }
                     if google_rec
                     else None
@@ -1216,22 +1282,17 @@ def build_data() -> dict[str, Any]:
             }
         )
 
-    sample_google_dates: list[str] = []
-    for bundle in google_cache.values():
-        ds = sorted((bundle.get("days") or {}).keys())
-        if ds:
-            sample_google_dates = ds
-            break
-
     rec_loaded = {k: len(cwa_cache.get(k, [])) for k in CWA_RECREATION_DATASETS}
 
     return {
-        "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M CST"),
+        "updatedAt": now_str,
         "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
             "googleConfigured": bool(google_key),
-            "googleDatesSample": sample_google_dates,
+            "googleUpdatedAt": google_updated_at,
+            "googleSkippedByCooldown": skip_google_cooldown,
+            "googleQuotaHit": google_quota_hit,
             "cwaRecreationLoaded": rec_loaded,
             "cwaStopsCount": cwa_used_count,
             "cwaSpecialStopsCount": cwa_special_count,
@@ -1249,8 +1310,9 @@ def main() -> int:
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATA_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     st = result["sourcesStatus"]
+    g_mode = "COOLDOWN_SKIP" if st["googleSkippedByCooldown"] else ("HTTP_429_CACHED" if st["googleQuotaHit"] else "LIVE")
     print(
-        f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}) | "
+        f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}, GoogleMode={g_mode}) | "
         f"RecreationLoaded={st['cwaRecreationLoaded']}"
     )
     print(
