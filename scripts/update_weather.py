@@ -1,617 +1,1269 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>⛰️ 切地瓜環島即時天氣看板 (12/24–12/28)</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cwa-bg: rgba(16, 185, 129, 0.14);
-      --cwa-fg: #34d399;
-      --cwa-bd: rgba(52, 211, 153, 0.38);
-      --google-bg: rgba(59, 130, 246, 0.14);
-      --google-fg: #60a5fa;
-      --google-bd: rgba(96, 165, 250, 0.42);
-      --warn-bg: rgba(245, 158, 11, 0.16);
-      --warn-fg: #fbbf24;
-      --warn-bd: rgba(251, 191, 36, 0.45);
-      --red: #ef4444;
-      --yellow: #f59e0b;
-      --green: #22c55e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 14px 12px 48px;
-    }
-    header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 14px 12px;
-      margin-bottom: 12px;
-    }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 1.12rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-    }
-    .refresh-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .refresh-btn:active { transform: scale(0.97); }
-    .meta-line {
-      margin-top: 6px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .rule-banner {
-      margin-top: 10px;
-      padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.7);
-      border-left: 3px solid var(--cwa-fg);
-      border-radius: 8px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-    .source-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-    .pill-cwa { background: var(--cwa-bg); color: var(--cwa-fg); border-color: var(--cwa-bd); }
-    .pill-google { background: var(--google-bg); color: var(--google-fg); border-color: var(--google-bd); }
-    .pill-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+#!/usr/bin/env python3
+"""
+2026/12/24 - 12/28 環島天氣自動更新腳本
+優先順序：
+  1. 中央氣象署（CWA）官方預報：
+     - 高海拔站點優先比對 CWA 育樂 File API（登山 F-B0053-035/033、國家公園 F-B0053-039、國家風景區 F-B0053-045、國家森林遊樂區 F-B0053-057）
+     - 一般鄉鎮比對 CWA 縣市鄉鎮 REST API（3天逐3小時 → 1週鄉鎮預報）
+  2. Google 天氣（Google Maps Platform Weather API：forecast/days:lookup、必要時 forecast/hours:lookup）→ CWA 尚未涵蓋時為主，並全程提供雙平台比對
+  3. 離線基準備份（僅在兩組 API Key 皆未設定或均呼叫失敗時保留）
+"""
 
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 1 0 auto;
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-    }
-    .tab-btn.active {
-      background: #2563eb;
-      color: #fff;
-      border-color: #3b82f6;
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+TZ_TW = dt.timezone(dt.timedelta(hours=8))
+DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "weather.json"
+
+CWA_REST_BASE = "https://opendata.cwa.gov.tw/api/v1/rest/datastore"
+CWA_FILE_BASE = "https://opendata.cwa.gov.tw/fileapi/v1/opendataapi"
+GOOGLE_DAYS_URL = "https://weather.googleapis.com/v1/forecast/days:lookup"
+GOOGLE_HOURS_URL = "https://weather.googleapis.com/v1/forecast/hours:lookup"
+
+# 縣市對應之 CWA 鄉鎮預報資料集代碼（REST API）
+COUNTY_DATASETS = {
+    "宜蘭縣": {"3d": "F-D0047-001", "7d": "F-D0047-003"},
+    "南投縣": {"3d": "F-D0047-021", "7d": "F-D0047-023"},
+    "嘉義縣": {"3d": "F-D0047-029", "7d": "F-D0047-031"},
+    "屏東縣": {"3d": "F-D0047-033", "7d": "F-D0047-035"},
+    "臺東縣": {"3d": "F-D0047-037", "7d": "F-D0047-039"},
+    "花蓮縣": {"3d": "F-D0047-041", "7d": "F-D0047-043"},
+    "臺北市": {"3d": "F-D0047-061", "7d": "F-D0047-063"},
+    "高雄市": {"3d": "F-D0047-065", "7d": "F-D0047-067"},
+    "新北市": {"3d": "F-D0047-069", "7d": "F-D0047-071"},
+    "臺中市": {"3d": "F-D0047-073", "7d": "F-D0047-075"},
+}
+
+# CWA 育樂天氣預報資料集（經官網確認屬 rawData / File API，須走 /fileapi/v1/opendataapi/）
+CWA_RECREATION_DATASETS = {
+    "F-B0053-035": {"gran": "3d", "label": "中央氣象署・登山逐3小時"},
+    "F-B0053-033": {"gran": "7d", "label": "中央氣象署・登山一週日夜"},
+    "F-B0053-039": {"gran": "7d", "label": "中央氣象署・國家公園一週"},
+    "F-B0053-045": {"gran": "7d", "label": "中央氣象署・國家風景區一週"},
+    "F-B0053-057": {"gran": "7d", "label": "中央氣象署・森林遊樂區一週"},
+}
+
+ITINERARY = [
+    {
+        "date": "2026-12-24",
+        "label": "12/24 (四)",
+        "summary": "北東迎風微雨，中段過山轉晴",
+        "stops": [
+            {
+                "id": "d1_luzhou_xizhi",
+                "time": "05:00",
+                "name": "蘆洲、汐止",
+                "elevation": "平地／近山",
+                "county": "新北市",
+                "townships": ["汐止區", "蘆洲區"],
+                "lat": 25.0671,
+                "lon": 121.6615,
+                "high_altitude": False,
+                "terrain_note": "汐止偏東北迎風面，清晨降雨機率高於蘆洲",
+            },
+            {
+                "id": "d1_nangang",
+                "time": "05:30",
+                "name": "南港",
+                "elevation": "近山迎風",
+                "county": "臺北市",
+                "townships": ["南港區"],
+                "lat": 25.0547,
+                "lon": 121.6070,
+                "high_altitude": False,
+                "terrain_note": "鄰近南港山系，清晨偏涼濕度較高",
+            },
+            {
+                "id": "d1_pinglin",
+                "time": "06:30",
+                "name": "坪林",
+                "elevation": "山區",
+                "county": "新北市",
+                "townships": ["坪林區"],
+                "lat": 24.9373,
+                "lon": 121.7115,
+                "high_altitude": False,
+                "fog_prone": True,
+                "terrain_note": "北宜山區迎風地形，實溫低於平地、高濕易起霧",
+            },
+            {
+                "id": "d1_yilan",
+                "time": "07:30",
+                "name": "宜蘭",
+                "elevation": "平地",
+                "county": "宜蘭縣",
+                "townships": ["宜蘭市"],
+                "lat": 24.7570,
+                "lon": 121.7530,
+                "high_altitude": False,
+                "terrain_note": "東北季風迎風面，留意局部短暫雨",
+            },
+            {
+                "id": "d1_nanshan",
+                "time": "10:00",
+                "name": "南山",
+                "elevation": "1,200m",
+                "county": "宜蘭縣",
+                "townships": ["大同鄉"],
+                "lat": 24.4426,
+                "lon": 121.3802,
+                "high_altitude": True,
+                "fog_prone": True,
+                "terrain_note": "中海拔迎風山谷易起霧與低溫；CWA Open Data 無原鄉部落公開代碼，請點擊左側按鈕直達 CWA「原鄉部落-南山」專頁查核",
+            },
+            {
+                "id": "d1_lishan",
+                "time": "12:00",
+                "name": "梨山",
+                "elevation": "1,950m",
+                "county": "臺中市",
+                "townships": ["和平區"],
+                "recreation_lookups": [
+                    ("F-B0053-045", ["梨山遊客中心", "梨山"]),
+                ],
+                "lat": 24.2547,
+                "lon": 121.2494,
+                "high_altitude": True,
+                "terrain_note": "高海拔山區；優先抓取 CWA 國家風景區「參山國家風景區(梨山遊客中心)」，點擊左側可直達 CWA「原鄉部落-梨山」專頁",
+            },
+            {
+                "id": "d1_wuling",
+                "time": "13:30",
+                "name": "武嶺",
+                "elevation": "3,275m",
+                "county": "南投縣",
+                "townships": ["仁愛鄉"],
+                "recreation_lookups": [
+                    ("F-B0053-035", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
+                    ("F-B0053-033", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
+                    ("F-B0053-057", ["合歡山國家森林遊樂區", "合歡山"]),
+                ],
+                "lat": 24.1370,
+                "lon": 121.2757,
+                "high_altitude": True,
+                "fog_prone": True,
+                "terrain_note": "高山午後易起霧與強陣風；優先抓取 CWA 登山／合歡山森林遊樂區預報（Google 網格常偏高僅供參考）",
+            },
+            {
+                "id": "d1_puli",
+                "time": "16:00",
+                "name": "埔里",
+                "elevation": "450m",
+                "county": "南投縣",
+                "townships": ["埔里鎮"],
+                "lat": 23.9663,
+                "lon": 120.9675,
+                "high_altitude": False,
+                "terrain_note": "背風盆地天氣相對穩定，但日夜溫差顯著",
+            },
+            {
+                "id": "d1_shuili",
+                "time": "19:00",
+                "name": "水里",
+                "elevation": "河谷",
+                "county": "南投縣",
+                "townships": ["水里鄉"],
+                "lat": 23.8126,
+                "lon": 120.8551,
+                "high_altitude": False,
+                "terrain_note": "入夜後輻射冷卻降溫快",
+            },
+        ],
+    },
+    {
+        "date": "2026-12-25",
+        "label": "12/25 (五)",
+        "summary": "中南晴暖，入夜冷空氣南下",
+        "stops": [
+            {
+                "id": "d2_shuili",
+                "time": "06:00",
+                "name": "水里",
+                "elevation": "河谷",
+                "county": "南投縣",
+                "townships": ["水里鄉"],
+                "lat": 23.8126,
+                "lon": 120.8551,
+                "high_altitude": False,
+                "fog_prone": True,
+                "terrain_note": "清晨接近當日低溫，留意河谷晨霧",
+            },
+            {
+                "id": "d2_tataka",
+                "time": "08:00",
+                "name": "塔塔加",
+                "elevation": "2,610m",
+                "county": "南投縣",
+                "townships": ["信義鄉"],
+                "recreation_lookups": [
+                    ("F-B0053-039", ["塔塔加遊客中心", "塔塔加"]),
+                    ("F-B0053-035", ["塔塔加", "鹿林山", "麟趾山", "玉山前峰"]),
+                    ("F-B0053-033", ["塔塔加", "鹿林山", "麟趾山", "玉山前峰"]),
+                ],
+                "lat": 23.4875,
+                "lon": 120.8886,
+                "high_altitude": True,
+                "terrain_note": "高海拔鞍部；優先抓取 CWA 國家公園「玉山國家公園塔塔加遊客中心」專區預報",
+            },
+            {
+                "id": "d2_alishan",
+                "time": "09:00",
+                "name": "阿里山",
+                "elevation": "2,200m",
+                "county": "嘉義縣",
+                "townships": ["阿里山鄉"],
+                "recreation_lookups": [
+                    ("F-B0053-057", ["阿里山國家森林遊樂區", "阿里山"]),
+                    ("F-B0053-035", ["大塔山", "祝山", "阿里山"]),
+                    ("F-B0053-033", ["大塔山", "祝山", "阿里山"]),
+                ],
+                "lat": 23.5103,
+                "lon": 120.8038,
+                "high_altitude": True,
+                "terrain_note": "優先抓取 CWA「阿里山國家森林遊樂區」專區預報，比全鄉平均網格更貼近遊樂區實溫",
+            },
+            {
+                "id": "d2_namaxia",
+                "time": "11:00",
+                "name": "那瑪夏",
+                "elevation": "500–800m",
+                "county": "高雄市",
+                "townships": ["那瑪夏區"],
+                "lat": 23.2683,
+                "lon": 120.7192,
+                "high_altitude": False,
+                "terrain_note": "山區河谷背風側，白天相對穩定",
+            },
+            {
+                "id": "d2_jiaxian",
+                "time": "16:00",
+                "name": "甲仙",
+                "elevation": "淺山河谷",
+                "county": "高雄市",
+                "townships": ["甲仙區"],
+                "lat": 23.0811,
+                "lon": 120.5886,
+                "high_altitude": False,
+                "terrain_note": "16:00 後山谷轉涼速度加快",
+            },
+            {
+                "id": "d2_fangliao",
+                "time": "20:00",
+                "name": "枋寮",
+                "elevation": "沿海",
+                "county": "屏東縣",
+                "townships": ["枋寮鄉"],
+                "lat": 22.3652,
+                "lon": 120.5944,
+                "high_altitude": False,
+                "terrain_note": "冷空氣南下過程，沿海風勢可能略增",
+            },
+        ],
+    },
+    {
+        "date": "2026-12-26",
+        "label": "12/26 (六)",
+        "summary": "冷空氣南下，東岸風強降溫",
+        "stops": [
+            {
+                "id": "d3_fangliao",
+                "time": "08:00",
+                "name": "枋寮",
+                "elevation": "沿海",
+                "county": "屏東縣",
+                "townships": ["枋寮鄉"],
+                "lat": 22.3652,
+                "lon": 120.5944,
+                "high_altitude": False,
+                "terrain_note": "降溫有感，上午西岸相對較乾",
+            },
+            {
+                "id": "d3_xuhai",
+                "time": "12:00",
+                "name": "旭海",
+                "elevation": "東岸迎風",
+                "county": "屏東縣",
+                "townships": ["牡丹鄉"],
+                "lat": 22.1965,
+                "lon": 120.8878,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "面太平洋受落山風與東北季風直接吹拂，風勢與局部雨機率較高",
+            },
+            {
+                "id": "d3_jinlun",
+                "time": "14:00",
+                "name": "金崙",
+                "elevation": "東岸沿海",
+                "county": "臺東縣",
+                "townships": ["太麻里鄉"],
+                "lat": 22.5326,
+                "lon": 120.9631,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "東岸沿海東北風增強，留意側風",
+            },
+            {
+                "id": "d3_taitung",
+                "time": "18:00",
+                "name": "臺東",
+                "elevation": "市區平地",
+                "county": "臺東縣",
+                "townships": ["臺東市"],
+                "lat": 22.7583,
+                "lon": 121.1444,
+                "high_altitude": False,
+                "terrain_note": "入夜後東北風強、體感轉涼",
+            },
+        ],
+    },
+    {
+        "date": "2026-12-27",
+        "label": "12/27 (日)",
+        "summary": "冷空氣影響，花東縱谷陰涼",
+        "stops": [
+            {
+                "id": "d4_taitung",
+                "time": "08:00",
+                "name": "臺東",
+                "elevation": "市區平地",
+                "county": "臺東縣",
+                "townships": ["臺東市"],
+                "lat": 22.7583,
+                "lon": 121.1444,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "清晨偏涼，留意北風與陣風",
+            },
+            {
+                "id": "d4_yuli",
+                "time": "12:00",
+                "name": "玉里",
+                "elevation": "花東縱谷",
+                "county": "花蓮縣",
+                "townships": ["玉里鎮"],
+                "lat": 23.3365,
+                "lon": 121.3164,
+                "high_altitude": False,
+                "terrain_note": "縱谷受海岸山脈阻隔風較弱，但雲多偏涼",
+            },
+            {
+                "id": "d4_fenglin",
+                "time": "15:00",
+                "name": "鳳林",
+                "elevation": "花東縱谷",
+                "county": "花蓮縣",
+                "townships": ["鳳林鎮"],
+                "lat": 23.7445,
+                "lon": 121.4488,
+                "high_altitude": False,
+                "terrain_note": "往花蓮北段移動，水氣與涼意漸增",
+            },
+            {
+                "id": "d4_hualien",
+                "time": "18:00",
+                "name": "花蓮",
+                "elevation": "北段沿海",
+                "county": "花蓮縣",
+                "townships": ["花蓮市"],
+                "lat": 23.9872,
+                "lon": 121.6015,
+                "high_altitude": False,
+                "terrain_note": "傍晚後明顯轉冷，留意局部短暫雨",
+            },
+        ],
+    },
+    {
+        "date": "2026-12-28",
+        "label": "12/28 (一)",
+        "summary": "北東涼冷，坪林夜騎重點防寒",
+        "stops": [
+            {
+                "id": "d5_hualien",
+                "time": "08:00",
+                "name": "花蓮",
+                "elevation": "北段沿海",
+                "county": "花蓮縣",
+                "townships": ["花蓮市"],
+                "lat": 23.9872,
+                "lon": 121.6015,
+                "high_altitude": False,
+                "terrain_note": "清晨偏冷，出發留意沿海濕度",
+            },
+            {
+                "id": "d5_xiulin",
+                "time": "12:00",
+                "name": "秀林鄉 (蘇花沿海)",
+                "elevation": "蘇花廊道",
+                "county": "花蓮縣",
+                "townships": ["秀林鄉"],
+                "lat": 24.3036,
+                "lon": 121.7495,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "定位於台 9 線和平沿海段（排除秀林山區低溫網格）；迎風面留意陣風與降雨",
+            },
+            {
+                "id": "d5_yilan",
+                "time": "15:00",
+                "name": "宜蘭",
+                "elevation": "平地",
+                "county": "宜蘭縣",
+                "townships": ["宜蘭市"],
+                "lat": 24.7570,
+                "lon": 121.7530,
+                "high_altitude": False,
+                "terrain_note": "東北季風迎風面，午後涼冷且降雨機率高",
+            },
+            {
+                "id": "d5_pinglin",
+                "time": "18:00",
+                "name": "坪林",
+                "elevation": "山區",
+                "county": "新北市",
+                "townships": ["坪林區"],
+                "lat": 24.9373,
+                "lon": 121.7115,
+                "high_altitude": False,
+                "fog_prone": True,
+                "terrain_note": "晚間低溫高濕易起濃霧，屬北返防寒與視線重點路段",
+            },
+            {
+                "id": "d5_taipei_return",
+                "time": "20:00",
+                "name": "南港、汐止、蘆洲",
+                "elevation": "平地／近山",
+                "county": "臺北市",
+                "townships": ["南港區"],
+                "lat": 25.0547,
+                "lon": 121.6070,
+                "high_altitude": False,
+                "terrain_note": "入夜偏冷，迎風側南港與汐止降雨機率高於蘆洲",
+            },
+        ],
+    },
+]
+
+
+def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "TaiwanMotoWeatherBot/1.1 (+https://pages.github.com)",
+            "Accept": "application/json, application/xml, text/xml, */*",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", errors="replace"), None
+    except urllib.error.HTTPError as exc:
+        body = ""
+        try:
+            body = exc.read().decode("utf-8", errors="ignore")[:180]
+        except Exception:
+            pass
+        return None, f"HTTP {exc.code}: {body}"
+    except Exception as exc:
+        return None, str(exc)
+
+
+def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, str | None]:
+    raw, err = http_get_text(url, timeout=timeout)
+    if err or raw is None:
+        return None, err
+    try:
+        return json.loads(raw), None
+    except Exception as exc:
+        return None, f"JSON decode error: {exc}"
+
+
+def parse_iso(ts: str) -> dt.datetime | None:
+    if not ts:
+        return None
+    try:
+        ts_clean = ts.replace("Z", "+00:00").replace(" ", "T")
+        parsed = dt.datetime.fromisoformat(ts_clean)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=TZ_TW)
+        return parsed.astimezone(TZ_TW)
+    except ValueError:
+        return None
+
+
+def _as_list(val: Any) -> list[Any]:
+    if val is None:
+        return []
+    return val if isinstance(val, list) else [val]
+
+
+def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | None:
+    items = _as_list(ev_list)
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        for key in preferred_keys:
+            val = item.get(key)
+            if val not in (None, "", "-"):
+                return str(val).strip()
+        if item.get("value") not in (None, "", "-"):
+            return str(item["value"]).strip()
+    for item in items:
+        if isinstance(item, dict):
+            for k, v in item.items():
+                if "Code" not in k and "measures" not in k and v not in (None, "", "-"):
+                    return str(v).strip()
+    return None
+
+
+def normalize_cwa_locations(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """支援 CWA REST API (records.Locations) 與 File API (cwaopendata.Dataset.Locations)。"""
+    result: list[dict[str, Any]] = []
+
+    records = payload.get("records")
+    if isinstance(records, dict):
+        loc_groups = _as_list(records.get("Locations") or records.get("locations"))
+        for group in loc_groups:
+            if isinstance(group, dict):
+                result.extend(_as_list(group.get("Location") or group.get("location")))
+
+    root = payload.get("cwaopendata") or payload.get("cwbopendata")
+    if isinstance(root, dict):
+        ds = root.get("Dataset") or root.get("dataset") or {}
+        if isinstance(ds, dict):
+            loc_groups = _as_list(ds.get("Locations") or ds.get("locations"))
+            for group in loc_groups:
+                if isinstance(group, dict):
+                    result.extend(_as_list(group.get("Location") or group.get("location")))
+
+    return result
+
+
+def parse_cwa_xml_locations(xml_text: str) -> list[dict[str, Any]]:
+    """將 CWA File API XML 轉換為與 JSON 相同結構之 Location dict 清單。"""
+    def strip_ns(tag: str) -> str:
+        return tag.split("}", 1)[-1] if "}" in tag else tag
+
+    root = ET.fromstring(xml_text)
+    locations: list[dict[str, Any]] = []
+    for elem in root.iter():
+        if strip_ns(elem.tag).lower() != "location":
+            continue
+        loc_name = ""
+        weather_elements: list[dict[str, Any]] = []
+        for child in elem:
+            ctag = strip_ns(child.tag).lower()
+            if ctag == "locationname":
+                loc_name = (child.text or "").strip()
+            elif ctag == "weatherelement":
+                ename = ""
+                times: list[dict[str, Any]] = []
+                for wchild in child:
+                    wtag = strip_ns(wchild.tag).lower()
+                    if wtag == "elementname":
+                        ename = (wchild.text or "").strip()
+                    elif wtag == "time":
+                        t_obj: dict[str, Any] = {}
+                        ev_list: list[dict[str, Any]] = []
+                        for tchild in wchild:
+                            ttag = strip_ns(tchild.tag)
+                            ttag_l = ttag.lower()
+                            if ttag_l in ("starttime", "endtime", "datatime"):
+                                t_obj[ttag] = (tchild.text or "").strip()
+                            elif ttag_l == "elementvalue":
+                                ev_dict: dict[str, Any] = {}
+                                for vchild in tchild:
+                                    vtag = strip_ns(vchild.tag)
+                                    ev_dict[vtag] = (vchild.text or "").strip()
+                                if ev_dict:
+                                    ev_list.append(ev_dict)
+                        t_obj["ElementValue"] = ev_list
+                        times.append(t_obj)
+                weather_elements.append({"ElementName": ename, "Time": times})
+        if loc_name and weather_elements:
+            locations.append({"LocationName": loc_name, "WeatherElement": weather_elements})
+    return locations
+
+
+def parse_cwa_location_record(
+    loc_obj: dict[str, Any], target_dt: dt.datetime, granularity: str
+) -> dict[str, Any] | None:
+    """從單一 CWA Location 物件抽取最接近 target_dt 的預報數值。"""
+    elements = _as_list(loc_obj.get("WeatherElement") or loc_obj.get("weatherElement"))
+    if not elements:
+        return None
+
+    target_date = target_dt.date()
+    parsed: dict[str, Any] = {
+        "temp": None,
+        "min_temp": None,
+        "max_temp": None,
+        "pop": None,
+        "rh": None,
+        "wind_ms": None,
+        "wx": None,
+        "matched_window": None,
     }
 
-    /* Filters */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .day-summary {
-      font-size: 0.84rem;
-      color: #e2e8f0;
-      font-weight: 600;
-    }
-    .filters {
-      display: flex;
-      gap: 5px;
-    }
-    .filter-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-    .filter-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: #64748b;
+    def find_best_slot(time_list: list[dict[str, Any]]) -> dict[str, Any] | None:
+        best_slot = None
+        best_diff = None
+        for t in time_list:
+            if not isinstance(t, dict):
+                continue
+            start_s = t.get("StartTime") or t.get("startTime")
+            end_s = t.get("EndTime") or t.get("endTime")
+            data_s = t.get("DataTime") or t.get("dataTime")
+
+            if start_s and end_s:
+                s_dt = parse_iso(start_s)
+                e_dt = parse_iso(end_s)
+                if not s_dt or not e_dt:
+                    continue
+                if s_dt <= target_dt < e_dt:
+                    return t
+                if s_dt.date() == target_date or e_dt.date() == target_date:
+                    mid = s_dt + (e_dt - s_dt) / 2
+                    diff = abs((mid - target_dt).total_seconds())
+                    if diff <= 12 * 3600 and (best_diff is None or diff < best_diff):
+                        best_diff = diff
+                        best_slot = t
+            elif data_s:
+                d_dt = parse_iso(data_s)
+                if not d_dt:
+                    continue
+                diff = abs((d_dt - target_dt).total_seconds())
+                max_gap = 3 * 3600 if granularity == "3d" else 12 * 3600
+                if diff <= max_gap and (best_diff is None or diff < best_diff):
+                    best_diff = diff
+                    best_slot = t
+        return best_slot
+
+    for elem in elements:
+        if not isinstance(elem, dict):
+            continue
+        ename = elem.get("ElementName") or elem.get("elementName") or ""
+        times = _as_list(elem.get("Time") or elem.get("time"))
+        slot = find_best_slot(times)
+        if not slot:
+            continue
+        ev = slot.get("ElementValue") or slot.get("elementValue")
+
+        if ename in ("溫度", "T", "平均溫度"):
+            val = extract_cwa_value(ev, ("Temperature", "value"))
+            if val is not None:
+                parsed["temp"] = _to_float(val)
+        elif ename in ("最高溫度", "MaxT"):
+            val = extract_cwa_value(ev, ("MaxTemperature", "Temperature", "value"))
+            if val is not None:
+                parsed["max_temp"] = _to_float(val)
+        elif ename in ("最低溫度", "MinT"):
+            val = extract_cwa_value(ev, ("MinTemperature", "Temperature", "value"))
+            if val is not None:
+                parsed["min_temp"] = _to_float(val)
+        elif "降雨機率" in ename or ename in ("PoP", "PoP6h", "PoP12h"):
+            val = extract_cwa_value(ev, ("ProbabilityOfPrecipitation", "value"))
+            if val is not None:
+                parsed["pop"] = _to_int(val)
+        elif ename in ("相對濕度", "RH", "平均相對濕度"):
+            val = extract_cwa_value(ev, ("RelativeHumidity", "value"))
+            if val is not None:
+                parsed["rh"] = _to_int(val)
+        elif ename in ("風速", "WS", "最大風速"):
+            val = extract_cwa_value(ev, ("WindSpeed", "value"))
+            if val is not None:
+                parsed["wind_ms"] = _to_float(val)
+        elif ename in ("天氣現象", "Wx"):
+            val = extract_cwa_value(ev, ("Weather", "value"))
+            if val:
+                parsed["wx"] = val
+
+        if not parsed["matched_window"]:
+            st = slot.get("StartTime") or slot.get("startTime") or slot.get("DataTime") or slot.get("dataTime")
+            en = slot.get("EndTime") or slot.get("endTime")
+            if st and en:
+                s_dt, e_dt = parse_iso(st), parse_iso(en)
+                if s_dt and e_dt:
+                    parsed["matched_window"] = f"{s_dt.strftime('%m/%d %H:%M')}–{e_dt.strftime('%H:%M')}"
+            elif st:
+                s_dt = parse_iso(st)
+                if s_dt:
+                    parsed["matched_window"] = s_dt.strftime("%m/%d %H:%M")
+
+    if parsed["temp"] is None and parsed["min_temp"] is None and parsed["max_temp"] is None:
+        return None
+    return parsed
+
+
+def _to_float(v: Any) -> float | None:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _to_int(v: Any) -> int | None:
+    try:
+        return int(round(float(v)))
+    except (TypeError, ValueError):
+        return None
+
+
+def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, Any]], str | None]:
+    """透過 CWA File API 抓取育樂天氣預報（先試 JSON，失敗則自動回退解析 XML）。"""
+    url_json = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
+    raw, err = http_get_text(url_json, timeout=35)
+    if not err and raw:
+        stripped = raw.lstrip()
+        if stripped.startswith("{"):
+            try:
+                locs = normalize_cwa_locations(json.loads(stripped))
+                if locs:
+                    return locs, None
+            except Exception:
+                pass
+        elif stripped.startswith("<"):
+            try:
+                locs = parse_cwa_xml_locations(stripped)
+                if locs:
+                    return locs, None
+            except Exception:
+                pass
+
+    url_xml = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=XML"
+    raw_xml, err_xml = http_get_text(url_xml, timeout=35)
+    if err_xml or not raw_xml:
+        return [], f"{ds_id}: {err_xml or err}"
+    try:
+        return parse_cwa_xml_locations(raw_xml), None
+    except Exception as exc:
+        return [], f"{ds_id}: XML parse error: {exc}"
+
+
+def fetch_cwa_all(api_key: str) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
+    """抓取所有需要的 CWA 縣市鄉鎮（REST API）與育樂專區（File API）預報資料集。"""
+    cache: dict[str, list[dict[str, Any]]] = {}
+    errors: list[str] = []
+
+    for ds in COUNTY_DATASETS.values():
+        for ds_id in (ds["3d"], ds["7d"]):
+            url = f"{CWA_REST_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
+            data, err = http_get_json(url)
+            if err or not data:
+                errors.append(f"{ds_id}: {err}")
+                continue
+            cache[ds_id] = normalize_cwa_locations(data)
+
+    for ds_id in CWA_RECREATION_DATASETS:
+        locs, err = fetch_cwa_fileapi_dataset(api_key, ds_id)
+        if err:
+            errors.append(err)
+            continue
+        cache[ds_id] = locs
+
+    return cache, errors
+
+
+def lookup_cwa_for_stop(
+    cwa_cache: dict[str, list[dict[str, Any]]],
+    stop: dict[str, Any],
+    target_dt: dt.datetime,
+) -> dict[str, Any] | None:
+    """
+    查詢單一站點的 CWA 資料：
+    1. 若有設定 recreation_lookups（高海拔風景區／國家公園／森林遊樂區／登山），優先依序查詢
+    2. 否則查詢 縣市鄉鎮三天3小時 → 縣市鄉鎮一週預報
+    """
+    for ds_id, keywords in stop.get("recreation_lookups") or []:
+        meta = CWA_RECREATION_DATASETS.get(ds_id)
+        if not meta:
+            continue
+        locs = cwa_cache.get(ds_id, [])
+        for kw in keywords:
+            for loc in locs:
+                lname = loc.get("LocationName") or loc.get("locationName") or ""
+                if kw in lname:
+                    rec = parse_cwa_location_record(loc, target_dt, meta["gran"])
+                    if rec:
+                        rec["dataset_id"] = ds_id
+                        rec["granularity"] = f"recreation_{meta['gran']}"
+                        rec["source_label"] = meta["label"]
+                        rec["location_matched"] = lname
+                        rec["is_special_station"] = True
+                        return rec
+
+    ds_map = COUNTY_DATASETS.get(stop["county"])
+    if not ds_map:
+        return None
+    for gran in ("3d", "7d"):
+        ds_id = ds_map[gran]
+        locs = cwa_cache.get(ds_id, [])
+        for town in stop["townships"]:
+            for loc in locs:
+                lname = loc.get("LocationName") or loc.get("locationName") or ""
+                if lname == town:
+                    rec = parse_cwa_location_record(loc, target_dt, gran)
+                    if rec:
+                        rec["dataset_id"] = ds_id
+                        rec["granularity"] = "3h_township" if gran == "3d" else "7d_township"
+                        rec["source_label"] = "中央氣象署・鄉鎮逐3小時" if gran == "3d" else "中央氣象署・鄉鎮一週"
+                        rec["location_matched"] = f"{stop['county']}{lname}"
+                        rec["is_special_station"] = False
+                        return rec
+    return None
+
+
+def fetch_google_weather_for_coords(
+    api_key: str,
+    lat: float,
+    lon: float,
+    needed_dates: set[dt.date],
+    now_tw: dt.datetime,
+) -> tuple[dict[str, Any], list[str]]:
+    errors: list[str] = []
+    days_by_date: dict[str, dict[str, Any]] = {}
+    hours_by_key: dict[str, dict[str, Any]] = {}
+
+    day_page_token = None
+    day_pages = 0
+    while day_pages < 3:
+        q_days: dict[str, Any] = {
+            "key": api_key,
+            "location.latitude": f"{lat:.4f}",
+            "location.longitude": f"{lon:.4f}",
+            "days": 10,
+            "pageSize": 10,
+            "unitsSystem": "METRIC",
+            "languageCode": "zh-TW",
+        }
+        if day_page_token:
+            q_days["pageToken"] = day_page_token
+        data, err = http_get_json(f"{GOOGLE_DAYS_URL}?{urllib.parse.urlencode(q_days)}")
+        if err or not data:
+            errors.append(f"days({lat},{lon}): {err}")
+            break
+        for d in data.get("forecastDays", []):
+            dd = d.get("displayDate") or {}
+            y, m, day = dd.get("year"), dd.get("month"), dd.get("day")
+            if not (y and m and day):
+                continue
+            date_str = f"{y:04d}-{m:02d}-{day:02d}"
+            day_part = d.get("daytimeForecast") or {}
+            night_part = d.get("nighttimeForecast") or {}
+            days_by_date[date_str] = {
+                "min_temp": _to_float((d.get("minTemperature") or {}).get("degrees")),
+                "max_temp": _to_float((d.get("maxTemperature") or {}).get("degrees")),
+                "day_wx": ((day_part.get("weatherCondition") or {}).get("description") or {}).get("text"),
+                "night_wx": ((night_part.get("weatherCondition") or {}).get("description") or {}).get("text"),
+                "day_pop": _to_int(((day_part.get("precipitation") or {}).get("probability") or {}).get("percent")),
+                "night_pop": _to_int(((night_part.get("precipitation") or {}).get("probability") or {}).get("percent")),
+                "day_rh": _to_int(day_part.get("relativeHumidity")),
+                "night_rh": _to_int(night_part.get("relativeHumidity")),
+                "day_wind_kmh": _to_float(((day_part.get("wind") or {}).get("speed") or {}).get("value")),
+                "night_wind_kmh": _to_float(((night_part.get("wind") or {}).get("speed") or {}).get("value")),
+            }
+        day_page_token = data.get("nextPageToken")
+        day_pages += 1
+        if not day_page_token:
+            break
+
+    fetch_hourly = os.environ.get("GOOGLE_FETCH_HOURLY", "auto").lower()
+    max_hourly_horizon = 240 if fetch_hourly == "true" else 72
+    if fetch_hourly != "false":
+        max_needed_hours = 0
+        for d_obj in needed_dates:
+            end_of_day = dt.datetime.combine(d_obj, dt.time(23, 0), tzinfo=TZ_TW)
+            diff_h = int((end_of_day - now_tw).total_seconds() // 3600) + 1
+            if 0 < diff_h <= max_hourly_horizon:
+                max_needed_hours = max(max_needed_hours, diff_h)
+
+        if max_needed_hours > 0:
+            hours_req = min(240, max(24, max_needed_hours))
+            page_token = None
+            pages = 0
+            while pages < 10:
+                q: dict[str, Any] = {
+                    "key": api_key,
+                    "location.latitude": f"{lat:.4f}",
+                    "location.longitude": f"{lon:.4f}",
+                    "hours": hours_req,
+                    "pageSize": 24,
+                    "unitsSystem": "METRIC",
+                    "languageCode": "zh-TW",
+                }
+                if page_token:
+                    q["pageToken"] = page_token
+                hdata, herr = http_get_json(f"{GOOGLE_HOURS_URL}?{urllib.parse.urlencode(q)}")
+                if herr or not hdata:
+                    errors.append(f"hours({lat},{lon}): {herr}")
+                    break
+                for h in hdata.get("forecastHours", []):
+                    ddt = h.get("displayDateTime") or {}
+                    y, m, day, hr = ddt.get("year"), ddt.get("month"), ddt.get("day"), ddt.get("hours")
+                    if y and m and day is not None and hr is not None:
+                        key = f"{y:04d}-{m:02d}-{day:02d} {int(hr):02d}:00"
+                        hours_by_key[key] = {
+                            "temp": _to_float((h.get("temperature") or {}).get("degrees")),
+                            "feels_like": _to_float((h.get("feelsLikeTemperature") or {}).get("degrees")),
+                            "wx": ((h.get("weatherCondition") or {}).get("description") or {}).get("text"),
+                            "pop": _to_int(((h.get("precipitation") or {}).get("probability") or {}).get("percent")),
+                            "rh": _to_int(h.get("relativeHumidity")),
+                            "wind_kmh": _to_float(((h.get("wind") or {}).get("speed") or {}).get("value")),
+                        }
+                page_token = hdata.get("nextPageToken")
+                pages += 1
+                if not page_token:
+                    break
+
+    return {"days": days_by_date, "hours": hours_by_key}, errors
+
+
+def lookup_google_for_stop(
+    g_bundle: dict[str, Any] | None, target_dt: dt.datetime
+) -> dict[str, Any] | None:
+    if not g_bundle:
+        return None
+    date_str = target_dt.strftime("%Y-%m-%d")
+    hour_key = target_dt.strftime("%Y-%m-%d %H:00")
+
+    h_rec = (g_bundle.get("hours") or {}).get(hour_key)
+    if h_rec and h_rec.get("temp") is not None:
+        return {
+            "granularity": "hourly",
+            "temp": h_rec["temp"],
+            "min_temp": None,
+            "max_temp": None,
+            "pop": h_rec.get("pop"),
+            "rh": h_rec.get("rh"),
+            "wind_kmh": h_rec.get("wind_kmh"),
+            "wx": h_rec.get("wx"),
+            "matched_window": target_dt.strftime("%m/%d %H:00"),
+        }
+
+    d_rec = (g_bundle.get("days") or {}).get(date_str)
+    if d_rec and (d_rec.get("min_temp") is not None or d_rec.get("max_temp") is not None):
+        is_night = target_dt.hour < 6 or target_dt.hour >= 18
+        return {
+            "granularity": "daily",
+            "temp": None,
+            "min_temp": d_rec.get("min_temp"),
+            "max_temp": d_rec.get("max_temp"),
+            "pop": d_rec.get("night_pop") if is_night else d_rec.get("day_pop"),
+            "rh": d_rec.get("night_rh") if is_night else d_rec.get("day_rh"),
+            "wind_kmh": d_rec.get("night_wind_kmh") if is_night else d_rec.get("day_wind_kmh"),
+            "wx": (d_rec.get("night_wx") if is_night else d_rec.get("day_wx")) or d_rec.get("day_wx"),
+            "matched_window": f"{target_dt.strftime('%m/%d')} {'夜間' if is_night else '日間'}",
+        }
+    return None
+
+
+def fmt_temp_display(rec: dict[str, Any]) -> str:
+    """區間預報優先顯示 Min–Max，單點逐時預報顯示單一溫度。"""
+    mn, mx = rec.get("min_temp"), rec.get("max_temp")
+    if mn is not None and mx is not None:
+        lo, hi = int(round(mn)), int(round(mx))
+        return f"{lo}°C" if lo == hi else f"{lo}–{hi}°C"
+    if rec.get("temp") is not None:
+        return f"{int(round(rec['temp']))}°C"
+    if mx is not None:
+        return f"{int(round(mx))}°C"
+    if mn is not None:
+        return f"{int(round(mn))}°C"
+    return "無數據"
+
+
+def pick_weather_emoji(wx: str | None, pop: int | None, fog_prone: bool = False) -> str:
+    text = wx or ""
+    if any(k in text for k in ("雷", "暴")):
+        return "⛈️"
+    if any(k in text for k in ("大雨", "豪雨", "陣雨", "雨")) or (pop is not None and pop >= 50):
+        return "🌧️"
+    if any(k in text for k in ("短暫", "小雨", "零星")) or (pop is not None and pop >= 30):
+        return "🌦️"
+    if fog_prone and any(k in text for k in ("陰", "多雲", "霧")):
+        return "🌫️"
+    if "陰" in text:
+        return "☁️"
+    if any(k in text for k in ("多雲", "局部晴")):
+        return "⛅"
+    if "晴" in text:
+        return "☀️"
+    return "🌤️"
+
+
+def compute_risk(
+    stop: dict[str, Any],
+    primary: dict[str, Any] | None,
+    altitude_warning: bool,
+) -> tuple[str, str]:
+    """回傳 (level: green|yellow|red, short_status)"""
+    if altitude_warning:
+        return "red", "無高海拔公開代碼／請點左側官網專頁覆核"
+    if not primary:
+        return "red", "尚無即時預報資料"
+
+    wx = primary.get("wx") or "多雲"
+    pop = primary.get("pop")
+    rh = primary.get("rh")
+    low_t = primary.get("min_temp") if primary.get("min_temp") is not None else primary.get("temp")
+    wind_kmh = primary.get("wind_kmh")
+    if wind_kmh is None and primary.get("wind_ms") is not None:
+        wind_kmh = primary["wind_ms"] * 3.6
+
+    if low_t is not None and low_t <= 10:
+        return "red", f"低溫警戒 ({wx})"
+    if stop.get("fog_prone") and ((rh is not None and rh >= 90) or (pop is not None and pop >= 40)):
+        return "red", f"高濕易起濃霧 ({wx})"
+    if pop is not None and pop >= 60:
+        return "red", f"高降雨機率 {pop}% ({wx})"
+
+    if (pop is not None and pop >= 30) or any(k in wx for k in ("雨", "陣雨")):
+        pop_s = f" 降雨{pop}%" if pop is not None else ""
+        return "yellow", f"{wx}{pop_s}"
+    if stop.get("wind_prone") or (wind_kmh is not None and wind_kmh >= 22):
+        return "yellow", f"{wx} · 留意強陣風"
+    if stop.get("fog_prone"):
+        return "yellow", f"{wx} · 留意山區起霧"
+    if low_t is not None and low_t <= 14:
+        return "yellow", f"{wx} · 體感偏冷"
+
+    return "green", wx
+
+
+def build_data() -> dict[str, Any]:
+    now_tw = dt.datetime.now(TZ_TW)
+    cwa_key = os.environ.get("CWA_API_KEY", "").strip()
+    google_key = os.environ.get("GOOGLE_WEATHER_API_KEY", "").strip()
+
+    baseline_by_id: dict[str, dict[str, Any]] = {}
+    if DATA_PATH.exists():
+        try:
+            old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            for d in old.get("days", []):
+                for s in d.get("stops", []):
+                    baseline_by_id[s["id"]] = s
+        except Exception:
+            pass
+
+    cwa_cache: dict[str, list[dict[str, Any]]] = {}
+    cwa_errors: list[str] = []
+    if cwa_key:
+        cwa_cache, cwa_errors = fetch_cwa_all(cwa_key)
+
+    google_cache: dict[tuple[float, float], dict[str, Any]] = {}
+    google_errors: list[str] = []
+    if google_key:
+        coord_dates: dict[tuple[float, float], set[dt.date]] = {}
+        for day in ITINERARY:
+            d_obj = dt.date.fromisoformat(day["date"])
+            for stop in day["stops"]:
+                coord = (round(stop["lat"], 4), round(stop["lon"], 4))
+                coord_dates.setdefault(coord, set()).add(d_obj)
+        for (lat, lon), dset in coord_dates.items():
+            bundle, errs = fetch_google_weather_for_coords(google_key, lat, lon, dset, now_tw)
+            google_cache[(lat, lon)] = bundle
+            google_errors.extend(errs)
+
+    output_days: list[dict[str, Any]] = []
+    cwa_used_count = 0
+    cwa_special_count = 0
+    google_used_count = 0
+    fallback_used_count = 0
+
+    for day in ITINERARY:
+        day_stops: list[dict[str, Any]] = []
+        for stop in day["stops"]:
+            hh, mm = map(int, stop["time"].split(":"))
+            d_obj = dt.date.fromisoformat(day["date"])
+            target_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hh, mm, tzinfo=TZ_TW)
+
+            cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if cwa_key else None
+            coord = (round(stop["lat"], 4), round(stop["lon"], 4))
+            google_rec = lookup_google_for_stop(google_cache.get(coord), target_dt) if google_key else None
+
+            altitude_warning = False
+            source_type = "baseline"
+            source_badge = "📦 基準備份"
+            source_remark = "尚未設定即時 API Key，顯示基準值"
+            primary_rec: dict[str, Any] | None = None
+
+            if cwa_rec:
+                is_special = bool(cwa_rec.get("is_special_station"))
+                if is_special:
+                    cwa_special_count += 1
+                if stop.get("high_altitude") and not is_special:
+                    altitude_warning = True
+                primary_rec = cwa_rec
+                source_type = "cwa"
+                cwa_used_count += 1
+                source_badge = f"🏛️ {cwa_rec.get('source_label') or '中央氣象署'}"
+                if google_rec:
+                    source_remark = (
+                        f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
+                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）；"
+                        f"同時已比對 Google 天氣（{fmt_temp_display(google_rec)}）"
+                    )
+                else:
+                    source_remark = (
+                        f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
+                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）"
+                    )
+                if altitude_warning:
+                    source_remark += " ⚠️ 注意：目前僅抓到鄉鎮平均網格，實測氣溫將顯著低於顯示數值"
+            elif google_rec:
+                if stop.get("high_altitude"):
+                    altitude_warning = True
+                primary_rec = google_rec
+                source_type = "google"
+                google_used_count += 1
+                g_label = "Google 天氣・逐時" if google_rec["granularity"] == "hourly" else "Google 天氣・每日"
+                source_badge = f"📍 {g_label}"
+                source_remark = (
+                    f"暫以 Google 天氣呈現（時段：{google_rec.get('matched_window') or '當日'}），"
+                    "中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主"
+                )
+                if altitude_warning:
+                    source_remark += " ⚠️ 注意：Google 高山網格常因平均海拔偏低而高估氣溫，不代表實測山溫"
+            else:
+                fallback_used_count += 1
+                old_stop = baseline_by_id.get(stop["id"])
+                if old_stop:
+                    day_stops.append(old_stop)
+                    continue
+
+            risk, short_status = compute_risk(stop, primary_rec, altitude_warning)
+            wx_text = (primary_rec or {}).get("wx") or "—"
+            pop_val = (primary_rec or {}).get("pop")
+            rh_val = (primary_rec or {}).get("rh")
+            wind_kmh = (primary_rec or {}).get("wind_kmh")
+            if wind_kmh is None and (primary_rec or {}).get("wind_ms") is not None:
+                wind_kmh = round(primary_rec["wind_ms"] * 3.6, 1)
+
+            temp_str = fmt_temp_display(primary_rec) if primary_rec else "無數據"
+            if altitude_warning and temp_str != "無數據":
+                temp_display = f"⚠️ {temp_str} (網格)"
+            else:
+                temp_display = temp_str
+
+            comparison = {
+                "cwa": (
+                    {
+                        "temp": fmt_temp_display(cwa_rec),
+                        "wx": cwa_rec.get("wx"),
+                        "pop": cwa_rec.get("pop"),
+                        "rh": cwa_rec.get("rh"),
+                        "location": cwa_rec.get("location_matched"),
+                        "window": cwa_rec.get("matched_window"),
+                        "dataset": cwa_rec.get("dataset_id"),
+                        "isSpecial": bool(cwa_rec.get("is_special_station")),
+                    }
+                    if cwa_rec
+                    else None
+                ),
+                "google": (
+                    {
+                        "temp": fmt_temp_display(google_rec),
+                        "wx": google_rec.get("wx"),
+                        "pop": google_rec.get("pop"),
+                        "rh": google_rec.get("rh"),
+                        "window": google_rec.get("matched_window"),
+                        "granularity": google_rec.get("granularity"),
+                    }
+                    if google_rec
+                    else None
+                ),
+            }
+
+            day_stops.append(
+                {
+                    "id": stop["id"],
+                    "time": stop["time"],
+                    "name": stop["name"],
+                    "elevation": stop["elevation"],
+                    "county": stop["county"],
+                    "temp": temp_display,
+                    "emoji": pick_weather_emoji(wx_text, pop_val, bool(stop.get("fog_prone"))),
+                    "risk": risk,
+                    "status": short_status,
+                    "wx": wx_text,
+                    "pop": pop_val,
+                    "rh": rh_val,
+                    "windKmh": round(wind_kmh, 1) if wind_kmh is not None else None,
+                    "sourceType": source_type,
+                    "sourceBadge": source_badge,
+                    "sourceRemark": source_remark,
+                    "altitudeWarning": altitude_warning,
+                    "terrainNote": stop["terrain_note"],
+                    "comparison": comparison,
+                }
+            )
+
+        output_days.append(
+            {
+                "date": day["date"],
+                "label": day["label"],
+                "summary": day["summary"],
+                "stops": day_stops,
+            }
+        )
+
+    sample_google_dates: list[str] = []
+    for bundle in google_cache.values():
+        ds = sorted((bundle.get("days") or {}).keys())
+        if ds:
+            sample_google_dates = ds
+            break
+
+    rec_loaded = {k: len(cwa_cache.get(k, [])) for k in CWA_RECREATION_DATASETS}
+
+    return {
+        "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M CST"),
+        "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
+        "sourcesStatus": {
+            "cwaConfigured": bool(cwa_key),
+            "googleConfigured": bool(google_key),
+            "googleDatesSample": sample_google_dates,
+            "cwaRecreationLoaded": rec_loaded,
+            "cwaStopsCount": cwa_used_count,
+            "cwaSpecialStopsCount": cwa_special_count,
+            "googleStopsCount": google_used_count,
+            "baselineStopsCount": fallback_used_count,
+            "cwaErrors": cwa_errors[:5],
+            "googleErrors": google_errors[:5],
+        },
+        "days": output_days,
     }
 
-    /* Cards */
-    .cards {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      transition: border-color 0.15s ease;
-    }
-    .card.risk-red { border-left: 4px solid var(--red); }
-    .card.risk-yellow { border-left: 4px solid var(--yellow); }
-    .card.risk-green { border-left: 4px solid var(--green); }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .time-loc {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .time-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #38bdf8;
-    }
-    .loc-name {
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-    .elev-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.65);
-      padding: 1px 6px;
-      border-radius: 6px;
-    }
-    .status-line {
-      margin-top: 4px;
-      font-size: 0.83rem;
-      color: #e2e8f0;
-    }
-    .alt-warn-tag {
-      display: inline-block;
-      margin-top: 5px;
-      font-size: 0.72rem;
-      color: var(--warn-fg);
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-bd);
-      border-radius: 6px;
-      padding: 2px 7px;
-    }
+def main() -> int:
+    result = build_data()
+    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DATA_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    st = result["sourcesStatus"]
+    print(
+        f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}) | "
+        f"RecreationLoaded={st['cwaRecreationLoaded']}"
+    )
+    print(
+        f"[update_weather] Updated {DATA_PATH} at {result['updatedAt']} | "
+        f"CWA={st['cwaStopsCount']} (Special={st['cwaSpecialStopsCount']}) "
+        f"Google={st['googleStopsCount']} Baseline={st['baselineStopsCount']}"
+    )
+    if st["cwaErrors"]:
+        print(f"[update_weather] CWA warnings: {st['cwaErrors']}", file=sys.stderr)
+    if st["googleErrors"]:
+        print(f"[update_weather] Google warnings: {st['googleErrors']}", file=sys.stderr)
+    return 0
 
-    /* Direct Dual Source Comparison Grid */
-    .compare-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .source-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 9px 8px;
-      text-decoration: none;
-      color: inherit;
-      min-width: 0;
-    }
-    .source-box.is-primary-cwa {
-      border-color: var(--cwa-bd);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.10) 0%, rgba(15, 23, 42, 0.85) 100%);
-    }
-    .source-box.is-primary-google {
-      border-color: var(--google-bd);
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
-    }
-    a.source-box-link {
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-    a.source-box-link:hover,
-    a.source-box-link:active {
-      border-color: #60a5fa;
-      background: rgba(37, 99, 235, 0.18);
-    }
-    .source-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .source-head.cwa { color: var(--cwa-fg); }
-    .source-head.google { color: var(--google-fg); }
-    .primary-chip {
-      font-size: 0.64rem;
-      padding: 1px 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .box-temp {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.2;
-      margin-bottom: 3px;
-    }
-    .box-temp.empty {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #64748b;
-    }
-    .box-wx {
-      font-size: 0.76rem;
-      color: #e2e8f0;
-      word-break: break-word;
-    }
-    .box-meta {
-      margin-top: 3px;
-      font-size: 0.70rem;
-      color: var(--muted);
-    }
-    .link-cta {
-      margin-top: 6px;
-      font-size: 0.70rem;
-      color: #93c5fd;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      padding-top: 5px;
-    }
-    .cwa-cta {
-      margin-top: 6px;
-      font-size: 0.70rem;
-      color: #6ee7b7;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      padding-top: 5px;
-    }
 
-    /* Optional Notes Toggle */
-    .note-toggle {
-      margin-top: 8px;
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 4px 0 0;
-      color: #94a3b8;
-      font-size: 0.73rem;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card-details {
-      display: none;
-      margin-top: 6px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-    .card.expanded .card-details { display: block; }
-    .detail-row { margin-bottom: 5px; }
-    .detail-label { color: var(--muted); font-weight: 600; }
-
-    footer {
-      margin-top: 20px;
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <div class="header-top">
-        <h1>⛰️ 切地瓜環島即時天氣</h1>
-        <button class="refresh-btn" id="refreshBtn" type="button">🔄 重新載入</button>
-      </div>
-      <div class="meta-line" id="updatedAt">資料載入中…</div>
-      <div class="rule-banner" id="priorityRule">
-        每站同步顯示「中央氣象署（高海拔優先取風景區／國家公園／森林遊樂區專區）」與「Google 天氣」；點擊任一區塊可直接另開官方網頁比對。
-      </div>
-      <div class="source-pills" id="sourceSummary"></div>
-    </header>
-
-    <div class="tabs" id="dayTabs"></div>
-
-    <div class="toolbar">
-      <div class="day-summary" id="daySummary"></div>
-      <div class="filters" id="riskFilters">
-        <button class="filter-btn active" data-risk="all">全部</button>
-        <button class="filter-btn" data-risk="red">🔴</button>
-        <button class="filter-btn" data-risk="yellow">🟡</button>
-        <button class="filter-btn" data-risk="green">🟢</button>
-      </div>
-    </div>
-
-    <div class="cards" id="cards"></div>
-
-    <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 點擊任一來源區塊可直接開啟官網／Google 比對
-    </footer>
-  </div>
-
-  <script>
-    let weatherData = null;
-    let activeDayIdx = 0;
-    let activeRisk = 'all';
-
-    // 高海拔站點直達 CWA 官方對應專頁（原鄉部落／國家森林遊樂區／國家公園）
-    const CWA_URL_MAP = {
-      d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉部落專頁' },
-      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉部落專頁' },
-      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山專頁' },
-      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加專頁' },
-      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山專頁' }
-    };
-
-    const GOOGLE_QUERY_MAP = {
-      d1_luzhou_xizhi: '新北市汐止區 天氣',
-      d1_nangang: '台北市南港區 天氣',
-      d1_pinglin: '新北市坪林區 天氣',
-      d1_yilan: '宜蘭市 天氣',
-      d1_nanshan: '宜蘭縣大同鄉南山村 天氣',
-      d1_lishan: '台中市和平區梨山 天氣',
-      d1_wuling: '南投縣仁愛鄉武嶺 天氣',
-      d1_puli: '南投縣埔里鎮 天氣',
-      d1_shuili: '南投縣水里鄉 天氣',
-      d2_shuili: '南投縣水里鄉 天氣',
-      d2_tataka: '南投縣信義鄉塔塔加 天氣',
-      d2_alishan: '嘉義縣阿里山 天氣',
-      d2_namaxia: '高雄市那瑪夏區 天氣',
-      d2_jiaxian: '高雄市甲仙區 天氣',
-      d2_fangliao: '屏東縣枋寮鄉 天氣',
-      d3_fangliao: '屏東縣枋寮鄉 天氣',
-      d3_xuhai: '屏東縣牡丹鄉旭海 天氣',
-      d3_jinlun: '台東縣太麻里鄉金崙 天氣',
-      d3_taitung: '台東市 天氣',
-      d4_taitung: '台東市 天氣',
-      d4_yuli: '花蓮縣玉里鎮 天氣',
-      d4_fenglin: '花蓮縣鳳林鎮 天氣',
-      d4_hualien: '花蓮市 天氣',
-      d5_hualien: '花蓮市 天氣',
-      d5_xiulin: '花蓮縣秀林鄉和平村 天氣',
-      d5_yilan: '宜蘭市 天氣',
-      d5_pinglin: '新北市坪林區 天氣',
-      d5_taipei_return: '台北市南港區 天氣'
-    };
-
-    function getCwaLink(stop) {
-      return CWA_URL_MAP[stop.id] || {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/index.html',
-        label: 'CWA 鄉鎮預報'
-      };
-    }
-
-    function getGoogleWeatherUrl(stop) {
-      const q = GOOGLE_QUERY_MAP[stop.id] || `${stop.county || ''}${stop.name} 天氣`;
-      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-    }
-
-    function riskDot(risk) {
-      if (risk === 'red') return '🔴';
-      if (risk === 'yellow') return '🟡';
-      return '🟢';
-    }
-
-    function renderHeader() {
-      const s = weatherData.sourcesStatus || {};
-      document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
-      const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
-      const summary = document.getElementById('sourceSummary');
-      summary.innerHTML = `
-        <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站${specialTxt}</span>
-        <span class="pill pill-google">📍 Google 天氣為主：${s.googleStopsCount ?? 0} 站</span>
-        ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
-      `;
-    }
-
-    function renderTabs() {
-      const el = document.getElementById('dayTabs');
-      el.innerHTML = '';
-      weatherData.days.forEach((d, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'tab-btn' + (idx === activeDayIdx ? ' active' : '');
-        btn.textContent = d.label;
-        btn.onclick = () => {
-          activeDayIdx = idx;
-          renderTabs();
-          renderDay();
-        };
-        el.appendChild(btn);
-      });
-    }
-
-    function renderDay() {
-      const day = weatherData.days[activeDayIdx];
-      document.getElementById('daySummary').textContent = `${day.label}｜${day.summary}`;
-      const container = document.getElementById('cards');
-      container.innerHTML = '';
-
-      const stops = day.stops.filter(st => activeRisk === 'all' || st.risk === activeRisk);
-      if (stops.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;">此篩選條件下無站點</div>';
-        return;
-      }
-
-      stops.forEach(st => {
-        const card = document.createElement('div');
-        card.className = `card risk-${st.risk}`;
-
-        const cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
-        const ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
-        const isCwaPrimary = st.sourceType === 'cwa';
-        const isGooglePrimary = st.sourceType === 'google';
-        const cwaLink = getCwaLink(st);
-        const googleUrl = getGoogleWeatherUrl(st);
-        const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
-
-        const cwaTempHtml = cwa
-          ? `<div class="box-temp">${cwa.temp || '—'}</div>`
-          : `<div class="box-temp empty">尚未發布該時段</div>`;
-
-        const cwaSubHtml = cwa
-          ? `<div class="box-wx">${cwa.wx || '—'}${cwa.pop != null ? ` · ☔${cwa.pop}%` : ''}${cwa.rh != null ? ` · 💧${cwa.rh}%` : ''}</div>
-             <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
-          : `<div class="box-meta">尚未進入官方預報區間</div>`;
-
-        const gglTempHtml = ggl
-          ? `<div class="box-temp">${ggl.temp || '—'}</div>`
-          : `<div class="box-temp empty">無即時數據</div>`;
-
-        const gglSubHtml = ggl
-          ? `<div class="box-wx">${ggl.wx || '—'}${ggl.pop != null ? ` · ☔${ggl.pop}%` : ''}${ggl.rh != null ? ` · 💧${ggl.rh}%` : ''}</div>
-             <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}</div>`
-          : `<div class="box-meta">點擊下方直接搜尋比對</div>`;
-
-        card.innerHTML = `
-          <div class="card-top">
-            <div>
-              <div class="time-loc">
-                <span class="time-tag">${st.time}</span>
-                <span class="loc-name">${st.name}</span>
-                <span class="elev-tag">${st.elevation}</span>
-              </div>
-              <div class="status-line">${riskDot(st.risk)} ${st.emoji} ${st.status}</div>
-              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：此站尚無公開專區代碼，請點左側 CWA 專頁查核實溫</div>' : ''}
-            </div>
-          </div>
-
-          <div class="compare-grid">
-            <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div class="source-head cwa">
-                  <span>${cwaTitle}</span>
-                  ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
-                </div>
-                ${cwaTempHtml}
-                ${cwaSubHtml}
-              </div>
-              <div class="cwa-cta"><span>${cwaLink.label}</span><span>↗</span></div>
-            </a>
-
-            <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div class="source-head google">
-                  <span>📍 Google 天氣</span>
-                  ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
-                </div>
-                ${gglTempHtml}
-                ${gglSubHtml}
-              </div>
-              <div class="link-cta"><span>Google 網頁比對</span><span>↗</span></div>
-            </a>
-          </div>
-
-          <button class="note-toggle" type="button">
-            <span>🛣️ 地形提醒與來源備註</span>
-            <span class="toggle-arrow">展開 ▾</span>
-          </button>
-          <div class="card-details">
-            <div class="detail-row"><span class="detail-label">📌 來源備註：</span>${st.sourceRemark}</div>
-            <div class="detail-row"><span class="detail-label">🛣️ 地形提醒：</span>${st.terrainNote}</div>
-          </div>
-        `;
-
-        const toggleBtn = card.querySelector('.note-toggle');
-        const arrow = card.querySelector('.toggle-arrow');
-        toggleBtn.onclick = () => {
-          const isOpen = card.classList.toggle('expanded');
-          arrow.textContent = isOpen ? '收合 ▴' : '展開 ▾';
-        };
-
-        container.appendChild(card);
-      });
-    }
-
-    async function loadWeather() {
-      try {
-        const res = await fetch(`./data/weather.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        weatherData = await res.json();
-        renderHeader();
-        renderTabs();
-        renderDay();
-      } catch (err) {
-        document.getElementById('updatedAt').textContent = `載入失敗：${err.message}`;
-      }
-    }
-
-    document.getElementById('refreshBtn').onclick = loadWeather;
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeRisk = btn.dataset.risk;
-        renderDay();
-      };
-    });
-
-    loadWeather();
-  </script>
-</body>
-</html>
+if __name__ == "__main__":
+    raise SystemExit(main())
