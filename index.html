@@ -12,12 +12,12 @@
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --cwa-bg: rgba(16, 185, 129, 0.16);
+      --cwa-bg: rgba(16, 185, 129, 0.14);
       --cwa-fg: #34d399;
-      --cwa-bd: rgba(52, 211, 153, 0.4);
-      --google-bg: rgba(59, 130, 246, 0.16);
+      --cwa-bd: rgba(52, 211, 153, 0.38);
+      --google-bg: rgba(59, 130, 246, 0.14);
       --google-fg: #60a5fa;
-      --google-bd: rgba(96, 165, 250, 0.4);
+      --google-bd: rgba(96, 165, 250, 0.42);
       --warn-bg: rgba(245, 158, 11, 0.16);
       --warn-fg: #fbbf24;
       --warn-bd: rgba(251, 191, 36, 0.45);
@@ -168,35 +168,34 @@
     .cards {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      cursor: pointer;
       transition: border-color 0.15s ease;
     }
     .card.risk-red { border-left: 4px solid var(--red); }
     .card.risk-yellow { border-left: 4px solid var(--yellow); }
     .card.risk-green { border-left: 4px solid var(--green); }
 
-    .card-main {
-      display: grid;
-      grid-template-columns: 1fr auto;
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
-      align-items: center;
     }
     .time-loc {
       display: flex;
       align-items: baseline;
-      gap: 7px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .time-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: #38bdf8;
     }
@@ -207,76 +206,154 @@
     .elev-tag {
       font-size: 0.72rem;
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       padding: 1px 6px;
       border-radius: 6px;
     }
-    .temp-box {
-      text-align: right;
-    }
-    .temp-val {
-      font-size: 1.24rem;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
-    .temp-val.is-warn {
-      font-size: 0.95rem;
-      color: var(--warn-fg);
-    }
-
-    .card-sub {
-      margin-top: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
     .status-line {
-      font-size: 0.85rem;
+      margin-top: 4px;
+      font-size: 0.83rem;
       color: #e2e8f0;
     }
-    .metrics {
-      margin-top: 6px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.76rem;
-      color: var(--muted);
+    .alt-warn-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: var(--warn-fg);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      border-radius: 6px;
+      padding: 2px 7px;
     }
 
-    .card-details {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-    .card.expanded .card-details { display: block; }
-    .detail-row { margin-bottom: 6px; }
-    .detail-label { color: var(--muted); font-weight: 600; }
+    /* Direct Dual Source Comparison Grid (Always Visible) */
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
-    .compare-box {
-      background: rgba(15, 23, 42, 0.75);
+    .source-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px;
-      font-size: 0.75rem;
+      padding: 9px 9px 8px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
     }
-    .compare-box strong { display: block; margin-bottom: 3px; }
-    .expand-hint {
-      font-size: 0.7rem;
+    .source-box.is-primary-cwa {
+      border-color: var(--cwa-bd);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.10) 0%, rgba(15, 23, 42, 0.85) 100%);
+    }
+    .source-box.is-primary-google {
+      border-color: var(--google-bd);
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
+    }
+    a.source-box-link {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    a.source-box-link:hover,
+    a.source-box-link:active {
+      border-color: #60a5fa;
+      background: rgba(37, 99, 235, 0.18);
+    }
+    .source-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .source-head.cwa { color: var(--cwa-fg); }
+    .source-head.google { color: var(--google-fg); }
+    .primary-chip {
+      font-size: 0.64rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      font-weight: 600;
+    }
+    .box-temp {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+    .box-temp.empty {
+      font-size: 0.84rem;
+      font-weight: 600;
       color: #64748b;
-      margin-top: 4px;
-      text-align: right;
     }
+    .box-wx {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
+    .box-meta {
+      margin-top: 3px;
+      font-size: 0.70rem;
+      color: var(--muted);
+    }
+    .link-cta {
+      margin-top: 6px;
+      font-size: 0.70rem;
+      color: #93c5fd;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding-top: 5px;
+    }
+    .cwa-cta {
+      margin-top: 6px;
+      font-size: 0.70rem;
+      color: #6ee7b7;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding-top: 5px;
+      text-decoration: none;
+    }
+
+    /* Optional Notes Toggle */
+    .note-toggle {
+      margin-top: 8px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 4px 0 0;
+      color: #94a3b8;
+      font-size: 0.73rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-details {
+      display: none;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    .card.expanded .card-details { display: block; }
+    .detail-row { margin-bottom: 5px; }
+    .detail-label { color: var(--muted); font-weight: 600; }
+
     footer {
       margin-top: 20px;
       text-align: center;
@@ -294,7 +371,7 @@
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
       <div class="rule-banner" id="priorityRule">
-        優先順序：有中央氣象署（CWA）官方預報時以 CWA 為主並備註；尚未發布之日期暫以 Google 天氣呈現。
+        每站同步顯示「中央氣象署（優先）」與「Google 天氣」；點擊任一區塊可直接另開網頁比對。
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </header>
@@ -314,7 +391,7 @@
     <div class="cards" id="cards"></div>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 定期更新 · 點擊任一站點卡片可展開 CWA 與 Google 來源備註與比對
+      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 點擊 Google 天氣區塊可直接開啟 Google 網頁比對
     </footer>
   </div>
 
@@ -323,29 +400,57 @@
     let activeDayIdx = 0;
     let activeRisk = 'all';
 
+    // 精準對應各站點之 Google 搜尋天氣關鍵字（確保能直接觸發 Google 天氣卡片）
+    const GOOGLE_QUERY_MAP = {
+      d1_luzhou_xizhi: '新北市汐止區 天氣',
+      d1_nangang: '台北市南港區 天氣',
+      d1_pinglin: '新北市坪林區 天氣',
+      d1_yilan: '宜蘭市 天氣',
+      d1_nanshan: '宜蘭縣大同鄉南山村 天氣',
+      d1_lishan: '台中市和平區梨山 天氣',
+      d1_wuling: '南投縣仁愛鄉武嶺 天氣',
+      d1_puli: '南投縣埔里鎮 天氣',
+      d1_shuili: '南投縣水里鄉 天氣',
+      d2_shuili: '南投縣水里鄉 天氣',
+      d2_tataka: '南投縣信義鄉塔塔加 天氣',
+      d2_alishan: '嘉義縣阿里山 天氣',
+      d2_namaxia: '高雄市那瑪夏區 天氣',
+      d2_jiaxian: '高雄市甲仙區 天氣',
+      d2_fangliao: '屏東縣枋寮鄉 天氣',
+      d3_fangliao: '屏東縣枋寮鄉 天氣',
+      d3_xuhai: '屏東縣牡丹鄉旭海 天氣',
+      d3_jinlun: '台東縣太麻里鄉金崙 天氣',
+      d3_taitung: '台東市 天氣',
+      d4_taitung: '台東市 天氣',
+      d4_yuli: '花蓮縣玉里鎮 天氣',
+      d4_fenglin: '花蓮縣鳳林鎮 天氣',
+      d4_hualien: '花蓮市 天氣',
+      d5_hualien: '花蓮市 天氣',
+      d5_xiulin: '花蓮縣秀林鄉和平村 天氣',
+      d5_yilan: '宜蘭市 天氣',
+      d5_pinglin: '新北市坪林區 天氣',
+      d5_taipei_return: '台北市南港區 天氣'
+    };
+
+    function getGoogleWeatherUrl(stop) {
+      const q = GOOGLE_QUERY_MAP[stop.id] || `${stop.county || ''}${stop.name} 天氣`;
+      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    }
+
     function riskDot(risk) {
       if (risk === 'red') return '🔴';
       if (risk === 'yellow') return '🟡';
       return '🟢';
     }
 
-    function sourcePillClass(type) {
-      if (type === 'cwa') return 'pill-cwa';
-      if (type === 'google') return 'pill-google';
-      return 'pill-warn';
-    }
-
     function renderHeader() {
       const s = weatherData.sourcesStatus || {};
       document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
-      if (weatherData.priorityRule) {
-        document.getElementById('priorityRule').textContent = weatherData.priorityRule;
-      }
       const summary = document.getElementById('sourceSummary');
       summary.innerHTML = `
         <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站</span>
-        <span class="pill pill-google">📍 Google 天氣：${s.googleStopsCount ?? 0} 站</span>
-        ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準／待覆核：${s.baselineStopsCount} 站</span>` : ''}
+        <span class="pill pill-google">📍 Google 天氣為主：${s.googleStopsCount ?? 0} 站</span>
+        ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
       `;
     }
 
@@ -380,54 +485,88 @@
       stops.forEach(st => {
         const card = document.createElement('div');
         card.className = `card risk-${st.risk}`;
-        const metrics = [];
-        if (st.pop !== null && st.pop !== undefined) metrics.push(`☔ 降雨 ${st.pop}%`);
-        if (st.rh !== null && st.rh !== undefined) metrics.push(`💧 濕度 ${st.rh}%`);
-        if (st.windKmh !== null && st.windKmh !== undefined) metrics.push(`💨 風速 ${st.windKmh} km/h`);
 
-        const cwaInfo = st.comparison && st.comparison.cwa
-          ? `${st.comparison.cwa.temp || '—'} · ${st.comparison.cwa.wx || '—'}${st.comparison.cwa.pop != null ? ` · 降雨${st.comparison.cwa.pop}%` : ''}<br><span style="color:#94a3b8">${st.comparison.cwa.location || ''} ${st.comparison.cwa.window || ''}</span>`
-          : '<span style="color:#64748b">尚未發布該時段／無對應站點</span>';
+        const cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
+        const ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
+        const isCwaPrimary = st.sourceType === 'cwa';
+        const isGooglePrimary = st.sourceType === 'google';
+        const googleUrl = getGoogleWeatherUrl(st);
+        const cwaUrl = 'https://www.cwa.gov.tw/V8/C/W/Town/index.html';
 
-        const googleInfo = st.comparison && st.comparison.google
-          ? `${st.comparison.google.temp || '—'} · ${st.comparison.google.wx || '—'}${st.comparison.google.pop != null ? ` · 降雨${st.comparison.google.pop}%` : ''}<br><span style="color:#94a3b8">${st.comparison.google.window || ''}</span>`
-          : '<span style="color:#64748b">未啟用或無數據</span>';
+        const cwaTempHtml = cwa
+          ? `<div class="box-temp">${cwa.temp || '—'}</div>`
+          : `<div class="box-temp empty">尚未發布該時段</div>`;
+
+        const cwaSubHtml = cwa
+          ? `<div class="box-wx">${cwa.wx || '—'}${cwa.pop != null ? ` · ☔${cwa.pop}%` : ''}${cwa.rh != null ? ` · 💧${cwa.rh}%` : ''}</div>
+             <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
+          : `<div class="box-meta">尚未進入官方預報區間</div>`;
+
+        const gglTempHtml = ggl
+          ? `<div class="box-temp">${ggl.temp || '—'}</div>`
+          : `<div class="box-temp empty">無即時數據</div>`;
+
+        const gglSubHtml = ggl
+          ? `<div class="box-wx">${ggl.wx || '—'}${ggl.pop != null ? ` · ☔${ggl.pop}%` : ''}${ggl.rh != null ? ` · 💧${ggl.rh}%` : ''}</div>
+             <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}</div>`
+          : `<div class="box-meta">點擊下方直接搜尋比對</div>`;
 
         card.innerHTML = `
-          <div class="card-main">
+          <div class="card-top">
             <div>
               <div class="time-loc">
                 <span class="time-tag">${st.time}</span>
                 <span class="loc-name">${st.name}</span>
                 <span class="elev-tag">${st.elevation}</span>
               </div>
-              <div class="card-sub">
-                <span class="status-line">${riskDot(st.risk)} ${st.emoji} ${st.status}</span>
-              </div>
-            </div>
-            <div class="temp-box">
-              <div class="temp-val ${st.altitudeWarning ? 'is-warn' : ''}">${st.temp}</div>
-              <span class="pill ${sourcePillClass(st.sourceType)}" style="margin-top:4px;">${st.sourceBadge}</span>
+              <div class="status-line">${riskDot(st.risk)} ${st.emoji} ${st.status}</div>
+              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：鄉鎮／Google 網格溫度偏高，不可當山頂實溫</div>' : ''}
             </div>
           </div>
-          ${metrics.length ? `<div class="metrics">${metrics.map(m => `<span>${m}</span>`).join('')}</div>` : ''}
-          <div class="expand-hint">點擊展開來源備註與雙平台比對 ▾</div>
+
+          <div class="compare-grid">
+            <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaUrl}" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="source-head cwa">
+                  <span>🏛️ 中央氣象署</span>
+                  ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
+                </div>
+                ${cwaTempHtml}
+                ${cwaSubHtml}
+              </div>
+              <div class="cwa-cta"><span>CWA 官網比對</span><span>↗</span></div>
+            </a>
+
+            <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
+              <div>
+                <div class="source-head google">
+                  <span>📍 Google 天氣</span>
+                  ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
+                </div>
+                ${gglTempHtml}
+                ${gglSubHtml}
+              </div>
+              <div class="link-cta"><span>Google 網頁比對</span><span>↗</span></div>
+            </a>
+          </div>
+
+          <button class="note-toggle" type="button">
+            <span>🛣️ 地形提醒與來源備註</span>
+            <span class="toggle-arrow">展開 ▾</span>
+          </button>
           <div class="card-details">
             <div class="detail-row"><span class="detail-label">📌 來源備註：</span>${st.sourceRemark}</div>
             <div class="detail-row"><span class="detail-label">🛣️ 地形提醒：</span>${st.terrainNote}</div>
-            <div class="compare-grid">
-              <div class="compare-box">
-                <strong style="color:#34d399;">🏛️ 中央氣象署 (優先)</strong>
-                ${cwaInfo}
-              </div>
-              <div class="compare-box">
-                <strong style="color:#60a5fa;">📍 Google 天氣 (備援)</strong>
-                ${googleInfo}
-              </div>
-            </div>
           </div>
         `;
-        card.onclick = () => card.classList.toggle('expanded');
+
+        const toggleBtn = card.querySelector('.note-toggle');
+        const arrow = card.querySelector('.toggle-arrow');
+        toggleBtn.onclick = () => {
+          const isOpen = card.classList.toggle('expanded');
+          arrow.textContent = isOpen ? '收合 ▴' : '展開 ▾';
+        };
+
         container.appendChild(card);
       });
     }
