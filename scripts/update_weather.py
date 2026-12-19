@@ -2,7 +2,7 @@
 """
 2026/12/24 - 12/28 環島天氣自動更新腳本
 優先順序：
-  1. 中央氣象署（CWA）官方預報（3天逐3小時 / 登山育樂 / 1週鄉鎮預報）→ 覆蓋為主並明確備註
+  1. 中央氣象署（CWA）官方預報（3天逐3小時 / 1週鄉鎮預報）→ 覆蓋為主並明確備註
   2. Google 天氣（Google Maps Platform Weather API：forecast/hours:lookup、forecast/days:lookup）→ CWA 尚未涵蓋時為主，或作為交叉比對備註
   3. 離線基準備份（若兩組 API Key 皆未設定或均呼叫失敗時保留原有基準資料）
 """
@@ -40,11 +40,8 @@ COUNTY_DATASETS = {
     "臺中市": {"3d": "F-D0047-073", "7d": "F-D0047-075"},
 }
 
-# CWA 登山預報資料集（含合歡山、玉山/塔塔加等高山點位）
-CWA_MOUNTAIN_DATASETS = {
-    "3d": "F-B0053-035",  # 登山三天3小時天氣預報(中文)
-    "7d": "F-B0053-033",  # 登山一週日夜天氣預報(中文)
-}
+# 已停用先前實測回傳 HTTP 404 之登山資料集代碼，避免重複報錯並保留高海拔警示防線
+CWA_MOUNTAIN_DATASETS: dict[str, str] = {}
 
 ITINERARY = [
     {
@@ -138,7 +135,7 @@ ITINERARY = [
                 "lon": 121.2757,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "高山午後易起霧與強陣風；Google 網格有中海拔偏高誤差，務必以 CWA 登山預報為主",
+                "terrain_note": "高山午後易起霧與強陣風；鄉鎮與 Google 網格均有偏高誤差，務必於出發前覆核合歡山實況",
             },
             {
                 "id": "d1_puli",
@@ -485,7 +482,6 @@ def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | No
                 return str(val).strip()
         if item.get("value") not in (None, "", "-"):
             return str(item["value"]).strip()
-    # Fallback: pick first non-code string
     for item in ev_list:
         if isinstance(item, dict):
             for k, v in item.items():
@@ -539,7 +535,6 @@ def parse_cwa_location_record(
                     continue
                 if s_dt <= target_dt < e_dt:
                     return t
-                # 若該日有涵蓋則挑最接近者（限 12 小時內）
                 if s_dt.date() == target_date or e_dt.date() == target_date:
                     mid = s_dt + (e_dt - s_dt) / 2
                     diff = abs((mid - target_dt).total_seconds())
@@ -606,7 +601,6 @@ def parse_cwa_location_record(
                 if s_dt:
                     parsed["matched_window"] = s_dt.strftime("%m/%d %H:%M")
 
-    # 至少要有溫度或高低溫才視為有效覆蓋
     if parsed["temp"] is None and parsed["min_temp"] is None and parsed["max_temp"] is None:
         return None
     return parsed
@@ -627,14 +621,16 @@ def _to_int(v: Any) -> int | None:
 
 
 def fetch_cwa_all(api_key: str) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
-    """抓取所有需要的 CWA 縣市鄉鎮與登山預報資料集。"""
+    """抓取所有需要的 CWA 縣市鄉鎮（及已啟用的登山）預報資料集。"""
     cache: dict[str, list[dict[str, Any]]] = {}
     errors: list[str] = []
 
     needed_ids: list[str] = []
     for ds in COUNTY_DATASETS.values():
         needed_ids.extend([ds["3d"], ds["7d"]])
-    needed_ids.extend([CWA_MOUNTAIN_DATASETS["3d"], CWA_MOUNTAIN_DATASETS["7d"]])
+    for ds_id in CWA_MOUNTAIN_DATASETS.values():
+        if ds_id:
+            needed_ids.append(ds_id)
 
     for ds_id in needed_ids:
         url = f"{CWA_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
@@ -654,13 +650,15 @@ def lookup_cwa_for_stop(
 ) -> dict[str, Any] | None:
     """
     查詢單一站點的 CWA 資料：
-    1. 若有 mountain_keywords，優先查 CWA 登山三天3小時 → 登山一週日夜
-    2. 否則（或查無登山點位時）查 縣市鄉鎮三天3小時 → 縣市鄉鎮一週預報
+    1. 若有已啟用的登山預報資料集與關鍵字，優先查詢登山點位
+    2. 否則查詢 縣市鄉鎮三天3小時 → 縣市鄉鎮一週預報
     """
-    # 1. 高山登山點位優先
     m_keywords = stop.get("mountain_keywords") or []
-    if m_keywords:
-        for gran, ds_id in (("3d", CWA_MOUNTAIN_DATASETS["3d"]), ("7d", CWA_MOUNTAIN_DATASETS["7d"])):
+    if m_keywords and CWA_MOUNTAIN_DATASETS:
+        for gran in ("3d", "7d"):
+            ds_id = CWA_MOUNTAIN_DATASETS.get(gran)
+            if not ds_id:
+                continue
             for loc in cwa_cache.get(ds_id, []):
                 lname = loc.get("LocationName") or loc.get("locationName") or ""
                 if any(kw in lname for kw in m_keywords):
@@ -672,7 +670,6 @@ def lookup_cwa_for_stop(
                         rec["is_mountain_station"] = True
                         return rec
 
-    # 2. 縣市鄉鎮預報
     ds_map = COUNTY_DATASETS.get(stop["county"])
     if not ds_map:
         return None
@@ -702,28 +699,32 @@ def fetch_google_weather_for_coords(
 ) -> tuple[dict[str, Any], list[str]]:
     """
     呼叫 Google Maps Platform Weather API：
-    - forecast/days:lookup（最多 10 天每日預報）
-    - 若目標日期在未來 240 小時內，亦分頁抓取對應的 forecast/hours:lookup（逐時預報）
+    - forecast/days:lookup（最多 10 天每日預報，明確指定 pageSize=10 並處理 nextPageToken）
+    - 若目標日期在未來範圍內且未關閉 GOOGLE_FETCH_HOURLY，亦分頁抓取 forecast/hours:lookup
     """
     errors: list[str] = []
     days_by_date: dict[str, dict[str, Any]] = {}
     hours_by_key: dict[str, dict[str, Any]] = {}
 
-    # 1. Daily forecast (up to 10 days, 1 call per unique coordinate)
-    params = urllib.parse.urlencode(
-        {
+    # 1. Daily forecast (up to 10 days, 加上 pageSize=10 與分頁避免預設只回傳前 5 天)
+    day_page_token = None
+    day_pages = 0
+    while day_pages < 3:
+        q_days: dict[str, Any] = {
             "key": api_key,
             "location.latitude": f"{lat:.4f}",
             "location.longitude": f"{lon:.4f}",
             "days": 10,
+            "pageSize": 10,
             "unitsSystem": "METRIC",
             "languageCode": "zh-TW",
         }
-    )
-    data, err = http_get_json(f"{GOOGLE_DAYS_URL}?{params}")
-    if err or not data:
-        errors.append(f"days({lat},{lon}): {err}")
-    else:
+        if day_page_token:
+            q_days["pageToken"] = day_page_token
+        data, err = http_get_json(f"{GOOGLE_DAYS_URL}?{urllib.parse.urlencode(q_days)}")
+        if err or not data:
+            errors.append(f"days({lat},{lon}): {err}")
+            break
         for d in data.get("forecastDays", []):
             dd = d.get("displayDate") or {}
             y, m, day = dd.get("year"), dd.get("month"), dd.get("day")
@@ -744,9 +745,12 @@ def fetch_google_weather_for_coords(
                 "day_wind_kmh": _to_float(((day_part.get("wind") or {}).get("speed") or {}).get("value")),
                 "night_wind_kmh": _to_float(((night_part.get("wind") or {}).get("speed") or {}).get("value")),
             }
+        day_page_token = data.get("nextPageToken")
+        day_pages += 1
+        if not day_page_token:
+            break
 
-    # 2. Hourly forecast (only when needed_dates falls within next 240 hours)
-    # 為了節省 API 額度，可透過環境變數 GOOGLE_FETCH_HOURLY=true 開啟（預設僅抓 72 小時內，節省配額）
+    # 2. Hourly forecast (only when enabled and needed_dates falls within horizon)
     fetch_hourly = os.environ.get("GOOGLE_FETCH_HOURLY", "auto").lower()
     max_hourly_horizon = 240 if fetch_hourly == "true" else 72
     if fetch_hourly != "false":
@@ -762,7 +766,7 @@ def fetch_google_weather_for_coords(
             page_token = None
             pages = 0
             while pages < 10:
-                q = {
+                q: dict[str, Any] = {
                     "key": api_key,
                     "location.latitude": f"{lat:.4f}",
                     "location.longitude": f"{lon:.4f}",
@@ -876,7 +880,7 @@ def compute_risk(
 ) -> tuple[str, str]:
     """回傳 (level: green|yellow|red, short_status)"""
     if altitude_warning:
-        return "red", "高山網格偏高／待官方高山預報"
+        return "red", "高山網格偏高／待官方高山實況覆核"
     if not primary:
         return "red", "尚無即時預報資料"
 
@@ -888,7 +892,6 @@ def compute_risk(
     if wind_kmh is None and primary.get("wind_ms") is not None:
         wind_kmh = primary["wind_ms"] * 3.6
 
-    # Red conditions: cold mountain/fog or heavy rain or very low temp
     if low_t is not None and low_t <= 10:
         return "red", f"低溫警戒 ({wx})"
     if stop.get("fog_prone") and ((rh is not None and rh >= 90) or (pop is not None and pop >= 40)):
@@ -896,7 +899,6 @@ def compute_risk(
     if pop is not None and pop >= 60:
         return "red", f"高降雨機率 {pop}% ({wx})"
 
-    # Yellow conditions
     if (pop is not None and pop >= 30) or any(k in wx for k in ("雨", "陣雨")):
         pop_s = f" 降雨{pop}%" if pop is not None else ""
         return "yellow", f"{wx}{pop_s}"
@@ -915,7 +917,6 @@ def build_data() -> dict[str, Any]:
     cwa_key = os.environ.get("CWA_API_KEY", "").strip()
     google_key = os.environ.get("GOOGLE_WEATHER_API_KEY", "").strip()
 
-    # 讀取現有基準備份（若 API 未設定或失敗時可安全降級）
     baseline_by_id: dict[str, dict[str, Any]] = {}
     if DATA_PATH.exists():
         try:
@@ -931,7 +932,6 @@ def build_data() -> dict[str, Any]:
     if cwa_key:
         cwa_cache, cwa_errors = fetch_cwa_all(cwa_key)
 
-    # 依唯一經緯度批次抓取 Google Weather（減少重複呼叫）
     google_cache: dict[tuple[float, float], dict[str, Any]] = {}
     google_errors: list[str] = []
     if google_key:
@@ -962,10 +962,6 @@ def build_data() -> dict[str, Any]:
             coord = (round(stop["lat"], 4), round(stop["lon"], 4))
             google_rec = lookup_google_for_stop(google_cache.get(coord), target_dt) if google_key else None
 
-            # 嚴格遵循優先順序：
-            # 1. 有 CWA 官方預報（特別是高海拔若有登山站點；或一般平地鄉鎮）→ 以 CWA 為主並明確備註
-            # 2. 無 CWA 官方預報時 → 以 Google 天氣為主並明確備註
-            # 3. 兩者皆無 → 沿用基準備份資料並註明尚未接上即時 API
             altitude_warning = False
             source_type = "baseline"
             source_badge = "📦 基準備份"
@@ -973,7 +969,6 @@ def build_data() -> dict[str, Any]:
             primary_rec: dict[str, Any] | None = None
 
             if cwa_rec:
-                # 若屬高海拔地點但只抓到縣市鄉鎮（非登山站點），加註海拔警語
                 if stop.get("high_altitude") and not cwa_rec.get("is_mountain_station"):
                     altitude_warning = True
                 primary_rec = cwa_rec
@@ -1014,7 +1009,6 @@ def build_data() -> dict[str, Any]:
                 if altitude_warning:
                     source_remark += " ⚠️ 注意：Google 高山網格常因平均海拔偏低而高估氣溫，不代表實測山溫"
             else:
-                # 保留基準備份
                 fallback_used_count += 1
                 old_stop = baseline_by_id.get(stop["id"])
                 if old_stop:
@@ -1096,12 +1090,20 @@ def build_data() -> dict[str, Any]:
             }
         )
 
+    sample_google_dates: list[str] = []
+    for bundle in google_cache.values():
+        ds = sorted((bundle.get("days") or {}).keys())
+        if ds:
+            sample_google_dates = ds
+            break
+
     return {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M CST"),
         "priorityRule": "中央氣象署（CWA）官方預報優先；若官方尚未發布該日期／時段，則暫以 Google 天氣（Google Maps Platform Weather API）呈現並清楚標註來源。",
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
             "googleConfigured": bool(google_key),
+            "googleDatesSample": sample_google_dates,
             "cwaStopsCount": cwa_used_count,
             "googleStopsCount": google_used_count,
             "baselineStopsCount": fallback_used_count,
@@ -1117,6 +1119,10 @@ def main() -> int:
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATA_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     st = result["sourcesStatus"]
+    print(
+        f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}) | "
+        f"GoogleDates={st['googleDatesSample']}"
+    )
     print(
         f"[update_weather] Updated {DATA_PATH} at {result['updatedAt']} | "
         f"CWA={st['cwaStopsCount']} Google={st['googleStopsCount']} Baseline={st['baselineStopsCount']}"
