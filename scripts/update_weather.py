@@ -2,9 +2,11 @@
 """
 2026/12/24 - 12/28 環島天氣自動更新腳本
 優先順序：
-  1. 中央氣象署（CWA）官方預報（3天逐3小時 / 1週鄉鎮預報）→ 覆蓋為主並明確備註
-  2. Google 天氣（Google Maps Platform Weather API：forecast/hours:lookup、forecast/days:lookup）→ CWA 尚未涵蓋時為主，或作為交叉比對備註
-  3. 離線基準備份（若兩組 API Key 皆未設定或均呼叫失敗時保留原有基準資料）
+  1. 中央氣象署（CWA）官方預報：
+     - 高海拔站點優先比對 CWA 育樂 File API（登山 F-B0053-035/033、國家公園 F-B0053-039、國家風景區 F-B0053-045、國家森林遊樂區 F-B0053-057）
+     - 一般鄉鎮比對 CWA 縣市鄉鎮 REST API（3天逐3小時 → 1週鄉鎮預報）
+  2. Google 天氣（Google Maps Platform Weather API：forecast/days:lookup、必要時 forecast/hours:lookup）→ CWA 尚未涵蓋時為主，並全程提供雙平台比對
+  3. 離線基準備份（僅在兩組 API Key 皆未設定或均呼叫失敗時保留）
 """
 
 from __future__ import annotations
@@ -16,17 +18,19 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
 TZ_TW = dt.timezone(dt.timedelta(hours=8))
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "weather.json"
 
-CWA_BASE = "https://opendata.cwa.gov.tw/api/v1/rest/datastore"
+CWA_REST_BASE = "https://opendata.cwa.gov.tw/api/v1/rest/datastore"
+CWA_FILE_BASE = "https://opendata.cwa.gov.tw/fileapi/v1/opendataapi"
 GOOGLE_DAYS_URL = "https://weather.googleapis.com/v1/forecast/days:lookup"
 GOOGLE_HOURS_URL = "https://weather.googleapis.com/v1/forecast/hours:lookup"
 
-# 縣市對應之 CWA 鄉鎮預報資料集代碼（官方 Open Data）
+# 縣市對應之 CWA 鄉鎮預報資料集代碼（REST API）
 COUNTY_DATASETS = {
     "宜蘭縣": {"3d": "F-D0047-001", "7d": "F-D0047-003"},
     "南投縣": {"3d": "F-D0047-021", "7d": "F-D0047-023"},
@@ -40,8 +44,14 @@ COUNTY_DATASETS = {
     "臺中市": {"3d": "F-D0047-073", "7d": "F-D0047-075"},
 }
 
-# 已停用先前實測回傳 HTTP 404 之登山資料集代碼，避免重複報錯並保留高海拔警示防線
-CWA_MOUNTAIN_DATASETS: dict[str, str] = {}
+# CWA 育樂天氣預報資料集（經官網確認屬 rawData / File API，須走 /fileapi/v1/opendataapi/）
+CWA_RECREATION_DATASETS = {
+    "F-B0053-035": {"gran": "3d", "label": "中央氣象署・登山逐3小時"},
+    "F-B0053-033": {"gran": "7d", "label": "中央氣象署・登山一週日夜"},
+    "F-B0053-039": {"gran": "7d", "label": "中央氣象署・國家公園一週"},
+    "F-B0053-045": {"gran": "7d", "label": "中央氣象署・國家風景區一週"},
+    "F-B0053-057": {"gran": "7d", "label": "中央氣象署・森林遊樂區一週"},
+}
 
 ITINERARY = [
     {
@@ -109,7 +119,7 @@ ITINERARY = [
                 "lon": 121.3802,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "中海拔迎風山谷易起霧與低溫，鄉鎮平地網格不可直接套用",
+                "terrain_note": "中海拔迎風山谷易起霧與低溫；CWA Open Data 無原鄉部落公開代碼，請點擊左側按鈕直達 CWA「原鄉部落-南山」專頁查核",
             },
             {
                 "id": "d1_lishan",
@@ -118,10 +128,13 @@ ITINERARY = [
                 "elevation": "1,950m",
                 "county": "臺中市",
                 "townships": ["和平區"],
+                "recreation_lookups": [
+                    ("F-B0053-045", ["梨山遊客中心", "梨山"]),
+                ],
                 "lat": 24.2547,
                 "lon": 121.2494,
                 "high_altitude": True,
-                "terrain_note": "高海拔山區，實溫低於和平區整體網格平均",
+                "terrain_note": "高海拔山區；優先抓取 CWA 國家風景區「參山國家風景區(梨山遊客中心)」，點擊左側可直達 CWA「原鄉部落-梨山」專頁",
             },
             {
                 "id": "d1_wuling",
@@ -130,12 +143,16 @@ ITINERARY = [
                 "elevation": "3,275m",
                 "county": "南投縣",
                 "townships": ["仁愛鄉"],
-                "mountain_keywords": ["武嶺", "合歡山主峰", "合歡山"],
+                "recreation_lookups": [
+                    ("F-B0053-035", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
+                    ("F-B0053-033", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
+                    ("F-B0053-057", ["合歡山國家森林遊樂區", "合歡山"]),
+                ],
                 "lat": 24.1370,
                 "lon": 121.2757,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "高山午後易起霧與強陣風；鄉鎮與 Google 網格均有偏高誤差，務必於出發前覆核合歡山實況",
+                "terrain_note": "高山午後易起霧與強陣風；優先抓取 CWA 登山／合歡山森林遊樂區預報（Google 網格常偏高僅供參考）",
             },
             {
                 "id": "d1_puli",
@@ -188,11 +205,15 @@ ITINERARY = [
                 "elevation": "2,610m",
                 "county": "南投縣",
                 "townships": ["信義鄉"],
-                "mountain_keywords": ["塔塔加", "鹿林山", "麟趾山", "玉山前峰"],
+                "recreation_lookups": [
+                    ("F-B0053-039", ["塔塔加遊客中心", "塔塔加"]),
+                    ("F-B0053-035", ["塔塔加", "鹿林山", "麟趾山", "玉山前峰"]),
+                    ("F-B0053-033", ["塔塔加", "鹿林山", "麟趾山", "玉山前峰"]),
+                ],
                 "lat": 23.4875,
                 "lon": 120.8886,
                 "high_altitude": True,
-                "terrain_note": "高海拔鞍部，上午 08:00 實溫明顯低於鄉鎮平均網格",
+                "terrain_note": "高海拔鞍部；優先抓取 CWA 國家公園「玉山國家公園塔塔加遊客中心」專區預報",
             },
             {
                 "id": "d2_alishan",
@@ -201,11 +222,15 @@ ITINERARY = [
                 "elevation": "2,200m",
                 "county": "嘉義縣",
                 "townships": ["阿里山鄉"],
-                "mountain_keywords": ["阿里山", "祝山", "大塔山"],
+                "recreation_lookups": [
+                    ("F-B0053-057", ["阿里山國家森林遊樂區", "阿里山"]),
+                    ("F-B0053-035", ["大塔山", "祝山", "阿里山"]),
+                    ("F-B0053-033", ["大塔山", "祝山", "阿里山"]),
+                ],
                 "lat": 23.5103,
                 "lon": 120.8038,
                 "high_altitude": True,
-                "terrain_note": "遊樂區實溫通常低於阿里山鄉平均網格",
+                "terrain_note": "優先抓取 CWA「阿里山國家森林遊樂區」專區預報，比全鄉平均網格更貼近遊樂區實溫",
             },
             {
                 "id": "d2_namaxia",
@@ -430,18 +455,17 @@ ITINERARY = [
 ]
 
 
-def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, str | None]:
+def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None]:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.0 (+https://pages.github.com)",
-            "Accept": "application/json",
+            "User-Agent": "TaiwanMotoWeatherBot/1.1 (+https://pages.github.com)",
+            "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8")
-            return json.loads(raw), None
+            return resp.read().decode("utf-8", errors="replace"), None
     except urllib.error.HTTPError as exc:
         body = ""
         try:
@@ -451,6 +475,16 @@ def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, s
         return None, f"HTTP {exc.code}: {body}"
     except Exception as exc:
         return None, str(exc)
+
+
+def http_get_json(url: str, timeout: int = 25) -> tuple[dict[str, Any] | None, str | None]:
+    raw, err = http_get_text(url, timeout=timeout)
+    if err or raw is None:
+        return None, err
+    try:
+        return json.loads(raw), None
+    except Exception as exc:
+        return None, f"JSON decode error: {exc}"
 
 
 def parse_iso(ts: str) -> dt.datetime | None:
@@ -466,14 +500,15 @@ def parse_iso(ts: str) -> dt.datetime | None:
         return None
 
 
+def _as_list(val: Any) -> list[Any]:
+    if val is None:
+        return []
+    return val if isinstance(val, list) else [val]
+
+
 def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | None:
-    if not ev_list:
-        return None
-    if isinstance(ev_list, dict):
-        ev_list = [ev_list]
-    if not isinstance(ev_list, list):
-        return None
-    for item in ev_list:
+    items = _as_list(ev_list)
+    for item in items:
         if not isinstance(item, dict):
             continue
         for key in preferred_keys:
@@ -482,7 +517,7 @@ def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | No
                 return str(val).strip()
         if item.get("value") not in (None, "", "-"):
             return str(item["value"]).strip()
-    for item in ev_list:
+    for item in items:
         if isinstance(item, dict):
             for k, v in item.items():
                 if "Code" not in k and "measures" not in k and v not in (None, "", "-"):
@@ -491,20 +526,79 @@ def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | No
 
 
 def normalize_cwa_locations(payload: dict[str, Any]) -> list[dict[str, Any]]:
-    records = payload.get("records") or {}
-    loc_groups = records.get("Locations") or records.get("locations") or []
+    """支援 CWA REST API (records.Locations) 與 File API (cwaopendata.Dataset.Locations)。"""
     result: list[dict[str, Any]] = []
-    for group in loc_groups:
-        locs = group.get("Location") or group.get("location") or []
-        result.extend(locs)
+
+    records = payload.get("records")
+    if isinstance(records, dict):
+        loc_groups = _as_list(records.get("Locations") or records.get("locations"))
+        for group in loc_groups:
+            if isinstance(group, dict):
+                result.extend(_as_list(group.get("Location") or group.get("location")))
+
+    root = payload.get("cwaopendata") or payload.get("cwbopendata")
+    if isinstance(root, dict):
+        ds = root.get("Dataset") or root.get("dataset") or {}
+        if isinstance(ds, dict):
+            loc_groups = _as_list(ds.get("Locations") or ds.get("locations"))
+            for group in loc_groups:
+                if isinstance(group, dict):
+                    result.extend(_as_list(group.get("Location") or group.get("location")))
+
     return result
+
+
+def parse_cwa_xml_locations(xml_text: str) -> list[dict[str, Any]]:
+    """將 CWA File API XML 轉換為與 JSON 相同結構之 Location dict 清單。"""
+    def strip_ns(tag: str) -> str:
+        return tag.split("}", 1)[-1] if "}" in tag else tag
+
+    root = ET.fromstring(xml_text)
+    locations: list[dict[str, Any]] = []
+    for elem in root.iter():
+        if strip_ns(elem.tag).lower() != "location":
+            continue
+        loc_name = ""
+        weather_elements: list[dict[str, Any]] = []
+        for child in elem:
+            ctag = strip_ns(child.tag).lower()
+            if ctag == "locationname":
+                loc_name = (child.text or "").strip()
+            elif ctag == "weatherelement":
+                ename = ""
+                times: list[dict[str, Any]] = []
+                for wchild in child:
+                    wtag = strip_ns(wchild.tag).lower()
+                    if wtag == "elementname":
+                        ename = (wchild.text or "").strip()
+                    elif wtag == "time":
+                        t_obj: dict[str, Any] = {}
+                        ev_list: list[dict[str, Any]] = []
+                        for tchild in wchild:
+                            ttag = strip_ns(tchild.tag)
+                            ttag_l = ttag.lower()
+                            if ttag_l in ("starttime", "endtime", "datatime"):
+                                t_obj[ttag] = (tchild.text or "").strip()
+                            elif ttag_l == "elementvalue":
+                                ev_dict: dict[str, Any] = {}
+                                for vchild in tchild:
+                                    vtag = strip_ns(vchild.tag)
+                                    ev_dict[vtag] = (vchild.text or "").strip()
+                                if ev_dict:
+                                    ev_list.append(ev_dict)
+                        t_obj["ElementValue"] = ev_list
+                        times.append(t_obj)
+                weather_elements.append({"ElementName": ename, "Time": times})
+        if loc_name and weather_elements:
+            locations.append({"LocationName": loc_name, "WeatherElement": weather_elements})
+    return locations
 
 
 def parse_cwa_location_record(
     loc_obj: dict[str, Any], target_dt: dt.datetime, granularity: str
 ) -> dict[str, Any] | None:
     """從單一 CWA Location 物件抽取最接近 target_dt 的預報數值。"""
-    elements = loc_obj.get("WeatherElement") or loc_obj.get("weatherElement") or []
+    elements = _as_list(loc_obj.get("WeatherElement") or loc_obj.get("weatherElement"))
     if not elements:
         return None
 
@@ -524,6 +618,8 @@ def parse_cwa_location_record(
         best_slot = None
         best_diff = None
         for t in time_list:
+            if not isinstance(t, dict):
+                continue
             start_s = t.get("StartTime") or t.get("startTime")
             end_s = t.get("EndTime") or t.get("endTime")
             data_s = t.get("DataTime") or t.get("dataTime")
@@ -553,8 +649,10 @@ def parse_cwa_location_record(
         return best_slot
 
     for elem in elements:
+        if not isinstance(elem, dict):
+            continue
         ename = elem.get("ElementName") or elem.get("elementName") or ""
-        times = elem.get("Time") or elem.get("time") or []
+        times = _as_list(elem.get("Time") or elem.get("time"))
         slot = find_best_slot(times)
         if not slot:
             continue
@@ -620,25 +718,57 @@ def _to_int(v: Any) -> int | None:
         return None
 
 
+def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, Any]], str | None]:
+    """透過 CWA File API 抓取育樂天氣預報（先試 JSON，失敗則自動回退解析 XML）。"""
+    url_json = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
+    raw, err = http_get_text(url_json, timeout=35)
+    if not err and raw:
+        stripped = raw.lstrip()
+        if stripped.startswith("{"):
+            try:
+                locs = normalize_cwa_locations(json.loads(stripped))
+                if locs:
+                    return locs, None
+            except Exception:
+                pass
+        elif stripped.startswith("<"):
+            try:
+                locs = parse_cwa_xml_locations(stripped)
+                if locs:
+                    return locs, None
+            except Exception:
+                pass
+
+    url_xml = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=XML"
+    raw_xml, err_xml = http_get_text(url_xml, timeout=35)
+    if err_xml or not raw_xml:
+        return [], f"{ds_id}: {err_xml or err}"
+    try:
+        return parse_cwa_xml_locations(raw_xml), None
+    except Exception as exc:
+        return [], f"{ds_id}: XML parse error: {exc}"
+
+
 def fetch_cwa_all(api_key: str) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
-    """抓取所有需要的 CWA 縣市鄉鎮（及已啟用的登山）預報資料集。"""
+    """抓取所有需要的 CWA 縣市鄉鎮（REST API）與育樂專區（File API）預報資料集。"""
     cache: dict[str, list[dict[str, Any]]] = {}
     errors: list[str] = []
 
-    needed_ids: list[str] = []
     for ds in COUNTY_DATASETS.values():
-        needed_ids.extend([ds["3d"], ds["7d"]])
-    for ds_id in CWA_MOUNTAIN_DATASETS.values():
-        if ds_id:
-            needed_ids.append(ds_id)
+        for ds_id in (ds["3d"], ds["7d"]):
+            url = f"{CWA_REST_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
+            data, err = http_get_json(url)
+            if err or not data:
+                errors.append(f"{ds_id}: {err}")
+                continue
+            cache[ds_id] = normalize_cwa_locations(data)
 
-    for ds_id in needed_ids:
-        url = f"{CWA_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
-        data, err = http_get_json(url)
-        if err or not data:
-            errors.append(f"{ds_id}: {err}")
+    for ds_id in CWA_RECREATION_DATASETS:
+        locs, err = fetch_cwa_fileapi_dataset(api_key, ds_id)
+        if err:
+            errors.append(err)
             continue
-        cache[ds_id] = normalize_cwa_locations(data)
+        cache[ds_id] = locs
 
     return cache, errors
 
@@ -650,24 +780,25 @@ def lookup_cwa_for_stop(
 ) -> dict[str, Any] | None:
     """
     查詢單一站點的 CWA 資料：
-    1. 若有已啟用的登山預報資料集與關鍵字，優先查詢登山點位
+    1. 若有設定 recreation_lookups（高海拔風景區／國家公園／森林遊樂區／登山），優先依序查詢
     2. 否則查詢 縣市鄉鎮三天3小時 → 縣市鄉鎮一週預報
     """
-    m_keywords = stop.get("mountain_keywords") or []
-    if m_keywords and CWA_MOUNTAIN_DATASETS:
-        for gran in ("3d", "7d"):
-            ds_id = CWA_MOUNTAIN_DATASETS.get(gran)
-            if not ds_id:
-                continue
-            for loc in cwa_cache.get(ds_id, []):
+    for ds_id, keywords in stop.get("recreation_lookups") or []:
+        meta = CWA_RECREATION_DATASETS.get(ds_id)
+        if not meta:
+            continue
+        locs = cwa_cache.get(ds_id, [])
+        for kw in keywords:
+            for loc in locs:
                 lname = loc.get("LocationName") or loc.get("locationName") or ""
-                if any(kw in lname for kw in m_keywords):
-                    rec = parse_cwa_location_record(loc, target_dt, gran)
+                if kw in lname:
+                    rec = parse_cwa_location_record(loc, target_dt, meta["gran"])
                     if rec:
                         rec["dataset_id"] = ds_id
-                        rec["granularity"] = "3h_mountain" if gran == "3d" else "7d_mountain"
+                        rec["granularity"] = f"recreation_{meta['gran']}"
+                        rec["source_label"] = meta["label"]
                         rec["location_matched"] = lname
-                        rec["is_mountain_station"] = True
+                        rec["is_special_station"] = True
                         return rec
 
     ds_map = COUNTY_DATASETS.get(stop["county"])
@@ -684,8 +815,9 @@ def lookup_cwa_for_stop(
                     if rec:
                         rec["dataset_id"] = ds_id
                         rec["granularity"] = "3h_township" if gran == "3d" else "7d_township"
+                        rec["source_label"] = "中央氣象署・鄉鎮逐3小時" if gran == "3d" else "中央氣象署・鄉鎮一週"
                         rec["location_matched"] = f"{stop['county']}{lname}"
-                        rec["is_mountain_station"] = False
+                        rec["is_special_station"] = False
                         return rec
     return None
 
@@ -697,16 +829,10 @@ def fetch_google_weather_for_coords(
     needed_dates: set[dt.date],
     now_tw: dt.datetime,
 ) -> tuple[dict[str, Any], list[str]]:
-    """
-    呼叫 Google Maps Platform Weather API：
-    - forecast/days:lookup（最多 10 天每日預報，明確指定 pageSize=10 並處理 nextPageToken）
-    - 若目標日期在未來範圍內且未關閉 GOOGLE_FETCH_HOURLY，亦分頁抓取 forecast/hours:lookup
-    """
     errors: list[str] = []
     days_by_date: dict[str, dict[str, Any]] = {}
     hours_by_key: dict[str, dict[str, Any]] = {}
 
-    # 1. Daily forecast (up to 10 days, 加上 pageSize=10 與分頁避免預設只回傳前 5 天)
     day_page_token = None
     day_pages = 0
     while day_pages < 3:
@@ -750,7 +876,6 @@ def fetch_google_weather_for_coords(
         if not day_page_token:
             break
 
-    # 2. Hourly forecast (only when enabled and needed_dates falls within horizon)
     fetch_hourly = os.environ.get("GOOGLE_FETCH_HOURLY", "auto").lower()
     max_hourly_horizon = 240 if fetch_hourly == "true" else 72
     if fetch_hourly != "false":
@@ -842,11 +967,13 @@ def lookup_google_for_stop(
 
 
 def fmt_temp_display(rec: dict[str, Any]) -> str:
-    if rec.get("temp") is not None:
-        return f"{int(round(rec['temp']))}°C"
+    """區間預報優先顯示 Min–Max，單點逐時預報顯示單一溫度。"""
     mn, mx = rec.get("min_temp"), rec.get("max_temp")
     if mn is not None and mx is not None:
-        return f"{int(round(mn))}–{int(round(mx))}°C"
+        lo, hi = int(round(mn)), int(round(mx))
+        return f"{lo}°C" if lo == hi else f"{lo}–{hi}°C"
+    if rec.get("temp") is not None:
+        return f"{int(round(rec['temp']))}°C"
     if mx is not None:
         return f"{int(round(mx))}°C"
     if mn is not None:
@@ -880,14 +1007,14 @@ def compute_risk(
 ) -> tuple[str, str]:
     """回傳 (level: green|yellow|red, short_status)"""
     if altitude_warning:
-        return "red", "高山網格偏高／待官方高山實況覆核"
+        return "red", "無高海拔公開代碼／請點左側官網專頁覆核"
     if not primary:
         return "red", "尚無即時預報資料"
 
     wx = primary.get("wx") or "多雲"
     pop = primary.get("pop")
     rh = primary.get("rh")
-    low_t = primary.get("temp") if primary.get("temp") is not None else primary.get("min_temp")
+    low_t = primary.get("min_temp") if primary.get("min_temp") is not None else primary.get("temp")
     wind_kmh = primary.get("wind_kmh")
     if wind_kmh is None and primary.get("wind_ms") is not None:
         wind_kmh = primary["wind_ms"] * 3.6
@@ -948,6 +1075,7 @@ def build_data() -> dict[str, Any]:
 
     output_days: list[dict[str, Any]] = []
     cwa_used_count = 0
+    cwa_special_count = 0
     google_used_count = 0
     fallback_used_count = 0
 
@@ -965,35 +1093,32 @@ def build_data() -> dict[str, Any]:
             altitude_warning = False
             source_type = "baseline"
             source_badge = "📦 基準備份"
-            source_remark = "尚未設定即時 API Key，顯示 2026/12/19 查核基準值"
+            source_remark = "尚未設定即時 API Key，顯示基準值"
             primary_rec: dict[str, Any] | None = None
 
             if cwa_rec:
-                if stop.get("high_altitude") and not cwa_rec.get("is_mountain_station"):
+                is_special = bool(cwa_rec.get("is_special_station"))
+                if is_special:
+                    cwa_special_count += 1
+                if stop.get("high_altitude") and not is_special:
                     altitude_warning = True
                 primary_rec = cwa_rec
                 source_type = "cwa"
                 cwa_used_count += 1
-                gran_label = {
-                    "3h_mountain": "中央氣象署・登山逐3小時",
-                    "7d_mountain": "中央氣象署・登山一週",
-                    "3h_township": "中央氣象署・鄉鎮逐3小時",
-                    "7d_township": "中央氣象署・鄉鎮一週",
-                }.get(cwa_rec["granularity"], "中央氣象署")
-                source_badge = f"🏛️ {gran_label}"
+                source_badge = f"🏛️ {cwa_rec.get('source_label') or '中央氣象署'}"
                 if google_rec:
                     source_remark = (
                         f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
-                        f"時段：{cwa_rec.get('matched_window') or '當日'}）；"
+                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）；"
                         f"同時已比對 Google 天氣（{fmt_temp_display(google_rec)}）"
                     )
                 else:
                     source_remark = (
                         f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
-                        f"時段：{cwa_rec.get('matched_window') or '當日'}）"
+                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）"
                     )
                 if altitude_warning:
-                    source_remark += " ⚠️ 注意：此為鄉鎮平均網格，實測氣溫將顯著低於顯示數值"
+                    source_remark += " ⚠️ 注意：目前僅抓到鄉鎮平均網格，實測氣溫將顯著低於顯示數值"
             elif google_rec:
                 if stop.get("high_altitude"):
                     altitude_warning = True
@@ -1039,6 +1164,7 @@ def build_data() -> dict[str, Any]:
                         "location": cwa_rec.get("location_matched"),
                         "window": cwa_rec.get("matched_window"),
                         "dataset": cwa_rec.get("dataset_id"),
+                        "isSpecial": bool(cwa_rec.get("is_special_station")),
                     }
                     if cwa_rec
                     else None
@@ -1097,14 +1223,18 @@ def build_data() -> dict[str, Any]:
             sample_google_dates = ds
             break
 
+    rec_loaded = {k: len(cwa_cache.get(k, [])) for k in CWA_RECREATION_DATASETS}
+
     return {
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M CST"),
-        "priorityRule": "中央氣象署（CWA）官方預報優先；若官方尚未發布該日期／時段，則暫以 Google 天氣（Google Maps Platform Weather API）呈現並清楚標註來源。",
+        "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
             "googleConfigured": bool(google_key),
             "googleDatesSample": sample_google_dates,
+            "cwaRecreationLoaded": rec_loaded,
             "cwaStopsCount": cwa_used_count,
+            "cwaSpecialStopsCount": cwa_special_count,
             "googleStopsCount": google_used_count,
             "baselineStopsCount": fallback_used_count,
             "cwaErrors": cwa_errors[:5],
@@ -1121,11 +1251,12 @@ def main() -> int:
     st = result["sourcesStatus"]
     print(
         f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}) | "
-        f"GoogleDates={st['googleDatesSample']}"
+        f"RecreationLoaded={st['cwaRecreationLoaded']}"
     )
     print(
         f"[update_weather] Updated {DATA_PATH} at {result['updatedAt']} | "
-        f"CWA={st['cwaStopsCount']} Google={st['googleStopsCount']} Baseline={st['baselineStopsCount']}"
+        f"CWA={st['cwaStopsCount']} (Special={st['cwaSpecialStopsCount']}) "
+        f"Google={st['googleStopsCount']} Baseline={st['baselineStopsCount']}"
     )
     if st["cwaErrors"]:
         print(f"[update_weather] CWA warnings: {st['cwaErrors']}", file=sys.stderr)
