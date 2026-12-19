@@ -1,0 +1,65 @@
+name: Auto Update & Deploy Taiwan Moto Weather
+
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    # 每 6 小時自動更新一次（台灣時間 02:00 / 08:00 / 14:00 / 20:00）
+    # 21 組座標 × 4 次/日 = 84 次，符合 Google Maps Demo Key 每日 100 次免費額度
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch CWA (Priority) & Google Weather (Fallback)
+        env:
+          CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
+          GOOGLE_WEATHER_API_KEY: ${{ secrets.GOOGLE_WEATHER_API_KEY }}
+          GOOGLE_FETCH_HOURLY: 'false'
+        run: python scripts/update_weather.py
+
+      - name: Commit updated weather.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weather.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(weather): auto update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          else
+            echo "No changes in weather.json"
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
