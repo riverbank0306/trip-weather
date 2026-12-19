@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19 22:48 CST",
+  "updatedAt": "2026-12-19 22:55 CST",
   "priorityRule": "中央氣象署（CWA）官方預報優先；若官方尚未發布該日期／時段，則暫以 Google 天氣（Google Maps Platform Weather API）呈現並清楚標註來源。",
   "sourcesStatus": {
     "cwaConfigured": true,
