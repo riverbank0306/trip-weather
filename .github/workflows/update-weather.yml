@@ -4,10 +4,15 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # 每 6 小時自動更新一次（台灣時間 02:00 / 08:00 / 14:00 / 20:00）
-    # 21 組座標 × 4 次/日 = 84 次，符合 Google Maps Demo Key 每日 100 次免費額度
+    # 每 6 小時更新免費的 CWA 官方預報（Google 內建 10 小時冷卻保護，每日僅耗 42 次額度）
     - cron: '0 */6 * * *'
   workflow_dispatch:
+    inputs:
+      force_google:
+        description: '強制立即重新抓取 Google 天氣（忽略 10 小時冷卻，注意每日 100 次上限）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -27,20 +32,38 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check whether weather fetch is needed
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "run_fetch=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^scripts/update_weather\.py$'; then
+            echo "run_fetch=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_fetch=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup Python
+        if: steps.check.outputs.run_fetch == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Fetch CWA (Priority) & Google Weather (Fallback)
+        if: steps.check.outputs.run_fetch == 'true'
         env:
           CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
           GOOGLE_WEATHER_API_KEY: ${{ secrets.GOOGLE_WEATHER_API_KEY }}
           GOOGLE_FETCH_HOURLY: 'false'
+          GOOGLE_COOLDOWN_HOURS: '10'
+          FORCE_GOOGLE: ${{ github.event.inputs.force_google || 'false' }}
         run: python scripts/update_weather.py
 
       - name: Commit updated weather.json
+        if: steps.check.outputs.run_fetch == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
