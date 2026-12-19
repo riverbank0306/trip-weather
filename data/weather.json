@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-20 00:15 CST",
+  "updatedAt": "2026-12-20 00:31 CST",
   "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "googleDatesSample": [],
+    "googleUpdatedAt": null,
+    "googleSkippedByCooldown": false,
+    "googleQuotaHit": true,
     "cwaRecreationLoaded": {
       "F-B0053-035": 151,
       "F-B0053-033": 151,
@@ -14,15 +16,11 @@
     },
     "cwaStopsCount": 21,
     "cwaSpecialStopsCount": 4,
-    "googleStopsCount": 0,
-    "baselineStopsCount": 7,
+    "googleStopsCount": 7,
+    "baselineStopsCount": 0,
     "cwaErrors": [],
     "googleErrors": [
-      "days(25.0671,121.6615): HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Weather API - Forecast Days Usage' and limit 'Weather API - Forecast Days Usage per day' of service",
-      "days(25.0547,121.607): HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Weather API - Forecast Days Usage' and limit 'Weather API - Forecast Days Usage per day' of service",
-      "days(24.9373,121.7115): HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Weather API - Forecast Days Usage' and limit 'Weather API - Forecast Days Usage per day' of service",
-      "days(24.757,121.753): HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Weather API - Forecast Days Usage' and limit 'Weather API - Forecast Days Usage per day' of service",
-      "days(24.4426,121.3802): HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"Quota exceeded for quota metric 'Weather API - Forecast Days Usage' and limit 'Weather API - Forecast Days Usage per day' of service"
+      "HTTP 429 Quota exceeded at (25.0671,121.6615); aborting remaining Google calls and keeping cached data."
     ]
   },
   "days": [
@@ -758,10 +756,10 @@
           "wx": "多雲時陰",
           "pop": 15,
           "rh": 76,
-          "windKmh": 5.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/27 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/27 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "往花蓮北段移動，水氣與涼意漸增",
           "comparison": {
@@ -772,7 +770,8 @@
               "pop": 15,
               "rh": 76,
               "window": "12/27 日間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         },
@@ -789,10 +788,10 @@
           "wx": "局部多雲",
           "pop": 5,
           "rh": 78,
-          "windKmh": 11.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/27 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/27 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "傍晚後明顯轉冷，留意局部短暫雨",
           "comparison": {
@@ -803,7 +802,8 @@
               "pop": 5,
               "rh": 78,
               "window": "12/27 夜間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         }
@@ -827,10 +827,10 @@
           "wx": "多雲時晴",
           "pop": 5,
           "rh": 75,
-          "windKmh": 6.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "清晨偏冷，出發留意沿海濕度",
           "comparison": {
@@ -841,7 +841,8 @@
               "pop": 5,
               "rh": 75,
               "window": "12/28 日間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         },
@@ -858,10 +859,10 @@
           "wx": "多雲時晴",
           "pop": 5,
           "rh": 79,
-          "windKmh": 11.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "定位於台 9 線和平沿海段（排除秀林山區低溫網格）；迎風面留意陣風與降雨",
           "comparison": {
@@ -872,7 +873,8 @@
               "pop": 5,
               "rh": 79,
               "window": "12/28 日間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         },
@@ -889,10 +891,10 @@
           "wx": "多雲時晴",
           "pop": 5,
           "rh": 75,
-          "windKmh": 10.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/28 日間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "東北季風迎風面，午後涼冷且降雨機率高",
           "comparison": {
@@ -903,7 +905,8 @@
               "pop": 5,
               "rh": 75,
               "window": "12/28 日間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         },
@@ -920,10 +923,10 @@
           "wx": "局部多雲",
           "pop": 0,
           "rh": 96,
-          "windKmh": 8.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/28 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/28 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "晚間低溫高濕易起濃霧，屬北返防寒與視線重點路段",
           "comparison": {
@@ -934,7 +937,8 @@
               "pop": 0,
               "rh": 96,
               "window": "12/28 夜間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         },
@@ -946,15 +950,15 @@
           "county": "臺北市",
           "temp": "14–19°C",
           "emoji": "⛅",
-          "risk": "green",
-          "status": "局部多雲",
+          "risk": "yellow",
+          "status": "局部多雲 · 體感偏冷",
           "wx": "局部多雲",
           "pop": 0,
           "rh": 91,
-          "windKmh": 10.0,
+          "windKmh": null,
           "sourceType": "google",
-          "sourceBadge": "📍 Google 天氣・每日",
-          "sourceRemark": "暫以 Google 天氣呈現（時段：12/28 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
+          "sourceBadge": "📍 Google 天氣・每日 (快取)",
+          "sourceRemark": "暫以 Google 天氣呈現（因額度冷卻或 429 保護沿用上一輪數據）（時段：12/28 夜間），中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主",
           "altitudeWarning": false,
           "terrainNote": "入夜偏冷，迎風側南港與汐止降雨機率高於蘆洲",
           "comparison": {
@@ -965,7 +969,8 @@
               "pop": 0,
               "rh": 91,
               "window": "12/28 夜間",
-              "granularity": "daily"
+              "granularity": "daily",
+              "cached": true
             }
           }
         }
