@@ -226,7 +226,7 @@
       padding: 2px 7px;
     }
 
-    /* Direct Dual Source Comparison Grid (Always Visible) */
+    /* Direct Dual Source Comparison Grid */
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -280,6 +280,7 @@
       background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
       font-weight: 600;
+      white-space: nowrap;
     }
     .box-temp {
       font-size: 1.18rem;
@@ -324,7 +325,6 @@
       justify-content: space-between;
       border-top: 1px solid rgba(148, 163, 184, 0.18);
       padding-top: 5px;
-      text-decoration: none;
     }
 
     /* Optional Notes Toggle */
@@ -371,7 +371,7 @@
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
       <div class="rule-banner" id="priorityRule">
-        每站同步顯示「中央氣象署（優先）」與「Google 天氣」；點擊任一區塊可直接另開網頁比對。
+        每站同步顯示「中央氣象署（高海拔優先取風景區／國家公園／森林遊樂區專區）」與「Google 天氣」；點擊任一區塊可直接另開官方網頁比對。
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </header>
@@ -391,7 +391,7 @@
     <div class="cards" id="cards"></div>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 點擊 Google 天氣區塊可直接開啟 Google 網頁比對
+      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 點擊任一來源區塊可直接開啟官網／Google 比對
     </footer>
   </div>
 
@@ -400,7 +400,15 @@
     let activeDayIdx = 0;
     let activeRisk = 'all';
 
-    // 精準對應各站點之 Google 搜尋天氣關鍵字（確保能直接觸發 Google 天氣卡片）
+    // 高海拔站點直達 CWA 官方對應專頁（原鄉部落／國家森林遊樂區／國家公園）
+    const CWA_URL_MAP = {
+      d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉部落專頁' },
+      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉部落專頁' },
+      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山專頁' },
+      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加專頁' },
+      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山專頁' }
+    };
+
     const GOOGLE_QUERY_MAP = {
       d1_luzhou_xizhi: '新北市汐止區 天氣',
       d1_nangang: '台北市南港區 天氣',
@@ -432,6 +440,13 @@
       d5_taipei_return: '台北市南港區 天氣'
     };
 
+    function getCwaLink(stop) {
+      return CWA_URL_MAP[stop.id] || {
+        url: 'https://www.cwa.gov.tw/V8/C/W/Town/index.html',
+        label: 'CWA 鄉鎮預報'
+      };
+    }
+
     function getGoogleWeatherUrl(stop) {
       const q = GOOGLE_QUERY_MAP[stop.id] || `${stop.county || ''}${stop.name} 天氣`;
       return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
@@ -446,9 +461,10 @@
     function renderHeader() {
       const s = weatherData.sourcesStatus || {};
       document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
+      const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
       const summary = document.getElementById('sourceSummary');
       summary.innerHTML = `
-        <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站</span>
+        <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站${specialTxt}</span>
         <span class="pill pill-google">📍 Google 天氣為主：${s.googleStopsCount ?? 0} 站</span>
         ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
       `;
@@ -490,8 +506,9 @@
         const ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
         const isCwaPrimary = st.sourceType === 'cwa';
         const isGooglePrimary = st.sourceType === 'google';
+        const cwaLink = getCwaLink(st);
         const googleUrl = getGoogleWeatherUrl(st);
-        const cwaUrl = 'https://www.cwa.gov.tw/V8/C/W/Town/index.html';
+        const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
 
         const cwaTempHtml = cwa
           ? `<div class="box-temp">${cwa.temp || '—'}</div>`
@@ -520,21 +537,21 @@
                 <span class="elev-tag">${st.elevation}</span>
               </div>
               <div class="status-line">${riskDot(st.risk)} ${st.emoji} ${st.status}</div>
-              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：鄉鎮／Google 網格溫度偏高，不可當山頂實溫</div>' : ''}
+              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：此站尚無公開專區代碼，請點左側 CWA 專頁查核實溫</div>' : ''}
             </div>
           </div>
 
           <div class="compare-grid">
-            <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaUrl}" target="_blank" rel="noopener noreferrer">
+            <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
               <div>
                 <div class="source-head cwa">
-                  <span>🏛️ 中央氣象署</span>
+                  <span>${cwaTitle}</span>
                   ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
                 </div>
                 ${cwaTempHtml}
                 ${cwaSubHtml}
               </div>
-              <div class="cwa-cta"><span>CWA 官網比對</span><span>↗</span></div>
+              <div class="cwa-cta"><span>${cwaLink.label}</span><span>↗</span></div>
             </a>
 
             <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
