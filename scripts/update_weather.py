@@ -143,7 +143,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_nanshan",
-                "time": "10:00",
+                "time": "09:30",
                 "name": "南山",
                 "elevation": "1,200m",
                 "elevation_m": 1200,
@@ -157,7 +157,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_lishan",
-                "time": "12:00",
+                "time": "11:00",
                 "name": "梨山",
                 "elevation": "1,950m",
                 "elevation_m": 1950,
@@ -192,7 +192,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_puli",
-                "time": "16:00",
+                "time": "16:30",
                 "name": "埔里",
                 "elevation": "450m",
                 "county": "南投縣",
@@ -236,7 +236,7 @@ ITINERARY = [
             },
             {
                 "id": "d2_tataka",
-                "time": "08:00",
+                "time": "09:00",
                 "name": "塔塔加",
                 "elevation": "2,610m",
                 "elevation_m": 2610,
@@ -254,7 +254,7 @@ ITINERARY = [
             },
             {
                 "id": "d2_alishan",
-                "time": "09:00",
+                "time": "10:00",
                 "name": "阿里山",
                 "elevation": "2,200m",
                 "elevation_m": 2200,
@@ -272,7 +272,7 @@ ITINERARY = [
             },
             {
                 "id": "d2_namaxia",
-                "time": "11:00",
+                "time": "14:00",
                 "name": "那瑪夏",
                 "elevation": "500–800m",
                 "county": "高雄市",
