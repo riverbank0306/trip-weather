@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>⛰️ 切地瓜環島即時天氣看板 (12/24–12/28)</title>
+  <title>⛰️ 切地瓜環島天氣 (12/24–12/28)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -219,20 +219,22 @@
       background: var(--header-grad);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 14px 12px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
     .header-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     h1 {
       margin: 0;
       font-size: 1.12rem;
       font-weight: 700;
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
     .header-actions {
       display: flex;
@@ -272,8 +274,16 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+
+    /* Info card (moved to bottom) */
+    .bottom-info-card {
+      margin-top: 14px;
+      background: var(--header-grad);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
     .rule-banner {
-      margin-top: 10px;
       padding: 8px 10px;
       background: var(--panel-soft);
       border-left: 3px solid var(--cwa-fg);
@@ -778,11 +788,12 @@
     .detail-row { margin-bottom: 5px; }
     .detail-label { color: var(--muted); font-weight: 600; }
 
-    /* Back to Top Button */
-    .back-to-top-wrap {
-      margin-top: 18px;
-      display: flex;
-      justify-content: center;
+    /* Bottom Navigation (Date Tabs + Back to Top) */
+    .bottom-nav {
+      margin-top: 16px;
+    }
+    .bottom-nav .tabs {
+      margin-bottom: 8px;
     }
     .back-to-top-btn {
       width: 100%;
@@ -952,7 +963,7 @@
   <div class="container" id="appContainer">
     <header>
       <div class="header-top">
-        <h1>⛰️ 切地瓜環島即時天氣</h1>
+        <h1>⛰️ 切地瓜環島天氣</h1>
         <div class="header-actions">
           <button class="theme-btn" id="themeBtn" type="button" title="切換外觀：跟隨系統／白底／黑底">🌗 自動</button>
           <button class="reset-all-btn" id="resetAllTimesBtn" type="button">↺ 重設自訂時間</button>
@@ -960,15 +971,6 @@
         </div>
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
-      <div class="rule-banner" id="priorityRule">
-        左側固定以中央氣象署為主；螢幕打橫自動切換三來源並列、打直恢復原模式。點擊任一站點「時間」可自訂幾點幾分並儲存，三來源同步更新。
-      </div>
-      <div class="legend-bar">
-        <span class="legend-item">🕒 點擊時間可改時段</span>
-        <span class="legend-item">☔ 降雨機率（%）</span>
-        <span class="legend-item">💧 相對濕度（%）</span>
-      </div>
-      <div class="source-pills" id="sourceSummary"></div>
     </header>
 
     <div class="mode-bar" id="modeBar">
@@ -992,9 +994,22 @@
 
     <div class="cards" id="cards"></div>
 
-    <div class="back-to-top-wrap">
+    <div class="bottom-nav">
+      <div class="tabs" id="dayTabsBottom"></div>
       <button class="back-to-top-btn" id="backToTopBtn" type="button">⬆️ 回頂端</button>
     </div>
+
+    <section class="bottom-info-card">
+      <div class="rule-banner" id="priorityRule">
+        左側固定以中央氣象署為主；螢幕打橫自動切換三來源並列、打直恢復原模式。點擊任一站點「時間」可自訂幾點幾分並儲存，三來源同步更新。
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item">🕒 點擊時間可改時段</span>
+        <span class="legend-item">☔ 降雨機率（%）</span>
+        <span class="legend-item">💧 相對濕度（%）</span>
+      </div>
+      <div class="source-pills" id="sourceSummary"></div>
+    </section>
 
     <footer>
       固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 外觀、自訂時間與日期位置儲存於本機瀏覽器
@@ -1441,8 +1456,9 @@
       updateResetAllBtn();
     }
 
-    function renderTabs() {
-      const el = document.getElementById('dayTabs');
+    function renderTabList(containerId, scrollTopOnSelect) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
       el.innerHTML = '';
       weatherData.days.forEach((d, idx) => {
         const btn = document.createElement('button');
@@ -1453,12 +1469,20 @@
           localStorage.setItem(LS_DATE_KEY, d.date);
           renderTabs();
           renderDay();
+          if (scrollTopOnSelect) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         };
         el.appendChild(btn);
         if (idx === activeDayIdx) {
           setTimeout(() => btn.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
         }
       });
+    }
+
+    function renderTabs() {
+      renderTabList('dayTabs', false);
+      renderTabList('dayTabsBottom', true);
     }
 
     function buildCwaBox(resolved, cwaLink) {
