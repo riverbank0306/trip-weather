@@ -18,6 +18,9 @@
       --google-bg: rgba(59, 130, 246, 0.14);
       --google-fg: #60a5fa;
       --google-bd: rgba(96, 165, 250, 0.42);
+      --om-bg: rgba(139, 92, 246, 0.15);
+      --om-fg: #c084fc;
+      --om-bd: rgba(192, 132, 252, 0.42);
       --warn-bg: rgba(245, 158, 11, 0.16);
       --warn-fg: #fbbf24;
       --warn-bd: rgba(251, 191, 36, 0.45);
@@ -38,6 +41,10 @@
       max-width: 560px;
       margin: 0 auto;
       padding: 14px 12px 48px;
+      transition: max-width 0.18s ease;
+    }
+    .container.wide-mode {
+      max-width: 740px;
     }
     header {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -87,7 +94,7 @@
       margin-top: 8px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       font-size: 0.72rem;
       color: #cbd5e1;
     }
@@ -118,7 +125,72 @@
     }
     .pill-cwa { background: var(--cwa-bg); color: var(--cwa-fg); border-color: var(--cwa-bd); }
     .pill-google { background: var(--google-bg); color: var(--google-fg); border-color: var(--google-bd); }
+    .pill-om { background: var(--om-bg); color: var(--om-fg); border-color: var(--om-bd); }
     .pill-warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+
+    /* Mode Selector (切換 Google / Open-Meteo / 三來源並列) */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-btn.active {
+      background: var(--surface-2);
+      color: #ffffff;
+      border-color: #64748b;
+    }
+    .mode-btn[data-mode="google"].active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--google-bd);
+      color: #dbeafe;
+    }
+    .mode-btn[data-mode="openmeteo"].active {
+      background: rgba(139, 92, 246, 0.24);
+      border-color: var(--om-bd);
+      color: #f3e8ff;
+    }
+    .mode-btn[data-mode="all"].active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--cwa-bd);
+      color: #d1fae5;
+    }
+    .swipe-hint {
+      display: none;
+      margin: -4px 0 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    .swipe-hint.show {
+      display: block;
+    }
+    @media (min-width: 560px) {
+      .swipe-hint.show {
+        display: none;
+      }
+    }
 
     /* Tabs */
     .tabs {
@@ -243,12 +315,22 @@
       padding: 2px 7px;
     }
 
-    /* Direct Dual Source Comparison Grid */
+    /* Comparison Grid: 2欄與3欄維持完全相同的字體大小，3欄於窄螢幕採水平滑動不壓縮文字 */
     .compare-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 10px;
+    }
+    .compare-grid.mode-all {
+      grid-template-columns: repeat(3, minmax(156px, 1fr));
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .compare-grid.mode-all .source-box {
+      scroll-snap-align: start;
     }
     .source-box {
       display: flex;
@@ -270,6 +352,13 @@
       border-color: var(--google-bd);
       background: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
     }
+    .source-box.is-om {
+      border-color: rgba(192, 132, 252, 0.28);
+    }
+    .source-box.is-primary-om {
+      border-color: var(--om-bd);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.14) 0%, rgba(15, 23, 42, 0.85) 100%);
+    }
     a.source-box-link {
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
@@ -278,6 +367,11 @@
     a.source-box-link:active {
       border-color: #60a5fa;
       background: rgba(37, 99, 235, 0.18);
+    }
+    a.source-box-link.is-om:hover,
+    a.source-box-link.is-om:active {
+      border-color: var(--om-fg);
+      background: rgba(139, 92, 246, 0.18);
     }
     .source-head {
       display: flex;
@@ -290,6 +384,7 @@
     }
     .source-head.cwa { color: var(--cwa-fg); }
     .source-head.google { color: var(--google-fg); }
+    .source-head.om { color: var(--om-fg); }
     .primary-chip {
       font-size: 0.64rem;
       padding: 1px 5px;
@@ -398,6 +493,17 @@
       border-top: 1px solid rgba(148, 163, 184, 0.18);
       padding-top: 5px;
     }
+    .om-cta {
+      margin-top: 6px;
+      font-size: 0.70rem;
+      color: #d8b4fe;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      padding-top: 5px;
+    }
 
     /* Extra Multi-Town Quick Links */
     .sub-links {
@@ -462,7 +568,7 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="container" id="appContainer">
     <header>
       <div class="header-top">
         <h1>⛰️ 切地瓜環島即時天氣</h1>
@@ -470,7 +576,7 @@
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
       <div class="rule-banner" id="priorityRule">
-        全數 28 站皆已綁定中央氣象署精準鄉鎮／專區連結；點擊右側 Google 天氣會自動帶入當天日期查詢。
+        左側固定以中央氣象署為主；上方按鈕可切換 Google、Open-Meteo（整點＋高山海拔校正）或三來源並列。
       </div>
       <div class="legend-bar">
         <span class="legend-item">☔ 降雨機率（%）</span>
@@ -479,6 +585,13 @@
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </header>
+
+    <div class="mode-bar" id="modeBar">
+      <button class="mode-btn active" data-mode="google" type="button">🏛️ CWA ＋<br>📍 Google</button>
+      <button class="mode-btn" data-mode="openmeteo" type="button">🏛️ CWA ＋<br>🌍 Open-Meteo</button>
+      <button class="mode-btn" data-mode="all" type="button">📊 三來源並列<br>(原字體大小)</button>
+    </div>
+    <div class="swipe-hint" id="swipeHint">↔️ 直式螢幕維持原字體不縮小，各站區塊往左滑即可看最右側 Open-Meteo</div>
 
     <div class="tabs" id="dayTabs"></div>
 
@@ -495,7 +608,7 @@
     <div class="cards" id="cards"></div>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 72 小時內將自動升級為 CWA 逐 3 小時預報
+      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · Open-Meteo 採 CC-BY 4.0 開放氣象資料
     </footer>
   </div>
 
@@ -503,8 +616,9 @@
     let weatherData = null;
     let activeDayIdx = 0;
     let activeRisk = 'all';
+    let viewMode = localStorage.getItem('moto_weather_view_mode') || 'google';
+    if (!['google', 'openmeteo', 'all'].includes(viewMode)) viewMode = 'google';
 
-    // 全數 28 站皆為經中央氣象署官網驗證之精準地點網址（TID 鄉鎮代碼 / PID 育樂專區代碼）
     const CWA_URL_MAP = {
       d1_luzhou_xizhi: {
         url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100',
@@ -587,7 +701,6 @@
       d5_taipei_return: '台北市南港區'
     };
 
-    // 依據各來源本身的天氣文字與降雨機率，自動配對直覺的天氣概況圖示
     function pickWxIcon(wx, pop) {
       const text = wx || '';
       if (/雷|暴/.test(text)) return '⛈️';
@@ -602,11 +715,9 @@
       return '🌤️';
     }
 
-    // 產出清楚區分「☔ 降雨機率」與「💧 濕度」的標籤列，避免誤認水滴為降雨
     function renderMetricsHtml(rec) {
       if (!rec) return '';
       const chips = [];
-
       if (rec.pop !== null && rec.pop !== undefined) {
         let cls = 'pop-low';
         if (rec.pop >= 60) cls = 'pop-high';
@@ -615,11 +726,9 @@
       } else {
         chips.push(`<span class="metric-chip pop-none" title="該區間未提供降雨機率">☔ 降雨 未提供</span>`);
       }
-
       if (rec.rh !== null && rec.rh !== undefined) {
         chips.push(`<span class="metric-chip rh-chip" title="相對濕度">💧 濕度 ${rec.rh}%</span>`);
       }
-
       return `<div class="box-metrics">${chips.join('')}</div>`;
     }
 
@@ -657,14 +766,24 @@
       return '🟢';
     }
 
+    function applyModeUI() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === viewMode);
+      });
+      document.getElementById('appContainer').classList.toggle('wide-mode', viewMode === 'all');
+      document.getElementById('swipeHint').classList.toggle('show', viewMode === 'all');
+    }
+
     function renderHeader() {
       const s = weatherData.sourcesStatus || {};
       document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
       const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
+      const omCount = s.openMeteoStopsCount ?? 0;
       const summary = document.getElementById('sourceSummary');
       summary.innerHTML = `
         <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站${specialTxt}</span>
-        <span class="pill pill-google">📍 Google 天氣為主：${s.googleStopsCount ?? 0} 站</span>
+        <span class="pill pill-google">📍 Google 補齊：${s.googleStopsCount ?? 0} 站</span>
+        <span class="pill pill-om">🌍 Open-Meteo 整點：${omCount} 站</span>
         ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
       `;
     }
@@ -683,6 +802,88 @@
         };
         el.appendChild(btn);
       });
+    }
+
+    function buildCwaBox(st, cwa, cwaLink) {
+      const isCwaPrimary = st.sourceType === 'cwa';
+      const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
+      const cwaTempHtml = cwa
+        ? `<div class="box-temp">${cwa.temp || '—'}</div>`
+        : `<div class="box-temp empty">尚未發布該時段</div>`;
+      const cwaSubHtml = cwa
+        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(cwa.wx, cwa.pop)}</span><span>${cwa.wx || '—'}</span></div>
+           ${renderMetricsHtml(cwa)}
+           <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
+        : `<div class="box-meta">尚未進入官方預報區間</div>`;
+
+      return `
+        <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-head cwa">
+              <span>${cwaTitle}</span>
+              ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
+            </div>
+            ${cwaTempHtml}
+            ${cwaSubHtml}
+          </div>
+          <div class="cwa-cta"><span>${cwaLink.label}</span><span>↗</span></div>
+        </a>
+      `;
+    }
+
+    function buildGoogleBox(st, ggl, googleUrl, dtInfo) {
+      const isGooglePrimary = st.sourceType === 'google';
+      const gglTempHtml = ggl
+        ? `<div class="box-temp">${ggl.temp || '—'}</div>`
+        : `<div class="box-temp empty">無即時數據</div>`;
+      const gglSubHtml = ggl
+        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
+           ${renderMetricsHtml(ggl)}
+           <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}${ggl.cached ? ' (快取)' : ''}</div>`
+        : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
+
+      return `
+        <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-head google">
+              <span>📍 Google 天氣</span>
+              ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
+            </div>
+            ${gglTempHtml}
+            ${gglSubHtml}
+          </div>
+          <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
+        </a>
+      `;
+    }
+
+    function buildOpenMeteoBox(st, om) {
+      const isOmPrimary = st.sourceType === 'openmeteo';
+      const omTempHtml = om
+        ? `<div class="box-temp">${om.temp || '—'}</div>`
+        : `<div class="box-temp empty">尚無 Open-Meteo 資料</div>`;
+      const elevTxt = om && om.elevationM != null
+        ? (om.calibrated ? `｜校正 ${om.elevationM}m` : `｜${om.elevationM}m`)
+        : '';
+      const omSubHtml = om
+        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(om.wx, om.pop)}</span><span>${om.wx || '—'}</span></div>
+           ${renderMetricsHtml(om)}
+           <div class="box-meta">${om.granularity === 'hourly' ? '逐時' : '每日'}${om.window ? `｜${om.window}` : ''}${elevTxt}</div>`
+        : `<div class="box-meta">待 Actions 更新抓取</div>`;
+
+      return `
+        <a class="source-box source-box-link is-om ${isOmPrimary ? 'is-primary-om' : ''}" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-head om">
+              <span>🌍 Open-Meteo</span>
+              ${isOmPrimary ? '<span class="primary-chip">為主</span>' : ''}
+            </div>
+            ${omTempHtml}
+            ${omSubHtml}
+          </div>
+          <div class="om-cta"><span>Open-Meteo 官網</span><span>↗</span></div>
+        </a>
+      `;
     }
 
     function renderDay() {
@@ -704,31 +905,20 @@
 
         const cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
         const ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
-        const isCwaPrimary = st.sourceType === 'cwa';
-        const isGooglePrimary = st.sourceType === 'google';
+        const om = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
         const cwaLink = getCwaLink(st);
         const googleUrl = getGoogleWeatherUrl(st, day.date);
-        const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
 
-        const cwaTempHtml = cwa
-          ? `<div class="box-temp">${cwa.temp || '—'}</div>`
-          : `<div class="box-temp empty">尚未發布該時段</div>`;
-
-        const cwaSubHtml = cwa
-          ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(cwa.wx, cwa.pop)}</span><span>${cwa.wx || '—'}</span></div>
-             ${renderMetricsHtml(cwa)}
-             <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
-          : `<div class="box-meta">尚未進入官方預報區間</div>`;
-
-        const gglTempHtml = ggl
-          ? `<div class="box-temp">${ggl.temp || '—'}</div>`
-          : `<div class="box-temp empty">無即時數據</div>`;
-
-        const gglSubHtml = ggl
-          ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
-             ${renderMetricsHtml(ggl)}
-             <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}</div>`
-          : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
+        // 左側固定 CWA，右側依使用者按鈕切換 Google / Open-Meteo / 三欄並列(Open-Meteo 在最右)
+        let boxesHtml = buildCwaBox(st, cwa, cwaLink);
+        if (viewMode === 'google') {
+          boxesHtml += buildGoogleBox(st, ggl, googleUrl, dtInfo);
+        } else if (viewMode === 'openmeteo') {
+          boxesHtml += buildOpenMeteoBox(st, om);
+        } else {
+          boxesHtml += buildGoogleBox(st, ggl, googleUrl, dtInfo);
+          boxesHtml += buildOpenMeteoBox(st, om);
+        }
 
         let extrasHtml = '';
         if (cwaLink.extras && cwaLink.extras.length) {
@@ -749,34 +939,12 @@
                 <span class="elev-tag">${st.elevation}</span>
               </div>
               <div class="status-line">${riskDot(st.risk)} ${st.emoji} ${st.status}</div>
-              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：此站尚無公開專區代碼，請點左側 CWA 專頁查核實溫</div>' : ''}
+              ${st.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：CWA 尚無公開專區代碼，請點左側 CWA 專頁或切看 Open-Meteo 校正值</div>' : ''}
             </div>
           </div>
 
-          <div class="compare-grid">
-            <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div class="source-head cwa">
-                  <span>${cwaTitle}</span>
-                  ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
-                </div>
-                ${cwaTempHtml}
-                ${cwaSubHtml}
-              </div>
-              <div class="cwa-cta"><span>${cwaLink.label}</span><span>↗</span></div>
-            </a>
-
-            <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
-              <div>
-                <div class="source-head google">
-                  <span>📍 Google 天氣</span>
-                  ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
-                </div>
-                ${gglTempHtml}
-                ${gglSubHtml}
-              </div>
-              <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
-            </a>
+          <div class="compare-grid ${viewMode === 'all' ? 'mode-all' : ''}">
+            ${boxesHtml}
           </div>
 
           ${extrasHtml}
@@ -807,6 +975,7 @@
         const res = await fetch(`./data/weather.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         weatherData = await res.json();
+        applyModeUI();
         renderHeader();
         renderTabs();
         renderDay();
@@ -816,6 +985,14 @@
     }
 
     document.getElementById('refreshBtn').onclick = loadWeather;
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        viewMode = btn.dataset.mode;
+        localStorage.setItem('moto_weather_view_mode', viewMode);
+        applyModeUI();
+        if (weatherData) renderDay();
+      };
+    });
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -825,6 +1002,7 @@
       };
     });
 
+    applyModeUI();
     loadWeather();
   </script>
 </body>
