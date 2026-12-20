@@ -275,7 +275,7 @@
       color: var(--muted);
     }
 
-    /* Info card (moved to bottom) */
+    /* Info card (at bottom) */
     .bottom-info-card {
       margin-top: 14px;
       background: var(--header-grad);
@@ -788,12 +788,9 @@
     .detail-row { margin-bottom: 5px; }
     .detail-label { color: var(--muted); font-weight: 600; }
 
-    /* Bottom Navigation (Date Tabs + Back to Top) */
+    /* Bottom Back to Top */
     .bottom-nav {
       margin-top: 16px;
-    }
-    .bottom-nav .tabs {
-      margin-bottom: 8px;
     }
     .back-to-top-btn {
       width: 100%;
@@ -995,7 +992,6 @@
     <div class="cards" id="cards"></div>
 
     <div class="bottom-nav">
-      <div class="tabs" id="dayTabsBottom"></div>
       <button class="back-to-top-btn" id="backToTopBtn" type="button">⬆️ 回頂端</button>
     </div>
 
@@ -1456,10 +1452,17 @@
       updateResetAllBtn();
     }
 
-    function renderTabList(containerId, scrollTopOnSelect) {
-      const el = document.getElementById(containerId);
+    function centerActiveTabHorizontally(container, activeBtn) {
+      if (!container || !activeBtn) return;
+      const targetLeft = activeBtn.offsetLeft - (container.clientWidth - activeBtn.clientWidth) / 2;
+      container.scrollLeft = Math.max(0, targetLeft);
+    }
+
+    function renderTabs() {
+      const el = document.getElementById('dayTabs');
       if (!el) return;
       el.innerHTML = '';
+      let activeBtn = null;
       weatherData.days.forEach((d, idx) => {
         const btn = document.createElement('button');
         btn.className = 'tab-btn' + (idx === activeDayIdx ? ' active' : '');
@@ -1469,20 +1472,13 @@
           localStorage.setItem(LS_DATE_KEY, d.date);
           renderTabs();
           renderDay();
-          if (scrollTopOnSelect) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
         };
         el.appendChild(btn);
-        if (idx === activeDayIdx) {
-          setTimeout(() => btn.scrollIntoView({ inline: 'center', block: 'nearest' }), 0);
-        }
+        if (idx === activeDayIdx) activeBtn = btn;
       });
-    }
-
-    function renderTabs() {
-      renderTabList('dayTabs', false);
-      renderTabList('dayTabsBottom', true);
+      if (activeBtn) {
+        requestAnimationFrame(() => centerActiveTabHorizontally(el, activeBtn));
+      }
     }
 
     function buildCwaBox(resolved, cwaLink) {
