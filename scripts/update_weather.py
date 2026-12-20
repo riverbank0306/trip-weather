@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本（抗 429 額度保護版）
+2026/12/24 - 12/28 環島天氣自動更新腳本（三來源整合：CWA 為主 ＋ Google ＋ Open-Meteo）
 優先順序：
   1. 中央氣象署（CWA）官方預報（完全免費、每次排程皆更新）：
      - 高海拔站點優先比對 CWA 育樂 File API（登山 F-B0053-035/033、國家公園 F-B0053-039、國家風景區 F-B0053-045、森林遊樂區 F-B0053-057）
      - 一般鄉鎮比對 CWA 縣市鄉鎮 REST API（3天逐3小時 → 1週鄉鎮預報）
   2. Google 天氣（Google Maps Platform Weather API）：
-     - 內建冷卻保護（預設每 10 小時最多抓取 1 次，每日最多 42 次請求，遠低於 Demo Key 每日 100 次上限）
-     - 若遇 HTTP 429 立即中止剩餘座標請求，並自動保留上一輪已抓到的 Google 數據，絕不清空畫面
-  3. 離線基準備份（僅在兩組來源皆無資料時保留）
+     - 內建 10 小時冷卻保護與 HTTP 429 快取保留機制，避免超額清空
+  3. Open-Meteo（官方免費預報 API，免金鑰，每次排程皆更新）：
+     - 提供最長 14 天「指定整點」逐時預報，並針對高海拔站點傳入 elevation 參數做海拔溫度降尺度校正
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ CWA_REST_BASE = "https://opendata.cwa.gov.tw/api/v1/rest/datastore"
 CWA_FILE_BASE = "https://opendata.cwa.gov.tw/fileapi/v1/opendataapi"
 GOOGLE_DAYS_URL = "https://weather.googleapis.com/v1/forecast/days:lookup"
 GOOGLE_HOURS_URL = "https://weather.googleapis.com/v1/forecast/hours:lookup"
+OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 COUNTY_DATASETS = {
     "宜蘭縣": {"3d": "F-D0047-001", "7d": "F-D0047-003"},
@@ -51,6 +52,38 @@ CWA_RECREATION_DATASETS = {
     "F-B0053-039": {"gran": "7d", "label": "中央氣象署・國家公園一週"},
     "F-B0053-045": {"gran": "7d", "label": "中央氣象署・國家風景區一週"},
     "F-B0053-057": {"gran": "7d", "label": "中央氣象署・森林遊樂區一週"},
+}
+
+# WMO 天氣代碼（依 Open-Meteo 官方文件對應中文）
+WMO_CODE_ZH = {
+    0: "晴朗",
+    1: "大致晴朗",
+    2: "局部多雲",
+    3: "陰天",
+    45: "有霧",
+    48: "霧淞",
+    51: "微毛毛雨",
+    53: "毛毛雨",
+    55: "濃毛毛雨",
+    56: "微凍毛毛雨",
+    57: "凍毛毛雨",
+    61: "小雨",
+    63: "中雨",
+    65: "大雨",
+    66: "小凍雨",
+    67: "大凍雨",
+    71: "小雪",
+    73: "中雪",
+    75: "大雪",
+    77: "雪粒",
+    80: "短暫陣雨",
+    81: "陣雨",
+    82: "強陣雨",
+    85: "短暫陣雪",
+    86: "強陣雪",
+    95: "雷雨",
+    96: "雷雨夾小冰雹",
+    99: "雷雨夾冰雹",
 }
 
 ITINERARY = [
@@ -113,19 +146,21 @@ ITINERARY = [
                 "time": "10:00",
                 "name": "南山",
                 "elevation": "1,200m",
+                "elevation_m": 1200,
                 "county": "宜蘭縣",
                 "townships": ["大同鄉"],
                 "lat": 24.4426,
                 "lon": 121.3802,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "中海拔迎風山谷易起霧與低溫；CWA Open Data 無原鄉部落公開代碼，請點擊左側按鈕直達 CWA「原鄉部落-南山」專頁查核",
+                "terrain_note": "中海拔迎風山谷易起霧與低溫；CWA Open Data 無原鄉部落公開代碼，請點左側 CWA 專頁或參考 Open-Meteo 1,200m 海拔校正值",
             },
             {
                 "id": "d1_lishan",
                 "time": "12:00",
                 "name": "梨山",
                 "elevation": "1,950m",
+                "elevation_m": 1950,
                 "county": "臺中市",
                 "townships": ["和平區"],
                 "recreation_lookups": [
@@ -134,13 +169,14 @@ ITINERARY = [
                 "lat": 24.2547,
                 "lon": 121.2494,
                 "high_altitude": True,
-                "terrain_note": "高海拔山區；優先抓取 CWA 國家風景區「參山國家風景區(梨山遊客中心)」，點擊左側可直達 CWA「原鄉部落-梨山」專頁",
+                "terrain_note": "高海拔山區；CWA 優先抓取「參山國家風景區(梨山遊客中心)」，Open-Meteo 已指定 1,950m 校正",
             },
             {
                 "id": "d1_wuling",
                 "time": "13:30",
                 "name": "武嶺",
                 "elevation": "3,275m",
+                "elevation_m": 3275,
                 "county": "南投縣",
                 "townships": ["仁愛鄉"],
                 "recreation_lookups": [
@@ -152,7 +188,7 @@ ITINERARY = [
                 "lon": 121.2757,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "高山午後易起霧與強陣風；優先抓取 CWA 登山／合歡山森林遊樂區預報（Google 網格常偏高僅供參考）",
+                "terrain_note": "高山午後易起霧與強陣風；CWA 優先抓取登山／合歡山專區，Open-Meteo 已指定 3,275m 海拔校正",
             },
             {
                 "id": "d1_puli",
@@ -203,6 +239,7 @@ ITINERARY = [
                 "time": "08:00",
                 "name": "塔塔加",
                 "elevation": "2,610m",
+                "elevation_m": 2610,
                 "county": "南投縣",
                 "townships": ["信義鄉"],
                 "recreation_lookups": [
@@ -213,13 +250,14 @@ ITINERARY = [
                 "lat": 23.4875,
                 "lon": 120.8886,
                 "high_altitude": True,
-                "terrain_note": "高海拔鞍部；優先抓取 CWA 國家公園「玉山國家公園塔塔加遊客中心」專區預報",
+                "terrain_note": "高海拔鞍部；CWA 優先抓取「玉山國家公園塔塔加遊客中心」，Open-Meteo 已指定 2,610m 校正",
             },
             {
                 "id": "d2_alishan",
                 "time": "09:00",
                 "name": "阿里山",
                 "elevation": "2,200m",
+                "elevation_m": 2200,
                 "county": "嘉義縣",
                 "townships": ["阿里山鄉"],
                 "recreation_lookups": [
@@ -230,7 +268,7 @@ ITINERARY = [
                 "lat": 23.5103,
                 "lon": 120.8038,
                 "high_altitude": True,
-                "terrain_note": "優先抓取 CWA「阿里山國家森林遊樂區」專區預報，比全鄉平均網格更貼近遊樂區實溫",
+                "terrain_note": "CWA 優先抓取「阿里山國家森林遊樂區」，Open-Meteo 已指定 2,200m 校正",
             },
             {
                 "id": "d2_namaxia",
@@ -459,7 +497,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.2 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/1.3 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -514,6 +552,20 @@ def _as_list(val: Any) -> list[Any]:
     if val is None:
         return []
     return val if isinstance(val, list) else [val]
+
+
+def _to_float(v: Any) -> float | None:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _to_int(v: Any) -> int | None:
+    try:
+        return int(round(float(v)))
+    except (TypeError, ValueError):
+        return None
 
 
 def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | None:
@@ -711,20 +763,6 @@ def parse_cwa_location_record(
     return parsed
 
 
-def _to_float(v: Any) -> float | None:
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
-
-
-def _to_int(v: Any) -> int | None:
-    try:
-        return int(round(float(v)))
-    except (TypeError, ValueError):
-        return None
-
-
 def fetch_cwa_fileapi_dataset(api_key: str, ds_id: str) -> tuple[list[dict[str, Any]], str | None]:
     url_json = f"{CWA_FILE_BASE}/{ds_id}?Authorization={urllib.parse.quote(api_key)}&format=JSON"
     raw, err, _ = http_get_text(url_json, timeout=35)
@@ -829,7 +867,6 @@ def fetch_google_weather_for_coords(
     needed_dates: set[dt.date],
     now_tw: dt.datetime,
 ) -> tuple[dict[str, Any], list[str], bool]:
-    """回傳 (bundle, errors, quota_exceeded)"""
     errors: list[str] = []
     days_by_date: dict[str, dict[str, Any]] = {}
     hours_by_key: dict[str, dict[str, Any]] = {}
@@ -973,6 +1010,121 @@ def lookup_google_for_stop(
     return None
 
 
+def fetch_open_meteo_for_coords(
+    lat: float,
+    lon: float,
+    elevation_m: int | None,
+) -> tuple[dict[str, Any], str | None]:
+    """
+    呼叫 Open-Meteo Forecast API（免金鑰、非商業每日 10,000 次）：
+    - 抓取未來 14 天逐時預報（temperature_2m, relative_humidity_2m, precipitation_probability, weather_code, wind_speed_10m）
+    - 若為高海拔點位，傳入 elevation 參數進行海拔降尺度校正
+    """
+    q: dict[str, Any] = {
+        "latitude": f"{lat:.4f}",
+        "longitude": f"{lon:.4f}",
+        "hourly": "temperature_2m,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m",
+        "daily": "temperature_2m_min,temperature_2m_max,precipitation_probability_max,weather_code",
+        "timezone": "Asia/Taipei",
+        "forecast_days": 14,
+    }
+    if elevation_m is not None:
+        q["elevation"] = str(elevation_m)
+
+    data, err, _ = http_get_json(f"{OPEN_METEO_URL}?{urllib.parse.urlencode(q)}", timeout=25)
+    if err or not data:
+        return {"hours": {}, "days": {}, "elevation": elevation_m}, f"om({lat},{lon}): {err}"
+
+    elev_used = _to_int(data.get("elevation")) if data.get("elevation") is not None else elevation_m
+    hours_by_key: dict[str, dict[str, Any]] = {}
+    h = data.get("hourly") or {}
+    h_times = h.get("time") or []
+    h_temps = h.get("temperature_2m") or []
+    h_rhs = h.get("relative_humidity_2m") or []
+    h_pops = h.get("precipitation_probability") or []
+    h_codes = h.get("weather_code") or []
+    h_winds = h.get("wind_speed_10m") or []
+
+    for idx, t_str in enumerate(h_times):
+        t_val = _to_float(h_temps[idx]) if idx < len(h_temps) else None
+        if t_val is None:
+            continue
+        code_val = _to_int(h_codes[idx]) if idx < len(h_codes) else None
+        hours_by_key[t_str] = {
+            "temp": t_val,
+            "rh": _to_int(h_rhs[idx]) if idx < len(h_rhs) else None,
+            "pop": _to_int(h_pops[idx]) if idx < len(h_pops) else None,
+            "wind_kmh": _to_float(h_winds[idx]) if idx < len(h_winds) else None,
+            "wx": WMO_CODE_ZH.get(code_val, "多雲") if code_val is not None else "—",
+            "wmo": code_val,
+        }
+
+    days_by_date: dict[str, dict[str, Any]] = {}
+    d = data.get("daily") or {}
+    d_times = d.get("time") or []
+    d_mins = d.get("temperature_2m_min") or []
+    d_maxs = d.get("temperature_2m_max") or []
+    d_pops = d.get("precipitation_probability_max") or []
+    d_codes = d.get("weather_code") or []
+
+    for idx, d_str in enumerate(d_times):
+        code_val = _to_int(d_codes[idx]) if idx < len(d_codes) else None
+        days_by_date[d_str] = {
+            "min_temp": _to_float(d_mins[idx]) if idx < len(d_mins) else None,
+            "max_temp": _to_float(d_maxs[idx]) if idx < len(d_maxs) else None,
+            "pop": _to_int(d_pops[idx]) if idx < len(d_pops) else None,
+            "wx": WMO_CODE_ZH.get(code_val, "多雲") if code_val is not None else "—",
+        }
+
+    return {
+        "hours": hours_by_key,
+        "days": days_by_date,
+        "elevation": elev_used,
+        "calibrated": elevation_m is not None,
+    }, None
+
+
+def lookup_open_meteo_for_stop(
+    om_bundle: dict[str, Any] | None, target_dt: dt.datetime
+) -> dict[str, Any] | None:
+    if not om_bundle:
+        return None
+    hour_key = target_dt.strftime("%Y-%m-%dT%H:00")
+    h_rec = (om_bundle.get("hours") or {}).get(hour_key)
+    if h_rec and h_rec.get("temp") is not None:
+        return {
+            "granularity": "hourly",
+            "temp": h_rec["temp"],
+            "min_temp": None,
+            "max_temp": None,
+            "pop": h_rec.get("pop"),
+            "rh": h_rec.get("rh"),
+            "wind_kmh": h_rec.get("wind_kmh"),
+            "wx": h_rec.get("wx"),
+            "matched_window": target_dt.strftime("%m/%d %H:00"),
+            "elevation_m": om_bundle.get("elevation"),
+            "calibrated": bool(om_bundle.get("calibrated")),
+        }
+
+    date_str = target_dt.strftime("%Y-%m-%d")
+    d_rec = (om_bundle.get("days") or {}).get(date_str)
+    if d_rec and (d_rec.get("min_temp") is not None or d_rec.get("max_temp") is not None):
+        return {
+            "granularity": "daily",
+            "temp": None,
+            "min_temp": d_rec.get("min_temp"),
+            "max_temp": d_rec.get("max_temp"),
+            "pop": d_rec.get("pop"),
+            "rh": None,
+            "wind_kmh": None,
+            "wx": d_rec.get("wx"),
+            "matched_window": f"{target_dt.strftime('%m/%d')} 全日",
+            "elevation_m": om_bundle.get("elevation"),
+            "calibrated": bool(om_bundle.get("calibrated")),
+        }
+    return None
+
+
 def fmt_temp_display(rec: dict[str, Any]) -> str:
     mn, mx = rec.get("min_temp"), rec.get("max_temp")
     if mn is not None and mx is not None:
@@ -993,7 +1145,7 @@ def pick_weather_emoji(wx: str | None, pop: int | None, fog_prone: bool = False)
         return "⛈️"
     if any(k in text for k in ("大雨", "豪雨", "陣雨", "雨")) or (pop is not None and pop >= 50):
         return "🌧️"
-    if any(k in text for k in ("短暫", "小雨", "零星")) or (pop is not None and pop >= 30):
+    if any(k in text for k in ("短暫", "小雨", "零星", "毛毛雨")) or (pop is not None and pop >= 30):
         return "🌦️"
     if fog_prone and any(k in text for k in ("陰", "多雲", "霧")):
         return "🌫️"
@@ -1012,7 +1164,7 @@ def compute_risk(
     altitude_warning: bool,
 ) -> tuple[str, str]:
     if altitude_warning:
-        return "red", "無高海拔公開代碼／請點左側官網專頁覆核"
+        return "red", "無高海拔公開代碼／請參考專頁與海拔校正值"
     if not primary:
         return "red", "尚無即時預報資料"
 
@@ -1044,9 +1196,8 @@ def compute_risk(
     return "green", wx
 
 
-def _parse_cached_temp_to_rec(cached_g: dict[str, Any]) -> dict[str, Any]:
-    """將上一輪快取的 Google comparison 物件轉回內部 rec 格式以便計算燈號。"""
-    t_str = (cached_g.get("temp") or "").replace("°C", "").strip()
+def _parse_cached_temp_to_rec(cached_obj: dict[str, Any]) -> dict[str, Any]:
+    t_str = (cached_obj.get("temp") or "").replace("°C", "").strip()
     mn = mx = single = None
     if "–" in t_str:
         parts = t_str.split("–", 1)
@@ -1057,15 +1208,15 @@ def _parse_cached_temp_to_rec(cached_g: dict[str, Any]) -> dict[str, Any]:
     else:
         single = _to_float(t_str)
     return {
-        "granularity": cached_g.get("granularity") or "daily",
+        "granularity": cached_obj.get("granularity") or "daily",
         "temp": single,
         "min_temp": mn,
         "max_temp": mx,
-        "pop": cached_g.get("pop"),
-        "rh": cached_g.get("rh"),
-        "wind_kmh": None,
-        "wx": cached_g.get("wx"),
-        "matched_window": cached_g.get("window"),
+        "pop": cached_obj.get("pop"),
+        "rh": cached_obj.get("rh"),
+        "wind_kmh": cached_obj.get("windKmh"),
+        "wx": cached_obj.get("wx"),
+        "matched_window": cached_obj.get("window"),
         "is_cached": True,
     }
 
@@ -1099,11 +1250,13 @@ def build_data() -> dict[str, Any]:
         if prev_dt and (now_tw - prev_dt).total_seconds() < cooldown_hours * 3600:
             skip_google_cooldown = True
 
+    # 1. CWA（完全免費，每次更新）
     cwa_cache: dict[str, list[dict[str, Any]]] = {}
     cwa_errors: list[str] = []
     if cwa_key:
         cwa_cache, cwa_errors = fetch_cwa_all(cwa_key)
 
+    # 2. Google Weather（受冷卻與 429 保護）
     google_cache: dict[tuple[float, float], dict[str, Any]] = {}
     google_errors: list[str] = []
     google_quota_hit = False
@@ -1128,10 +1281,27 @@ def build_data() -> dict[str, Any]:
 
     google_updated_at = now_str if (google_fetched_any and not google_quota_hit) else prev_google_updated_at
 
+    # 3. Open-Meteo（免金鑰、每次更新、依唯一座標＋指定海拔抓取）
+    om_cache: dict[tuple[float, float, int | None], dict[str, Any]] = {}
+    om_errors: list[str] = []
+    unique_om_keys: set[tuple[float, float, int | None]] = set()
+    for day in ITINERARY:
+        for stop in day["stops"]:
+            unique_om_keys.add((round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m")))
+
+    for lat, lon, elev_m in sorted(unique_om_keys, key=lambda x: (x[0], x[1], x[2] or -1)):
+        bundle, err = fetch_open_meteo_for_coords(lat, lon, elev_m)
+        if err:
+            om_errors.append(err)
+        else:
+            om_cache[(lat, lon, elev_m)] = bundle
+
     output_days: list[dict[str, Any]] = []
     cwa_used_count = 0
     cwa_special_count = 0
     google_used_count = 0
+    om_primary_count = 0
+    om_loaded_stops = 0
     fallback_used_count = 0
 
     for day in ITINERARY:
@@ -1144,6 +1314,8 @@ def build_data() -> dict[str, Any]:
             cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if cwa_key else None
             coord = (round(stop["lat"], 4), round(stop["lon"], 4))
             google_rec = lookup_google_for_stop(google_cache.get(coord), target_dt) if (google_key and not skip_google_cooldown) else None
+            om_key = (round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m"))
+            om_rec = lookup_open_meteo_for_stop(om_cache.get(om_key), target_dt)
 
             old_stop = baseline_by_id.get(stop["id"])
             old_google_comp = (old_stop.get("comparison") or {}).get("google") if old_stop else None
@@ -1152,10 +1324,13 @@ def build_data() -> dict[str, Any]:
                 google_rec = _parse_cached_temp_to_rec(old_google_comp)
                 google_from_cache = True
 
+            if om_rec is not None:
+                om_loaded_stops += 1
+
             altitude_warning = False
             source_type = "baseline"
             source_badge = "📦 基準備份"
-            source_remark = "尚未設定即時 API Key，顯示基準值"
+            source_remark = "尚無即時預報資料"
             primary_rec: dict[str, Any] | None = None
 
             if cwa_rec:
@@ -1168,20 +1343,18 @@ def build_data() -> dict[str, Any]:
                 source_type = "cwa"
                 cwa_used_count += 1
                 source_badge = f"🏛️ {cwa_rec.get('source_label') or '中央氣象署'}"
+                extra_parts: list[str] = []
                 if google_rec:
-                    cache_tag = "・快取保留" if google_from_cache else ""
-                    source_remark = (
-                        f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
-                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）；"
-                        f"同時已比對 Google 天氣（{fmt_temp_display(google_rec)}{cache_tag}）"
-                    )
-                else:
-                    source_remark = (
-                        f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
-                        f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）"
-                    )
+                    extra_parts.append(f"Google {fmt_temp_display(google_rec)}{'・快取' if google_from_cache else ''}")
+                if om_rec:
+                    extra_parts.append(f"Open-Meteo 整點 {fmt_temp_display(om_rec)}")
+                suffix = f"；同步比對：{'／'.join(extra_parts)}" if extra_parts else ""
+                source_remark = (
+                    f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
+                    f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）{suffix}"
+                )
                 if altitude_warning:
-                    source_remark += " ⚠️ 注意：目前僅抓到鄉鎮平均網格，實測氣溫將顯著低於顯示數值"
+                    source_remark += " ⚠️ 注意：CWA 僅抓到鄉鎮平均網格，請點左側 CWA 專頁或參考 Open-Meteo 海拔校正溫度"
             elif google_rec:
                 if stop.get("high_altitude"):
                     altitude_warning = True
@@ -1192,13 +1365,18 @@ def build_data() -> dict[str, Any]:
                 if google_from_cache:
                     g_label += " (快取)"
                 source_badge = f"📍 {g_label}"
-                cache_note = "（因額度冷卻或 429 保護沿用上一輪數據）" if google_from_cache else ""
+                om_txt = f"；Open-Meteo 整點參考 {fmt_temp_display(om_rec)}" if om_rec else ""
                 source_remark = (
-                    f"暫以 Google 天氣呈現{cache_note}（時段：{google_rec.get('matched_window') or '當日'}），"
-                    "中央氣象署尚未發布該時段預報，待官方釋出後將自動切換為中央氣象署為主"
+                    f"中央氣象署尚未發布該時段，暫以 Google 天氣呈現（時段：{google_rec.get('matched_window') or '當日'}）{om_txt}"
                 )
-                if altitude_warning:
-                    source_remark += " ⚠️ 注意：Google 高山網格常因平均海拔偏低而高估氣溫，不代表實測山溫"
+            elif om_rec:
+                primary_rec = om_rec
+                source_type = "openmeteo"
+                om_primary_count += 1
+                source_badge = "🌍 Open-Meteo・逐時"
+                source_remark = (
+                    f"中央氣象署與 Google 均無該時段即時數據，暫以 Open-Meteo 整點預報呈現（時段：{om_rec.get('matched_window')}）"
+                )
             else:
                 fallback_used_count += 1
                 if old_stop:
@@ -1247,6 +1425,21 @@ def build_data() -> dict[str, Any]:
                     if google_rec
                     else None
                 ),
+                "openMeteo": (
+                    {
+                        "temp": fmt_temp_display(om_rec),
+                        "wx": om_rec.get("wx"),
+                        "pop": om_rec.get("pop"),
+                        "rh": om_rec.get("rh"),
+                        "windKmh": round(om_rec["wind_kmh"], 1) if om_rec.get("wind_kmh") is not None else None,
+                        "window": om_rec.get("matched_window"),
+                        "granularity": om_rec.get("granularity"),
+                        "elevationM": om_rec.get("elevation_m"),
+                        "calibrated": bool(om_rec.get("calibrated")),
+                    }
+                    if om_rec
+                    else None
+                ),
             }
 
             day_stops.append(
@@ -1286,7 +1479,7 @@ def build_data() -> dict[str, Any]:
 
     return {
         "updatedAt": now_str,
-        "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
+        "priorityRule": "左側一律以中央氣象署（CWA）為主；可透過上方按鈕自由切換 Google 天氣、Open-Meteo（整點預報）或三來源並列比對。",
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
             "googleConfigured": bool(google_key),
@@ -1297,9 +1490,12 @@ def build_data() -> dict[str, Any]:
             "cwaStopsCount": cwa_used_count,
             "cwaSpecialStopsCount": cwa_special_count,
             "googleStopsCount": google_used_count,
+            "openMeteoStopsCount": om_loaded_stops,
+            "openMeteoPrimaryCount": om_primary_count,
             "baselineStopsCount": fallback_used_count,
             "cwaErrors": cwa_errors[:5],
             "googleErrors": google_errors[:5],
+            "openMeteoErrors": om_errors[:5],
         },
         "days": output_days,
     }
@@ -1313,17 +1509,19 @@ def main() -> int:
     g_mode = "COOLDOWN_SKIP" if st["googleSkippedByCooldown"] else ("HTTP_429_CACHED" if st["googleQuotaHit"] else "LIVE")
     print(
         f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}, GoogleMode={g_mode}) | "
-        f"RecreationLoaded={st['cwaRecreationLoaded']}"
+        f"OpenMeteo={st['openMeteoStopsCount']}/28 | RecreationLoaded={st['cwaRecreationLoaded']}"
     )
     print(
         f"[update_weather] Updated {DATA_PATH} at {result['updatedAt']} | "
         f"CWA={st['cwaStopsCount']} (Special={st['cwaSpecialStopsCount']}) "
-        f"Google={st['googleStopsCount']} Baseline={st['baselineStopsCount']}"
+        f"Google={st['googleStopsCount']} OpenMeteoPrimary={st['openMeteoPrimaryCount']} Baseline={st['baselineStopsCount']}"
     )
     if st["cwaErrors"]:
         print(f"[update_weather] CWA warnings: {st['cwaErrors']}", file=sys.stderr)
     if st["googleErrors"]:
         print(f"[update_weather] Google warnings: {st['googleErrors']}", file=sys.stderr)
+    if st["openMeteoErrors"]:
+        print(f"[update_weather] Open-Meteo warnings: {st['openMeteoErrors']}", file=sys.stderr)
     return 0
 
 
