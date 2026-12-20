@@ -29,6 +29,7 @@
       --green: #22c55e;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background: var(--bg);
@@ -44,7 +45,7 @@
       transition: max-width 0.18s ease;
     }
     .container.wide-mode {
-      max-width: 860px;
+      max-width: 960px;
     }
     header {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -65,6 +66,12 @@
       font-weight: 700;
       letter-spacing: 0.01em;
     }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
     .refresh-btn {
       background: var(--surface-2);
       color: var(--text);
@@ -76,6 +83,19 @@
       white-space: nowrap;
     }
     .refresh-btn:active { transform: scale(0.97); }
+    .reset-all-btn {
+      display: none;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--warn-fg);
+      border: 1px solid var(--warn-bd);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .reset-all-btn.show { display: inline-flex; align-items: center; }
     .meta-line {
       margin-top: 6px;
       font-size: 0.78rem;
@@ -172,39 +192,24 @@
       border-color: var(--cwa-bd);
       color: #d1fae5;
     }
-    .landscape-banner {
-      display: none;
-      margin-bottom: 10px;
-      padding: 7px 11px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid var(--cwa-bd);
-      color: #a7f3d0;
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-align: center;
-    }
-    .landscape-banner.show {
-      display: block;
-    }
-    .swipe-hint {
+    .mode-hint {
       display: none;
       margin: -4px 0 10px;
       padding: 6px 10px;
       border-radius: 10px;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: #e9d5ff;
       font-size: 0.74rem;
       text-align: center;
     }
-    .swipe-hint.show {
-      display: block;
+    .mode-hint.show { display: block; }
+    .mode-hint.is-landscape {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--cwa-bd);
+      color: #a7f3d0;
     }
-    @media (min-width: 560px) {
-      .swipe-hint.show {
-        display: none;
-      }
+    .mode-hint.is-swipe {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #e9d5ff;
     }
 
     /* Tabs */
@@ -235,7 +240,7 @@
       border-color: #3b82f6;
     }
 
-    /* Toolbar */
+    /* Filters */
     .toolbar {
       display: flex;
       justify-content: space-between;
@@ -252,8 +257,6 @@
     .filters {
       display: flex;
       gap: 5px;
-      align-items: center;
-      flex-wrap: wrap;
     }
     .filter-btn {
       background: var(--surface);
@@ -268,32 +271,6 @@
       background: var(--surface-2);
       color: var(--text);
       border-color: #64748b;
-    }
-    .custom-bar {
-      display: none;
-      margin-bottom: 10px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.75rem;
-      color: #bae6fd;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .custom-bar.show {
-      display: flex;
-    }
-    .reset-all-btn {
-      background: rgba(15, 23, 42, 0.8);
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      border-radius: 8px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     /* Cards */
@@ -325,30 +302,39 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    /* 可點擊時間按鈕 */
     .time-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.9rem;
+      font-size: 0.90rem;
       font-weight: 700;
       color: #38bdf8;
       background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      border: 1px solid rgba(56, 189, 248, 0.42);
       border-radius: 8px;
-      padding: 2px 7px;
+      padding: 3px 8px;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
     .time-btn:active { transform: scale(0.96); }
     .time-btn.is-custom {
-      color: #fde047;
-      background: rgba(234, 179, 8, 0.16);
-      border-color: rgba(250, 204, 21, 0.5);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(251, 191, 36, 0.55);
     }
     .time-edit-icon {
       font-size: 0.72rem;
       opacity: 0.85;
+    }
+    .custom-badge {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      font-size: 0.64rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fef3c7;
+      font-weight: 600;
     }
     .loc-name {
       font-size: 1.02rem;
@@ -360,14 +346,6 @@
       background: rgba(15, 23, 42, 0.65);
       padding: 1px 6px;
       border-radius: 6px;
-    }
-    .custom-tag {
-      font-size: 0.68rem;
-      color: #fde047;
-      background: rgba(234, 179, 8, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      border-radius: 6px;
-      padding: 1px 5px;
     }
     .status-line {
       margin-top: 5px;
@@ -533,773 +511,4 @@
     }
     .metric-chip.rh-chip {
       background: rgba(148, 163, 184, 0.12);
-      border-color: rgba(148, 163, 184, 0.25);
-      color: #cbd5e1;
-    }
-    .box-meta {
-      margin-top: 2px;
-      font-size: 0.69rem;
-      color: var(--muted);
-    }
-    .link-cta, .cwa-cta, .om-cta {
-      margin-top: 6px;
-      font-size: 0.70rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
-      padding-top: 5px;
-    }
-    .link-cta { color: #93c5fd; }
-    .cwa-cta { color: #6ee7b7; }
-    .om-cta { color: #d8b4fe; }
-
-    /* Extra Multi-Town Quick Links */
-    .sub-links {
-      margin-top: 7px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      font-size: 0.71rem;
-      color: var(--muted);
-    }
-    .sub-link-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 0.70rem;
-    }
-    .sub-link-chip:hover {
-      border-color: var(--cwa-fg);
-      color: #fff;
-    }
-
-    /* Optional Notes Toggle */
-    .note-toggle {
-      margin-top: 8px;
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 4px 0 0;
-      color: #94a3b8;
-      font-size: 0.73rem;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card-details {
-      display: none;
-      margin-top: 6px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.78rem;
-      color: #cbd5e1;
-    }
-    .card.expanded .card-details { display: block; }
-    .detail-row { margin-bottom: 5px; }
-    .detail-label { color: var(--muted); font-weight: 600; }
-
-    /* Back to top button */
-    .back-top-wrap {
-      margin-top: 18px;
-      display: flex;
-      justify-content: center;
-    }
-    .back-top-btn {
-      width: 100%;
-      background: var(--surface);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .back-top-btn:hover,
-    .back-top-btn:active {
-      background: var(--surface-2);
-      border-color: #64748b;
-    }
-
-    footer {
-      margin-top: 14px;
-      text-align: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    /* Time Picker Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.76);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 999;
-      padding: 12px;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    @media (min-width: 560px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-    .modal-title {
-      margin: 0 0 4px;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-    .modal-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .time-input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .step-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .time-input {
-      flex: 1;
-      background: #0f172a;
-      color: #ffffff;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      text-align: center;
-      color-scheme: dark;
-    }
-    .modal-note {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.73rem;
-      color: #cbd5e1;
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .btn-primary {
-      grid-column: 1 / -1;
-      background: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: var(--surface-2);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-  <div class="container" id="appContainer">
-    <header>
-      <div class="header-top">
-        <h1>⛰️ 切地瓜環島即時天氣</h1>
-        <button class="refresh-btn" id="refreshBtn" type="button">🔄 重新載入</button>
-      </div>
-      <div class="meta-line" id="updatedAt">資料載入中…</div>
-      <div class="rule-banner" id="priorityRule">
-        左側固定以中央氣象署為主；點擊任一站「🕒 時間」可自訂幾點幾分並儲存，三來源將同步更新。
-      </div>
-      <div class="legend-bar">
-        <span class="legend-item">☔ 降雨機率（%）</span>
-        <span class="legend-item">💧 相對濕度（%）</span>
-        <span class="legend-item">🕒 點時間可調整行程</span>
-      </div>
-      <div class="source-pills" id="sourceSummary"></div>
-    </header>
-
-    <div class="mode-bar" id="modeBar">
-      <button class="mode-btn active" data-mode="google" type="button">🏛️ CWA ＋<br>📍 Google</button>
-      <button class="mode-btn" data-mode="openmeteo" type="button">🏛️ CWA ＋<br>🌍 Open-Meteo</button>
-      <button class="mode-btn" data-mode="all" type="button">📊 三來源並列<br>(原字體大小)</button>
-    </div>
-    <div class="landscape-banner" id="landscapeBanner">📱 橫式螢幕自動顯示三來源並列（轉回直式將自動恢復原本選擇的模式）</div>
-    <div class="swipe-hint" id="swipeHint">↔️ 直式螢幕維持原字體不縮小，各站區塊往左滑即可看最右側 Open-Meteo</div>
-
-    <div class="tabs" id="dayTabs"></div>
-
-    <div class="toolbar">
-      <div class="day-summary" id="daySummary"></div>
-      <div class="filters" id="riskFilters">
-        <button class="filter-btn active" data-risk="all">全部</button>
-        <button class="filter-btn" data-risk="red">🔴</button>
-        <button class="filter-btn" data-risk="yellow">🟡</button>
-        <button class="filter-btn" data-risk="green">🟢</button>
-      </div>
-    </div>
-
-    <div class="custom-bar" id="customBar">
-      <span id="customBarText">🕒 已自訂 0 站時間（儲存在本機瀏覽器）</span>
-      <button class="reset-all-btn" id="resetAllTimesBtn" type="button">↩️ 全部恢復預設</button>
-    </div>
-
-    <div class="cards" id="cards"></div>
-
-    <div class="back-top-wrap">
-      <button class="back-top-btn" id="backTopBtn" type="button">⬆️ 回頂端</button>
-    </div>
-
-    <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · Open-Meteo 採 CC-BY 4.0 開放氣象資料
-    </footer>
-  </div>
-
-  <!-- 自訂時間彈窗 -->
-  <div class="modal-backdrop" id="timeModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h2 class="modal-title" id="modalTitle">調整預計時間</h2>
-      <div class="modal-sub" id="modalSub"></div>
-      <div class="time-input-row">
-        <button class="step-btn" id="stepMinusBtn" type="button">-1小時</button>
-        <input class="time-input" id="modalTimeInput" type="time" value="12:00" />
-        <button class="step-btn" id="stepPlusBtn" type="button">+1小時</button>
-      </div>
-      <div class="modal-note">
-        <strong>三來源同步時間解析度說明：</strong><br>
-        • 🏛️ <strong>中央氣象署</strong>：72 小時內逐 3 小時切換；超過 3 天依白天 (06–18)／晚上 (18–06) 切換<br>
-        • 📍 <strong>Google 天氣</strong>：免費額度依日間 (06–18)／夜間 (18–06) 切換<br>
-        • 🌍 <strong>Open-Meteo</strong>：全 24 小時（00:00–23:00）逐時即時切換
-      </div>
-      <div class="modal-actions">
-        <button class="btn-primary" id="saveTimeBtn" type="button">💾 儲存並更新三來源天氣</button>
-        <button class="btn-secondary" id="resetStopTimeBtn" type="button">↩️ 恢復預設</button>
-        <button class="btn-secondary" id="cancelModalBtn" type="button">取消</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_MODE_KEY = 'moto_weather_view_mode';
-    const STORAGE_DATE_KEY = 'moto_weather_active_date';
-    const STORAGE_TIMES_KEY = 'moto_weather_custom_times_v1';
-
-    let weatherData = null;
-    let activeDayIdx = 0;
-    let activeRisk = 'all';
-    let userViewMode = localStorage.getItem(STORAGE_MODE_KEY) || 'google';
-    if (!['google', 'openmeteo', 'all'].includes(userViewMode)) userViewMode = 'google';
-
-    let customTimes = {};
-    try {
-      const savedTimes = JSON.parse(localStorage.getItem(STORAGE_TIMES_KEY) || '{}');
-      if (savedTimes && typeof savedTimes === 'object') customTimes = savedTimes;
-    } catch (_) {
-      customTimes = {};
-    }
-
-    let modalTargetStop = null;
-    let modalTargetDayLabel = '';
-
-    const CWA_URL_MAP = {
-      d1_luzhou_xizhi: {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100',
-        label: 'CWA 汐止區',
-        extras: [
-          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
-          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
-        ]
-      },
-      d1_nangang: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900', label: 'CWA 南港區' },
-      d1_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
-      d1_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
-      d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉南山' },
-      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉梨山' },
-      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山' },
-      d1_puli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000802', label: 'CWA 埔里鎮' },
-      d1_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
-
-      d2_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
-      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加' },
-      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山' },
-      d2_namaxia: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403800', label: 'CWA 那瑪夏區' },
-      d2_jiaxian: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403300', label: 'CWA 甲仙區' },
-      d2_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
-
-      d3_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
-      d3_xuhai: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001333', label: 'CWA 牡丹鄉(旭海)' },
-      d3_jinlun: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001409', label: 'CWA 太麻里(金崙)' },
-      d3_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
-
-      d4_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
-      d4_yuli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001503', label: 'CWA 玉里鎮' },
-      d4_fenglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001502', label: 'CWA 鳳林鎮' },
-      d4_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
-
-      d5_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
-      d5_xiulin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001511', label: 'CWA 秀林鄉' },
-      d5_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
-      d5_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
-      d5_taipei_return: {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900',
-        label: 'CWA 南港區',
-        extras: [
-          { label: '🏛️ CWA 汐止區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100' },
-          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
-          { label: '📍 Google 汐止', googleQuery: '新北市汐止區' },
-          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
-        ]
-      }
-    };
-
-    const GOOGLE_PLACE_MAP = {
-      d1_luzhou_xizhi: '新北市汐止區',
-      d1_nangang: '台北市南港區',
-      d1_pinglin: '新北市坪林區',
-      d1_yilan: '宜蘭市',
-      d1_nanshan: '宜蘭縣大同鄉南山村',
-      d1_lishan: '台中市和平區梨山',
-      d1_wuling: '南投縣仁愛鄉武嶺',
-      d1_puli: '南投縣埔里鎮',
-      d1_shuili: '南投縣水里鄉',
-      d2_shuili: '南投縣水里鄉',
-      d2_tataka: '南投縣信義鄉塔塔加',
-      d2_alishan: '嘉義縣阿里山',
-      d2_namaxia: '高雄市那瑪夏區',
-      d2_jiaxian: '高雄市甲仙區',
-      d2_fangliao: '屏東縣枋寮鄉',
-      d3_fangliao: '屏東縣枋寮鄉',
-      d3_xuhai: '屏東縣牡丹鄉旭海',
-      d3_jinlun: '台東縣太麻里鄉金崙',
-      d3_taitung: '台東市',
-      d4_taitung: '台東市',
-      d4_yuli: '花蓮縣玉里鎮',
-      d4_fenglin: '花蓮縣鳳林鎮',
-      d4_hualien: '花蓮市',
-      d5_hualien: '花蓮市',
-      d5_xiulin: '花蓮縣秀林鄉和平村',
-      d5_yilan: '宜蘭市',
-      d5_pinglin: '新北市坪林區',
-      d5_taipei_return: '台北市南港區'
-    };
-
-    // 判斷是否為「行動裝置橫式螢幕」（不干擾電腦滑鼠視窗切換）
-    function isAutoLandscape() {
-      const isLandscape = window.innerWidth > window.innerHeight;
-      const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-      const isShortLandscape = isLandscape && window.innerHeight <= 540;
-      return (isLandscape && isCoarse) || isShortLandscape;
-    }
-
-    function getEffectiveMode() {
-      return isAutoLandscape() ? 'all' : userViewMode;
-    }
-
-    function applyModeUI() {
-      const autoLand = isAutoLandscape();
-      const effectiveMode = getEffectiveMode();
-
-      document.getElementById('modeBar').style.display = autoLand ? 'none' : 'grid';
-      document.getElementById('landscapeBanner').classList.toggle('show', autoLand);
-
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === userViewMode);
-      });
-      document.getElementById('appContainer').classList.toggle('wide-mode', effectiveMode === 'all');
-      document.getElementById('swipeHint').classList.toggle('show', !autoLand && effectiveMode === 'all');
-    }
-
-    function pickWxIcon(wx, pop) {
-      const text = wx || '';
-      if (/雷|暴/.test(text)) return '⛈️';
-      if (/雪|冰/.test(text)) return '❄️';
-      if (/豪雨|大雨|陣雨/.test(text) || (pop != null && pop >= 60)) return '🌧️';
-      if (/短暫|小雨|零星|毛毛雨|雨/.test(text) || (pop != null && pop >= 30)) return '🌦️';
-      if (/霧/.test(text)) return '🌫️';
-      if (/陰/.test(text) && !/晴/.test(text)) return '☁️';
-      if (/多雲時陰|陰時多雲/.test(text)) return '🌥️';
-      if (/多雲|局部|偶爾/.test(text)) return '⛅';
-      if (/晴/.test(text)) return '☀️';
-      return '🌤️';
-    }
-
-    function renderMetricsHtml(rec) {
-      if (!rec) return '';
-      const chips = [];
-      if (rec.pop !== null && rec.pop !== undefined) {
-        let cls = 'pop-low';
-        if (rec.pop >= 60) cls = 'pop-high';
-        else if (rec.pop >= 30) cls = 'pop-med';
-        chips.push(`<span class="metric-chip ${cls}" title="降雨機率">☔ 降雨 ${rec.pop}%</span>`);
-      } else {
-        chips.push(`<span class="metric-chip pop-none" title="該區間未提供降雨機率">☔ 降雨 未提供</span>`);
-      }
-      if (rec.rh !== null && rec.rh !== undefined) {
-        chips.push(`<span class="metric-chip rh-chip" title="相對濕度">💧 濕度 ${rec.rh}%</span>`);
-      }
-      return `<div class="box-metrics">${chips.join('')}</div>`;
-    }
-
-    function formatZhDate(isoDate) {
-      const parts = (isoDate || '').split('-');
-      if (parts.length === 3) {
-        const m = parseInt(parts[1], 10);
-        const d = parseInt(parts[2], 10);
-        return { full: `${m}月${d}日`, short: `${m}/${d}` };
-      }
-      return { full: '', short: '' };
-    }
-
-    function getCwaLink(stop) {
-      return CWA_URL_MAP[stop.id] || {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/index.html',
-        label: 'CWA 鄉鎮預報'
-      };
-    }
-
-    function buildGoogleUrl(placeText, isoDate) {
-      const dtInfo = formatZhDate(isoDate);
-      const q = dtInfo.full ? `${placeText} ${dtInfo.full} 天氣` : `${placeText} 天氣`;
-      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
-    }
-
-    function getGoogleWeatherUrl(stop, isoDate) {
-      const place = GOOGLE_PLACE_MAP[stop.id] || `${stop.county || ''}${stop.name}`;
-      return buildGoogleUrl(place, isoDate);
-    }
-
-    function riskDot(risk) {
-      if (risk === 'red') return '🔴';
-      if (risk === 'yellow') return '🟡';
-      return '🟢';
-    }
-
-    function extractLowTemp(tempStr) {
-      if (!tempStr) return null;
-      const m = String(tempStr).match(/-?\d+(\.\d+)?/);
-      return m ? parseFloat(m[0]) : null;
-    }
-
-    // 依使用者選擇的時間（HH:MM）即時從 timeSeries 取出三來源同步預報並重算風險燈號
-    function resolveStopAtTime(st, chosenTime) {
-      const isCustom = Boolean(chosenTime && chosenTime !== st.time);
-      const displayTime = chosenTime || st.time;
-
-      if (!isCustom || !st.timeSeries) {
-        return {
-          displayTime,
-          isCustom: false,
-          cwa: st.comparison ? st.comparison.cwa : null,
-          google: st.comparison ? st.comparison.google : null,
-          openMeteo: st.comparison ? st.comparison.openMeteo : null,
-          sourceType: st.sourceType,
-          risk: st.risk,
-          emoji: st.emoji,
-          status: st.status,
-          altitudeWarning: st.altitudeWarning,
-          sourceRemark: st.sourceRemark
-        };
-      }
-
-      const [hhStr] = displayTime.split(':');
-      const hh = Math.max(0, Math.min(23, parseInt(hhStr, 10) || 0));
-      const hhKey = String(hh).padStart(2, '0');
-      const h3Key = String(Math.floor(hh / 3) * 3).padStart(2, '0');
-      const isNight = hh < 6 || hh >= 18;
-      const ts = st.timeSeries;
-
-      const cwa = (ts.cwa && ts.cwa[h3Key]) ? ts.cwa[h3Key] : null;
-      let google = null;
-      if (ts.google) {
-        if (ts.google.hours && ts.google.hours[hhKey]) {
-          google = ts.google.hours[hhKey];
-        } else {
-          google = isNight ? (ts.google.night || ts.google.day || null) : (ts.google.day || ts.google.night || null);
-        }
-      }
-      const openMeteo = (ts.openMeteo && ts.openMeteo[hhKey]) ? ts.openMeteo[hhKey] : null;
-
-      let sourceType = 'baseline';
-      let primary = null;
-      let altitudeWarning = false;
-
-      if (cwa) {
-        sourceType = 'cwa';
-        primary = cwa;
-        if (st.highAltitude && !cwa.isSpecial) altitudeWarning = true;
-      } else if (google) {
-        sourceType = 'google';
-        primary = google;
-        if (st.highAltitude) altitudeWarning = true;
-      } else if (openMeteo) {
-        sourceType = 'openmeteo';
-        primary = openMeteo;
-      }
-
-      let risk = 'green';
-      let status = (primary && primary.wx) ? primary.wx : '尚無該時段預報資料';
-      if (altitudeWarning) {
-        risk = 'red';
-        status = '無高海拔公開代碼／請參考專頁與海拔校正值';
-      } else if (!primary) {
-        risk = 'red';
-        status = '尚無該時段即時預報';
-      } else {
-        const wx = primary.wx || '多雲';
-        const pop = primary.pop;
-        const rh = primary.rh;
-        const lowT = extractLowTemp(primary.temp);
-        const windKmh = primary.windKmh;
-
-        if (lowT !== null && lowT <= 10) {
-          risk = 'red'; status = `低溫警戒 (${wx})`;
-        } else if (st.fogProne && ((rh != null && rh >= 90) || (pop != null && pop >= 40))) {
-          risk = 'red'; status = `高濕易起濃霧 (${wx})`;
-        } else if (pop != null && pop >= 60) {
-          risk = 'red'; status = `高降雨機率 ${pop}% (${wx})`;
-        } else if ((pop != null && pop >= 30) || /雨|陣雨/.test(wx)) {
-          risk = 'yellow'; status = pop != null ? `${wx} 降雨${pop}%` : wx;
-        } else if (st.windProne || (windKmh != null && windKmh >= 22)) {
-          risk = 'yellow'; status = `${wx} · 留意強陣風`;
-        } else if (st.fogProne) {
-          risk = 'yellow'; status = `${wx} · 留意山區起霧`;
-        } else if (lowT !== null && lowT <= 14) {
-          risk = 'yellow'; status = `${wx} · 體感偏冷`;
-        } else {
-          risk = 'green'; status = wx;
-        }
-      }
-
-      const emoji = pickWxIcon(primary ? primary.wx : '', primary ? primary.pop : null);
-      const sourceRemark = `已切換為自訂時間 ${displayTime}（原預設 ${st.time}）：CWA 對齊 ${cwa ? (cwa.window || h3Key + ':00') : '未發布'}｜Google 對齊 ${google ? (google.window || (isNight ? '夜間' : '日間')) : '無'}｜Open-Meteo 對齊 ${openMeteo ? (openMeteo.window || hhKey + ':00') : '無'}`;
-
-      return {
-        displayTime,
-        isCustom: true,
-        cwa,
-        google,
-        openMeteo,
-        sourceType,
-        risk,
-        emoji,
-        status,
-        altitudeWarning,
-        sourceRemark
-      };
-    }
-
-    function renderCustomBar() {
-      const count = Object.keys(customTimes).length;
-      const bar = document.getElementById('customBar');
-      bar.classList.toggle('show', count > 0);
-      document.getElementById('customBarText').textContent = `🕒 已自訂 ${count} 站時間（已儲存於本機瀏覽器）`;
-    }
-
-    function renderHeader() {
-      const s = weatherData.sourcesStatus || {};
-      document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
-      const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
-      const omCount = s.openMeteoStopsCount ?? 0;
-      const summary = document.getElementById('sourceSummary');
-      summary.innerHTML = `
-        <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站${specialTxt}</span>
-        <span class="pill pill-google">📍 Google 補齊：${s.googleStopsCount ?? 0} 站</span>
-        <span class="pill pill-om">🌍 Open-Meteo 整點：${omCount} 站</span>
-        ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
-      `;
-    }
-
-    function renderTabs() {
-      const el = document.getElementById('dayTabs');
-      el.innerHTML = '';
-      weatherData.days.forEach((d, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'tab-btn' + (idx === activeDayIdx ? ' active' : '');
-        btn.textContent = d.label;
-        btn.onclick = () => {
-          activeDayIdx = idx;
-          localStorage.setItem(STORAGE_DATE_KEY, d.date);
-          renderTabs();
-          renderDay();
-        };
-        el.appendChild(btn);
-      });
-    }
-
-    function buildCwaBox(resolved, cwaLink) {
-      const cwa = resolved.cwa;
-      const isCwaPrimary = resolved.sourceType === 'cwa';
-      const cwaTitle = cwa && cwa.isSpecial ? '🏛️ 中央氣象署(專區)' : '🏛️ 中央氣象署';
-      const cwaTempHtml = cwa
-        ? `<div class="box-temp">${cwa.temp || '—'}</div>`
-        : `<div class="box-temp empty">尚未發布該時段</div>`;
-      const cwaSubHtml = cwa
-        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(cwa.wx, cwa.pop)}</span><span>${cwa.wx || '—'}</span></div>
-           ${renderMetricsHtml(cwa)}
-           <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
-        : `<div class="box-meta">尚未進入官方預報區間</div>`;
-
-      return `
-        <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="source-head cwa">
-              <span>${cwaTitle}</span>
-              ${isCwaPrimary ? '<span class="primary-chip">為主</span>' : ''}
-            </div>
-            ${cwaTempHtml}
-            ${cwaSubHtml}
-          </div>
-          <div class="cwa-cta"><span>${cwaLink.label}</span><span>↗</span></div>
-        </a>
-      `;
-    }
-
-    function buildGoogleBox(resolved, googleUrl, dtInfo) {
-      const ggl = resolved.google;
-      const isGooglePrimary = resolved.sourceType === 'google';
-      const gglTempHtml = ggl
-        ? `<div class="box-temp">${ggl.temp || '—'}</div>`
-        : `<div class="box-temp empty">無即時數據</div>`;
-      const gglSubHtml = ggl
-        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
-           ${renderMetricsHtml(ggl)}
-           <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}${ggl.cached ? ' (快取)' : ''}</div>`
-        : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
-
-      return `
-        <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="source-head google">
-              <span>📍 Google 天氣</span>
-              ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
-            </div>
-            ${gglTempHtml}
-            ${gglSubHtml}
-          </div>
-          <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
-        </a>
-      `;
-    }
-
-    function buildOpenMeteoBox(resolved) {
-      const om = resolved.openMeteo;
-      const isOmPrimary = resolved.sourceType === 'openmeteo';
-      const omTempHtml = om
-        ? `<div class="box-temp">${om.temp || '—'}</div>`
-        : `<div class="box-temp empty">尚無 Open-Meteo 資料</div>`;
-      const elevTxt = om && om.elevationM != null
-        ? (om.calibrated ? `｜校正 ${om.elevationM}m` : `｜${om.elevationM}m`)
-        : '';
-      const omSubHtml = om
-        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(om.wx, om.pop)}</span><span>${om.wx || '—'}</span></div>
-           ${renderMetricsHtml(om)}
-           <div class="box-meta">${om.granularity === 'hourly' ? '逐時' : '每日'}${om.window ? `｜${om.window}` : ''}${elevTxt}</div>`
-        : `<div class="box-meta">待 Actions 更新抓取</div>`;
-
-      return `
-        <a class="source-box source-box-link is-om ${isOmPrimary ? 'is-primary-om' : ''}" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="source-head om">
-              <span>🌍 Open-Meteo</span>
-              ${isOmPrimary ? '<span class="primary-chip">為主</span>' : ''}
-            </div>
-            ${omTempHtml}
-            ${omSubHtml}
-          </div>
-          <div class="om-cta"><span>Open-Meteo 官網</span><span>↗</span></div>
-        </a>
-      `;
-    }
-
-    function openTimeModal(stop, dayLabel) {
-      modalTargetStop = stop;
-      modalTargetDayLabel = dayLabel;
-      const current = customTimes[stop.id] || stop.time;
-      document.getElementById('modalTitle').textContent = `🕒 ${stop.name} 預計時間`;
-      document.getElementById('modalSub').textContent = `${dayLabel}｜原定時間 ${stop.time}`;
-      document.getElementById('modalTimeInput').value = current;
-      document.getElementById('resetStopTimeBtn').textContent = `↩️ 恢復預設 (${stop.time})`;
-      document.getElementById('timeModal').classList.add('open');
-    }
-
-    function closeTimeModal() {
-      document.getElementById('timeModal').classList.remove('open');
-      modalTargetStop = null;
-    }
-
-    function stepModalHour(delta) {
-      const inp = document.getElementById('modalTimeInput');
-      const [hStr, mStr] = (inp.value || '12:00').split(':');
-      let h = (parseInt(hStr, 10) || 0) + delta;
-      if (h < 0) h = 23;
-      if (h > 23) h = 0;
-      const m = parseInt(mStr, 10) || 0;
-      inp.value = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function renderDay() {
-      const day = weatherData.days[activeDayIdx];
-      const dtInfo = formatZhDate(day.date);
-      const effectiveMode = getEffectiveMode();
-      document.getElementById('daySummary').textContent = `${day.label}｜${day.summary}`;
-      renderCustomBar();
-
-      const container = document.getElementById('cards');
-      container.innerHTML = '';
-
-      const resolvedStops = day.stops.map(st => ({
-        stop: st,
-        resolved: resolveStopAtTime(st, customTimes[st.id])
-      })).filter(item => activeRisk === 'all' || item.resolved.risk === activeRisk);
-
-      if (resolvedStops.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;">此篩選條件下無站點</div>';
-        return;
-      }
-
-      resolvedStops.forEach(({ stop: st, resolved }) => {
+      border-color: rgba(148, 163,
