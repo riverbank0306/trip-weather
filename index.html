@@ -83,6 +83,23 @@
       font-size: 0.78rem;
       color: #cbd5e1;
     }
+    .legend-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 7px;
+    }
     .source-pills {
       display: flex;
       flex-wrap: wrap;
@@ -283,11 +300,11 @@
       white-space: nowrap;
     }
     .box-temp {
-      font-size: 1.18rem;
+      font-size: 1.2rem;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.2;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
     .box-temp.empty {
       font-size: 0.84rem;
@@ -295,13 +312,68 @@
       color: #64748b;
     }
     .box-wx {
-      font-size: 0.76rem;
-      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f1f5f9;
       word-break: break-word;
+      margin-bottom: 5px;
+    }
+    .wx-icon {
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .box-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.70rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+    }
+    .metric-chip.pop-low {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .metric-chip.pop-med {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .metric-chip.pop-high {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .metric-chip.pop-none {
+      background: rgba(51, 65, 85, 0.45);
+      border-color: rgba(100, 116, 139, 0.3);
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .metric-chip.rh-chip {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
     }
     .box-meta {
-      margin-top: 3px;
-      font-size: 0.70rem;
+      margin-top: 2px;
+      font-size: 0.69rem;
       color: var(--muted);
     }
     .link-cta {
@@ -398,7 +470,12 @@
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
       <div class="rule-banner" id="priorityRule">
-        全數 28 站皆已綁定中央氣象署精準鄉鎮／專區連結；點擊右側 Google 天氣會自動帶入當天日期直接查詢。
+        全數 28 站皆已綁定中央氣象署精準鄉鎮／專區連結；點擊右側 Google 天氣會自動帶入當天日期查詢。
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item">☔ 降雨機率（%）</span>
+        <span class="legend-item">💧 相對濕度（%）</span>
+        <span class="legend-item">☀️⛅☁️🌦️🌧️ 天氣概況</span>
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </header>
@@ -428,7 +505,6 @@
     let activeRisk = 'all';
 
     // 全數 28 站皆為經中央氣象署官網驗證之精準地點網址（TID 鄉鎮代碼 / PID 育樂專區代碼）
-    // 備註：CWA 官網本身不支援透過網址參數指定預選日期，進入後請於「72小時預報」或「一週預報」檢視當日
     const CWA_URL_MAP = {
       d1_luzhou_xizhi: {
         url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100',
@@ -480,7 +556,6 @@
       }
     };
 
-    // 各站點之精準地名（點擊 Google 天氣時會自動拼上「該站日期」，例如「新北市汐止區 12月24日 天氣」）
     const GOOGLE_PLACE_MAP = {
       d1_luzhou_xizhi: '新北市汐止區',
       d1_nangang: '台北市南港區',
@@ -511,6 +586,42 @@
       d5_pinglin: '新北市坪林區',
       d5_taipei_return: '台北市南港區'
     };
+
+    // 依據各來源本身的天氣文字與降雨機率，自動配對直覺的天氣概況圖示
+    function pickWxIcon(wx, pop) {
+      const text = wx || '';
+      if (/雷|暴/.test(text)) return '⛈️';
+      if (/雪|冰/.test(text)) return '❄️';
+      if (/豪雨|大雨|陣雨/.test(text) || (pop != null && pop >= 60)) return '🌧️';
+      if (/短暫|小雨|零星|毛毛雨|雨/.test(text) || (pop != null && pop >= 30)) return '🌦️';
+      if (/霧/.test(text)) return '🌫️';
+      if (/陰/.test(text) && !/晴/.test(text)) return '☁️';
+      if (/多雲時陰|陰時多雲/.test(text)) return '🌥️';
+      if (/多雲|局部|偶爾/.test(text)) return '⛅';
+      if (/晴/.test(text)) return '☀️';
+      return '🌤️';
+    }
+
+    // 產出清楚區分「☔ 降雨機率」與「💧 濕度」的標籤列，避免誤認水滴為降雨
+    function renderMetricsHtml(rec) {
+      if (!rec) return '';
+      const chips = [];
+
+      if (rec.pop !== null && rec.pop !== undefined) {
+        let cls = 'pop-low';
+        if (rec.pop >= 60) cls = 'pop-high';
+        else if (rec.pop >= 30) cls = 'pop-med';
+        chips.push(`<span class="metric-chip ${cls}" title="降雨機率">☔ 降雨 ${rec.pop}%</span>`);
+      } else {
+        chips.push(`<span class="metric-chip pop-none" title="該區間未提供降雨機率">☔ 降雨 未提供</span>`);
+      }
+
+      if (rec.rh !== null && rec.rh !== undefined) {
+        chips.push(`<span class="metric-chip rh-chip" title="相對濕度">💧 濕度 ${rec.rh}%</span>`);
+      }
+
+      return `<div class="box-metrics">${chips.join('')}</div>`;
+    }
 
     function formatZhDate(isoDate) {
       const parts = (isoDate || '').split('-');
@@ -604,7 +715,8 @@
           : `<div class="box-temp empty">尚未發布該時段</div>`;
 
         const cwaSubHtml = cwa
-          ? `<div class="box-wx">${cwa.wx || '—'}${cwa.pop != null ? ` · ☔${cwa.pop}%` : ''}${cwa.rh != null ? ` · 💧${cwa.rh}%` : ''}</div>
+          ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(cwa.wx, cwa.pop)}</span><span>${cwa.wx || '—'}</span></div>
+             ${renderMetricsHtml(cwa)}
              <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
           : `<div class="box-meta">尚未進入官方預報區間</div>`;
 
@@ -613,7 +725,8 @@
           : `<div class="box-temp empty">無即時數據</div>`;
 
         const gglSubHtml = ggl
-          ? `<div class="box-wx">${ggl.wx || '—'}${ggl.pop != null ? ` · ☔${ggl.pop}%` : ''}${ggl.rh != null ? ` · 💧${ggl.rh}%` : ''}</div>
+          ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
+             ${renderMetricsHtml(ggl)}
              <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}</div>`
           : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
 
