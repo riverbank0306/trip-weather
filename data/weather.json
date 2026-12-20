@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20 02:22 CST",
+  "updatedAt": "2026-12-20 08:22 CST",
   "priorityRule": "中央氣象署（CWA）官方預報優先（高海拔站點優先採用育樂／國家公園／風景區／森林遊樂區專區）；尚未發布之日期暫以 Google 天氣呈現。",
   "sourcesStatus": {
     "cwaConfigured": true,
@@ -8,17 +8,23 @@
     "googleSkippedByCooldown": false,
     "googleQuotaHit": true,
     "cwaRecreationLoaded": {
-      "F-B0053-035": 151,
-      "F-B0053-033": 151,
-      "F-B0053-039": 17,
-      "F-B0053-045": 62,
-      "F-B0053-057": 20
+      "F-B0053-035": 0,
+      "F-B0053-033": 0,
+      "F-B0053-039": 0,
+      "F-B0053-045": 0,
+      "F-B0053-057": 0
     },
-    "cwaStopsCount": 21,
-    "cwaSpecialStopsCount": 4,
+    "cwaStopsCount": 0,
+    "cwaSpecialStopsCount": 0,
     "googleStopsCount": 7,
-    "baselineStopsCount": 0,
-    "cwaErrors": [],
+    "baselineStopsCount": 21,
+    "cwaErrors": [
+      "F-D0047-001: <urlopen error timed out>",
+      "F-D0047-003: <urlopen error timed out>",
+      "F-D0047-021: <urlopen error timed out>",
+      "F-D0047-023: <urlopen error timed out>",
+      "F-D0047-029: <urlopen error timed out>"
+    ],
     "googleErrors": [
       "HTTP 429 Quota exceeded at (25.0671,121.6615); aborting remaining Google calls and keeping cached data."
     ]
