@@ -6,28 +6,195 @@
   <title>⛰️ 切地瓜環島即時天氣看板 (12/24–12/28)</title>
   <style>
     :root {
+      color-scheme: dark;
       --bg: #0f172a;
       --surface: #1e293b;
       --surface-2: #273549;
+      --header-grad: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      --panel-bg: rgba(15, 23, 42, 0.78);
+      --panel-soft: rgba(15, 23, 42, 0.65);
       --border: #334155;
+      --border-soft: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
+      --text-strong: #ffffff;
+      --text-sub: #e2e8f0;
+      --text-body: #cbd5e1;
       --muted: #94a3b8;
+      --empty-fg: #64748b;
+
       --cwa-bg: rgba(16, 185, 129, 0.14);
       --cwa-fg: #34d399;
       --cwa-bd: rgba(52, 211, 153, 0.38);
+      --cwa-primary-bg: linear-gradient(180deg, rgba(16, 185, 129, 0.10) 0%, rgba(15, 23, 42, 0.85) 100%);
+      --cwa-cta: #6ee7b7;
+
       --google-bg: rgba(59, 130, 246, 0.14);
       --google-fg: #60a5fa;
       --google-bd: rgba(96, 165, 250, 0.42);
+      --google-primary-bg: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
+      --google-cta: #93c5fd;
+
       --om-bg: rgba(139, 92, 246, 0.15);
       --om-fg: #c084fc;
       --om-bd: rgba(192, 132, 252, 0.42);
+      --om-primary-bg: linear-gradient(180deg, rgba(139, 92, 246, 0.14) 0%, rgba(15, 23, 42, 0.85) 100%);
+      --om-cta: #d8b4fe;
+
       --warn-bg: rgba(245, 158, 11, 0.16);
       --warn-fg: #fbbf24;
       --warn-bd: rgba(251, 191, 36, 0.45);
+
+      --time-fg: #38bdf8;
+      --time-bg: rgba(56, 189, 248, 0.12);
+      --time-bd: rgba(56, 189, 248, 0.42);
+      --time-custom-fg: #fde68a;
+      --time-custom-bg: rgba(245, 158, 11, 0.18);
+      --time-custom-bd: rgba(251, 191, 36, 0.55);
+      --custom-badge-bg: rgba(245, 158, 11, 0.25);
+      --custom-badge-fg: #fef3c7;
+
+      --chip-bg: rgba(30, 41, 59, 0.85);
+      --chip-bd: rgba(148, 163, 184, 0.22);
+      --chip-fg: #cbd5e1;
+      --primary-chip-bg: rgba(255, 255, 255, 0.12);
+      --primary-chip-fg: #f8fafc;
+
+      --pop-low-bg: rgba(56, 189, 248, 0.12);
+      --pop-low-bd: rgba(56, 189, 248, 0.35);
+      --pop-low-fg: #7dd3fc;
+      --pop-med-bg: rgba(245, 158, 11, 0.16);
+      --pop-med-bd: rgba(245, 158, 11, 0.45);
+      --pop-med-fg: #fcd34d;
+      --pop-high-bg: rgba(239, 68, 68, 0.18);
+      --pop-high-bd: rgba(239, 68, 68, 0.5);
+      --pop-high-fg: #fca5a5;
+      --pop-none-bg: rgba(51, 65, 85, 0.45);
+      --pop-none-bd: rgba(100, 116, 139, 0.3);
+      --pop-none-fg: #94a3b8;
+      --rh-bg: rgba(148, 163, 184, 0.12);
+      --rh-bd: rgba(148, 163, 184, 0.25);
+      --rh-fg: #cbd5e1;
+
+      --mode-g-active-bg: rgba(59, 130, 246, 0.22);
+      --mode-g-active-fg: #dbeafe;
+      --mode-om-active-bg: rgba(139, 92, 246, 0.24);
+      --mode-om-active-fg: #f3e8ff;
+      --mode-all-active-bg: rgba(16, 185, 129, 0.22);
+      --mode-all-active-fg: #d1fae5;
+
+      --hint-land-bg: rgba(16, 185, 129, 0.14);
+      --hint-land-fg: #a7f3d0;
+      --hint-swipe-bg: rgba(139, 92, 246, 0.14);
+      --hint-swipe-fg: #e9d5ff;
+
+      --hover-bg: rgba(37, 99, 235, 0.18);
+      --hover-om-bg: rgba(139, 92, 246, 0.18);
+      --modal-backdrop: rgba(2, 6, 23, 0.75);
+      --modal-bg: #1e293b;
+      --modal-bd: #475569;
+      --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --input-bg: #0f172a;
+
       --red: #ef4444;
       --yellow: #f59e0b;
       --green: #22c55e;
     }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --header-grad: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      --panel-bg: #f8fafc;
+      --panel-soft: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-strong: #0f172a;
+      --text-sub: #1e293b;
+      --text-body: #334155;
+      --muted: #64748b;
+      --empty-fg: #94a3b8;
+
+      --cwa-bg: #ecfdf5;
+      --cwa-fg: #047857;
+      --cwa-bd: #6ee7b7;
+      --cwa-primary-bg: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
+      --cwa-cta: #047857;
+
+      --google-bg: #eff6ff;
+      --google-fg: #1d4ed8;
+      --google-bd: #93c5fd;
+      --google-primary-bg: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      --google-cta: #1d4ed8;
+
+      --om-bg: #f5f3ff;
+      --om-fg: #6d28d9;
+      --om-bd: #c4b5fd;
+      --om-primary-bg: linear-gradient(180deg, #f5f3ff 0%, #f8fafc 100%);
+      --om-cta: #6d28d9;
+
+      --warn-bg: #fffbeb;
+      --warn-fg: #b45309;
+      --warn-bd: #fcd34d;
+
+      --time-fg: #0369a1;
+      --time-bg: #e0f2fe;
+      --time-bd: #7dd3fc;
+      --time-custom-fg: #92400e;
+      --time-custom-bg: #fef3c7;
+      --time-custom-bd: #f59e0b;
+      --custom-badge-bg: #fde68a;
+      --custom-badge-fg: #78350f;
+
+      --chip-bg: #f1f5f9;
+      --chip-bd: #cbd5e1;
+      --chip-fg: #334155;
+      --primary-chip-bg: rgba(15, 23, 42, 0.08);
+      --primary-chip-fg: #0f172a;
+
+      --pop-low-bg: #e0f2fe;
+      --pop-low-bd: #7dd3fc;
+      --pop-low-fg: #0369a1;
+      --pop-med-bg: #fef3c7;
+      --pop-med-bd: #fbbf24;
+      --pop-med-fg: #92400e;
+      --pop-high-bg: #fee2e2;
+      --pop-high-bd: #f87171;
+      --pop-high-fg: #b91c1c;
+      --pop-none-bg: #f1f5f9;
+      --pop-none-bd: #cbd5e1;
+      --pop-none-fg: #64748b;
+      --rh-bg: #f1f5f9;
+      --rh-bd: #cbd5e1;
+      --rh-fg: #475569;
+
+      --mode-g-active-bg: #dbeafe;
+      --mode-g-active-fg: #1e40af;
+      --mode-om-active-bg: #ede9fe;
+      --mode-om-active-fg: #5b21b6;
+      --mode-all-active-bg: #d1fae5;
+      --mode-all-active-fg: #065f46;
+
+      --hint-land-bg: #ecfdf5;
+      --hint-land-fg: #065f46;
+      --hint-swipe-bg: #f5f3ff;
+      --hint-swipe-fg: #5b21b6;
+
+      --hover-bg: #eff6ff;
+      --hover-om-bg: #f5f3ff;
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+      --modal-bg: #ffffff;
+      --modal-bd: #cbd5e1;
+      --modal-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+      --input-bg: #f8fafc;
+
+      --red: #dc2626;
+      --yellow: #d97706;
+      --green: #16a34a;
+    }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
@@ -37,6 +204,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
+      transition: background 0.18s ease, color 0.18s ease;
     }
     .container {
       max-width: 560px;
@@ -48,7 +216,7 @@
       max-width: 960px;
     }
     header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      background: var(--header-grad);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 14px 14px 12px;
@@ -72,20 +240,23 @@
       flex-wrap: wrap;
       justify-content: flex-end;
     }
-    .refresh-btn {
+    .refresh-btn,
+    .theme-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 6px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
-    .refresh-btn:active { transform: scale(0.97); }
+    .refresh-btn:active,
+    .theme-btn:active { transform: scale(0.97); }
     .reset-all-btn {
       display: none;
-      background: rgba(245, 158, 11, 0.16);
+      background: var(--warn-bg);
       color: var(--warn-fg);
       border: 1px solid var(--warn-bd);
       border-radius: 10px;
@@ -104,11 +275,11 @@
     .rule-banner {
       margin-top: 10px;
       padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.7);
+      background: var(--panel-soft);
       border-left: 3px solid var(--cwa-fg);
       border-radius: 8px;
       font-size: 0.78rem;
-      color: #cbd5e1;
+      color: var(--text-body);
     }
     .legend-bar {
       margin-top: 8px;
@@ -116,13 +287,13 @@
       flex-wrap: wrap;
       gap: 6px;
       font-size: 0.72rem;
-      color: #cbd5e1;
+      color: var(--text-body);
     }
     .legend-item {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: rgba(15, 23, 42, 0.65);
+      background: var(--panel-soft);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 2px 7px;
@@ -174,23 +345,23 @@
     }
     .mode-btn.active {
       background: var(--surface-2);
-      color: #ffffff;
-      border-color: #64748b;
+      color: var(--text-strong);
+      border-color: var(--border);
     }
     .mode-btn[data-mode="google"].active {
-      background: rgba(59, 130, 246, 0.22);
+      background: var(--mode-g-active-bg);
       border-color: var(--google-bd);
-      color: #dbeafe;
+      color: var(--mode-g-active-fg);
     }
     .mode-btn[data-mode="openmeteo"].active {
-      background: rgba(139, 92, 246, 0.24);
+      background: var(--mode-om-active-bg);
       border-color: var(--om-bd);
-      color: #f3e8ff;
+      color: var(--mode-om-active-fg);
     }
     .mode-btn[data-mode="all"].active {
-      background: rgba(16, 185, 129, 0.22);
+      background: var(--mode-all-active-bg);
       border-color: var(--cwa-bd);
-      color: #d1fae5;
+      color: var(--mode-all-active-fg);
     }
     .mode-hint {
       display: none;
@@ -202,14 +373,14 @@
     }
     .mode-hint.show { display: block; }
     .mode-hint.is-landscape {
-      background: rgba(16, 185, 129, 0.14);
+      background: var(--hint-land-bg);
       border: 1px solid var(--cwa-bd);
-      color: #a7f3d0;
+      color: var(--hint-land-fg);
     }
     .mode-hint.is-swipe {
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: #e9d5ff;
+      background: var(--hint-swipe-bg);
+      border: 1px solid var(--om-bd);
+      color: var(--hint-swipe-fg);
     }
 
     /* Tabs */
@@ -236,7 +407,7 @@
     }
     .tab-btn.active {
       background: #2563eb;
-      color: #fff;
+      color: #ffffff;
       border-color: #3b82f6;
     }
 
@@ -251,7 +422,7 @@
     }
     .day-summary {
       font-size: 0.84rem;
-      color: #e2e8f0;
+      color: var(--text-sub);
       font-weight: 600;
     }
     .filters {
@@ -270,7 +441,7 @@
     .filter-btn.active {
       background: var(--surface-2);
       color: var(--text);
-      border-color: #64748b;
+      border-color: var(--muted);
     }
 
     /* Cards */
@@ -284,7 +455,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, background 0.18s ease;
     }
     .card.risk-red { border-left: 4px solid var(--red); }
     .card.risk-yellow { border-left: 4px solid var(--yellow); }
@@ -309,9 +480,9 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.90rem;
       font-weight: 700;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: var(--time-fg);
+      background: var(--time-bg);
+      border: 1px solid var(--time-bd);
       border-radius: 8px;
       padding: 3px 8px;
       cursor: pointer;
@@ -319,9 +490,9 @@
     }
     .time-btn:active { transform: scale(0.96); }
     .time-btn.is-custom {
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(251, 191, 36, 0.55);
+      color: var(--time-custom-fg);
+      background: var(--time-custom-bg);
+      border-color: var(--time-custom-bd);
     }
     .time-edit-icon {
       font-size: 0.72rem;
@@ -332,8 +503,8 @@
       font-size: 0.64rem;
       padding: 1px 5px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.25);
-      color: #fef3c7;
+      background: var(--custom-badge-bg);
+      color: var(--custom-badge-fg);
       font-weight: 600;
     }
     .loc-name {
@@ -343,14 +514,14 @@
     .elev-tag {
       font-size: 0.72rem;
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.65);
+      background: var(--panel-soft);
       padding: 1px 6px;
       border-radius: 6px;
     }
     .status-line {
       margin-top: 5px;
       font-size: 0.83rem;
-      color: #e2e8f0;
+      color: var(--text-sub);
     }
     .alt-warn-tag {
       display: inline-block;
@@ -384,7 +555,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: rgba(15, 23, 42, 0.78);
+      background: var(--panel-bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 9px 8px;
@@ -394,18 +565,18 @@
     }
     .source-box.is-primary-cwa {
       border-color: var(--cwa-bd);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.10) 0%, rgba(15, 23, 42, 0.85) 100%);
+      background: var(--cwa-primary-bg);
     }
     .source-box.is-primary-google {
       border-color: var(--google-bd);
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
+      background: var(--google-primary-bg);
     }
     .source-box.is-om {
-      border-color: rgba(192, 132, 252, 0.28);
+      border-color: var(--om-bd);
     }
     .source-box.is-primary-om {
       border-color: var(--om-bd);
-      background: linear-gradient(180deg, rgba(139, 92, 246, 0.14) 0%, rgba(15, 23, 42, 0.85) 100%);
+      background: var(--om-primary-bg);
     }
     a.source-box-link {
       cursor: pointer;
@@ -413,13 +584,13 @@
     }
     a.source-box-link:hover,
     a.source-box-link:active {
-      border-color: #60a5fa;
-      background: rgba(37, 99, 235, 0.18);
+      border-color: var(--google-fg);
+      background: var(--hover-bg);
     }
     a.source-box-link.is-om:hover,
     a.source-box-link.is-om:active {
       border-color: var(--om-fg);
-      background: rgba(139, 92, 246, 0.18);
+      background: var(--hover-om-bg);
     }
     .source-head {
       display: flex;
@@ -437,22 +608,22 @@
       font-size: 0.64rem;
       padding: 1px 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
+      background: var(--primary-chip-bg);
+      color: var(--primary-chip-fg);
       font-weight: 600;
       white-space: nowrap;
     }
     .box-temp {
       font-size: 1.2rem;
       font-weight: 800;
-      color: #ffffff;
+      color: var(--text-strong);
       line-height: 1.2;
       margin-bottom: 4px;
     }
     .box-temp.empty {
       font-size: 0.84rem;
       font-weight: 600;
-      color: #64748b;
+      color: var(--empty-fg);
     }
     .box-wx {
       display: flex;
@@ -460,7 +631,7 @@
       gap: 4px;
       font-size: 0.8rem;
       font-weight: 600;
-      color: #f1f5f9;
+      color: var(--text-sub);
       word-break: break-word;
       margin-bottom: 5px;
     }
@@ -484,35 +655,35 @@
       font-size: 0.70rem;
       font-weight: 600;
       white-space: nowrap;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(30, 41, 59, 0.85);
-      color: #cbd5e1;
+      border: 1px solid var(--chip-bd);
+      background: var(--chip-bg);
+      color: var(--chip-fg);
     }
     .metric-chip.pop-low {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
+      background: var(--pop-low-bg);
+      border-color: var(--pop-low-bd);
+      color: var(--pop-low-fg);
     }
     .metric-chip.pop-med {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
+      background: var(--pop-med-bg);
+      border-color: var(--pop-med-bd);
+      color: var(--pop-med-fg);
     }
     .metric-chip.pop-high {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+      background: var(--pop-high-bg);
+      border-color: var(--pop-high-bd);
+      color: var(--pop-high-fg);
     }
     .metric-chip.pop-none {
-      background: rgba(51, 65, 85, 0.45);
-      border-color: rgba(100, 116, 139, 0.3);
-      color: #94a3b8;
+      background: var(--pop-none-bg);
+      border-color: var(--pop-none-bd);
+      color: var(--pop-none-fg);
       font-weight: 500;
     }
     .metric-chip.rh-chip {
-      background: rgba(148, 163, 184, 0.12);
-      border-color: rgba(148, 163, 184, 0.25);
-      color: #cbd5e1;
+      background: var(--rh-bg);
+      border-color: var(--rh-bd);
+      color: var(--rh-fg);
     }
     .box-meta {
       margin-top: 2px;
@@ -522,34 +693,34 @@
     .link-cta {
       margin-top: 6px;
       font-size: 0.70rem;
-      color: #93c5fd;
+      color: var(--google-cta);
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      border-top: 1px solid var(--border-soft);
       padding-top: 5px;
     }
     .cwa-cta {
       margin-top: 6px;
       font-size: 0.70rem;
-      color: #6ee7b7;
+      color: var(--cwa-cta);
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      border-top: 1px solid var(--border-soft);
       padding-top: 5px;
     }
     .om-cta {
       margin-top: 6px;
       font-size: 0.70rem;
-      color: #d8b4fe;
+      color: var(--om-cta);
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      border-top: 1px solid var(--border-soft);
       padding-top: 5px;
     }
 
@@ -569,15 +740,15 @@
       gap: 3px;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.75);
+      background: var(--panel-bg);
       border: 1px solid var(--border);
-      color: #cbd5e1;
+      color: var(--text-body);
       text-decoration: none;
       font-size: 0.70rem;
     }
     .sub-link-chip:hover {
       border-color: var(--cwa-fg);
-      color: #fff;
+      color: var(--text-strong);
     }
 
     /* Optional Notes Toggle */
@@ -587,7 +758,7 @@
       background: transparent;
       border: none;
       padding: 4px 0 0;
-      color: #94a3b8;
+      color: var(--muted);
       font-size: 0.73rem;
       text-align: left;
       cursor: pointer;
@@ -601,7 +772,7 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
       font-size: 0.78rem;
-      color: #cbd5e1;
+      color: var(--text-body);
     }
     .card.expanded .card-details { display: block; }
     .detail-row { margin-bottom: 5px; }
@@ -616,7 +787,7 @@
     .back-to-top-btn {
       width: 100%;
       background: var(--surface);
-      color: #e2e8f0;
+      color: var(--text-sub);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 16px;
@@ -632,8 +803,8 @@
     .back-to-top-btn:hover,
     .back-to-top-btn:active {
       background: var(--surface-2);
-      border-color: #60a5fa;
-      color: #ffffff;
+      border-color: var(--google-fg);
+      color: var(--text-strong);
     }
 
     footer {
@@ -648,7 +819,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.75);
+      background: var(--modal-backdrop);
       backdrop-filter: blur(3px);
       z-index: 999;
       align-items: center;
@@ -659,16 +830,16 @@
     .modal-box {
       width: 100%;
       max-width: 420px;
-      background: #1e293b;
-      border: 1px solid #475569;
+      background: var(--modal-bg);
+      border: 1px solid var(--modal-bd);
       border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--modal-shadow);
     }
     .modal-title {
       font-size: 1rem;
       font-weight: 800;
-      color: #f8fafc;
+      color: var(--text-strong);
       margin: 0 0 4px;
     }
     .modal-sub {
@@ -684,16 +855,15 @@
     }
     .time-input {
       flex: 1;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #38bdf8;
+      background: var(--input-bg);
+      color: var(--text-strong);
+      border: 1px solid var(--time-fg);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 1.25rem;
       font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       text-align: center;
-      color-scheme: dark;
     }
     .quick-step-row {
       display: grid;
@@ -702,8 +872,8 @@
       margin-bottom: 12px;
     }
     .step-btn {
-      background: #0f172a;
-      color: #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text-body);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 6px 4px;
@@ -711,9 +881,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .step-btn:active { background: #334155; }
+    .step-btn:active { background: var(--surface-2); }
     .modal-preview {
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--panel-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
@@ -726,14 +896,14 @@
       align-items: baseline;
       gap: 8px;
       padding: 4px 0;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+      border-bottom: 1px solid var(--border-soft);
     }
     .preview-row:last-child { border-bottom: none; }
     .preview-src { font-weight: 700; white-space: nowrap; }
     .preview-src.cwa { color: var(--cwa-fg); }
     .preview-src.ggl { color: var(--google-fg); }
     .preview-src.om { color: var(--om-fg); }
-    .preview-val { color: #f1f5f9; text-align: right; }
+    .preview-val { color: var(--text-sub); text-align: right; }
     .modal-note {
       font-size: 0.70rem;
       color: var(--muted);
@@ -757,7 +927,7 @@
       cursor: pointer;
     }
     .btn-reset {
-      background: rgba(245, 158, 11, 0.16);
+      background: var(--warn-bg);
       color: var(--warn-fg);
       border: 1px solid var(--warn-bd);
       border-radius: 10px;
@@ -768,7 +938,7 @@
     }
     .btn-cancel {
       background: var(--surface-2);
-      color: #cbd5e1;
+      color: var(--text-body);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px;
@@ -784,6 +954,7 @@
       <div class="header-top">
         <h1>⛰️ 切地瓜環島即時天氣</h1>
         <div class="header-actions">
+          <button class="theme-btn" id="themeBtn" type="button" title="切換外觀：跟隨系統／白底／黑底">🌗 自動</button>
           <button class="reset-all-btn" id="resetAllTimesBtn" type="button">↺ 重設自訂時間</button>
           <button class="refresh-btn" id="refreshBtn" type="button">🔄 重新載入</button>
         </div>
@@ -826,7 +997,7 @@
     </div>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 自訂時間與日期位置儲存於本機瀏覽器
+      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 外觀、自訂時間與日期位置儲存於本機瀏覽器
     </footer>
   </div>
 
@@ -860,12 +1031,43 @@
     const LS_MODE_KEY = 'moto_weather_view_mode';
     const LS_DATE_KEY = 'moto_weather_active_date';
     const LS_TIMES_KEY = 'moto_weather_custom_times';
+    const LS_THEME_KEY = 'moto_weather_theme';
+
+    // --- 外觀主題切換（auto / light / dark）---
+    const THEME_ORDER = ['auto', 'light', 'dark'];
+    const THEME_LABELS = { auto: '🌗 自動', light: '☀️ 白底', dark: '🌙 黑底' };
+    let themePref = localStorage.getItem(LS_THEME_KEY) || 'auto';
+    if (!THEME_ORDER.includes(themePref)) themePref = 'auto';
+
+    const systemLightMql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+    function applyTheme() {
+      const resolved = themePref === 'auto'
+        ? (systemLightMql && systemLightMql.matches ? 'light' : 'dark')
+        : themePref;
+      document.documentElement.setAttribute('data-theme', resolved);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = THEME_LABELS[themePref];
+    }
+
+    if (systemLightMql) {
+      const onSystemThemeChange = () => { if (themePref === 'auto') applyTheme(); };
+      if (systemLightMql.addEventListener) systemLightMql.addEventListener('change', onSystemThemeChange);
+      else if (systemLightMql.addListener) systemLightMql.addListener(onSystemThemeChange);
+    }
+    applyTheme();
+
+    document.getElementById('themeBtn').onclick = () => {
+      const nextIdx = (THEME_ORDER.indexOf(themePref) + 1) % THEME_ORDER.length;
+      themePref = THEME_ORDER[nextIdx];
+      localStorage.setItem(LS_THEME_KEY, themePref);
+      applyTheme();
+    };
 
     let weatherData = null;
     let activeDayIdx = 0;
     let activeRisk = 'all';
 
-    // savedPortraitMode 記錄使用者在「直式」時選擇的模式；打橫時自動切三欄，打直後自動恢復
     let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'google';
     if (!['google', 'openmeteo', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'google';
 
@@ -1358,7 +1560,7 @@
 
       const filtered = resolvedPairs.filter(p => activeRisk === 'all' || p.res.risk === activeRisk);
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="card" style="text-align:center;color:#94a3b8;">此篩選條件下無站點</div>';
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">此篩選條件下無站點</div>';
         return;
       }
 
@@ -1447,9 +1649,9 @@
       else customTimes[modalStop.id] = origCustom;
 
       const fmtLine = (rec) => {
-        if (!rec) return '<span style="color:#64748b;">無該時段資料</span>';
+        if (!rec) return '<span style="color:var(--empty-fg);">無該時段資料</span>';
         const popS = rec.pop != null ? ` · ☔${rec.pop}%` : '';
-        const winS = rec.window ? ` <span style="color:#94a3b8;">(${rec.window})</span>` : '';
+        const winS = rec.window ? ` <span style="color:var(--muted);">(${rec.window})</span>` : '';
         return `${rec.temp} ${rec.wx || ''}${popS}${winS}`;
       };
 
