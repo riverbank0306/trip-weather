@@ -74,9 +74,9 @@
       --rh-bg: rgba(148, 163, 184, 0.12);
       --rh-bd: rgba(148, 163, 184, 0.25);
       --rh-fg: #cbd5e1;
-      --wind-strong-bg: rgba(245, 158, 11, 0.16);
-      --wind-strong-bd: rgba(245, 158, 11, 0.45);
-      --wind-strong-fg: #fcd34d;
+      --wind-bg: rgba(20, 184, 166, 0.12);
+      --wind-bd: rgba(45, 212, 191, 0.3);
+      --wind-fg: #5eead4;
 
       --mode-g-active-bg: rgba(59, 130, 246, 0.22);
       --mode-g-active-fg: #dbeafe;
@@ -172,9 +172,9 @@
       --rh-bg: #f1f5f9;
       --rh-bd: #cbd5e1;
       --rh-fg: #475569;
-      --wind-strong-bg: #fef3c7;
-      --wind-strong-bd: #fbbf24;
-      --wind-strong-fg: #92400e;
+      --wind-bg: #f0fdfa;
+      --wind-bd: #5eead4;
+      --wind-fg: #0f766e;
 
       --mode-g-active-bg: #dbeafe;
       --mode-g-active-fg: #1e40af;
@@ -701,10 +701,10 @@
       border-color: var(--rh-bd);
       color: var(--rh-fg);
     }
-    .metric-chip.wind-strong {
-      background: var(--wind-strong-bg);
-      border-color: var(--wind-strong-bd);
-      color: var(--wind-strong-fg);
+    .metric-chip.wind-chip {
+      background: var(--wind-bg);
+      border-color: var(--wind-bd);
+      color: var(--wind-fg);
     }
     .box-meta {
       margin-top: 2px;
@@ -1014,7 +1014,7 @@
         <span class="legend-item">🕒 點擊時間可改時段</span>
         <span class="legend-item">☔ 降雨機率（%）</span>
         <span class="legend-item">💧 相對濕度（%）</span>
-        <span class="legend-item">💨 風速（km/h，≥22 黃標提醒）</span>
+        <span class="legend-item">💨 風速（km/h）</span>
       </div>
       <div class="source-pills" id="sourceSummary"></div>
     </section>
@@ -1040,7 +1040,7 @@
       </div>
       <div class="modal-preview" id="modalPreview"></div>
       <div class="modal-note">
-        說明：Open-Meteo 支援全日 24 小時逐時精準切換（分 ≥ 30 自動對齊下一整點）；CWA 72 小時內為逐 3 小時、超過 72 小時為日夜區間；Google 免費額度為日間 (06–18)／夜間 (18–06) 區間。
+        說明：Open-Meteo 支援全日 24 小時逐時精準切換（分鐘 ≥ 30 進位至最接近整點）；CWA 72 小時內為逐 3 小時、超過 72 小時為日夜區間；Google 免費額度為日間 (06–18)／夜間 (18–06) 區間。
       </div>
       <div class="modal-actions">
         <button class="btn-save" id="modalSaveBtn" type="button">💾 儲存此時間</button>
@@ -1231,33 +1231,16 @@
 
     function resolveStopForTime(st, timeStr) {
       const isCustom = Boolean(customTimes[st.id] && customTimes[st.id] !== st.time);
-      let cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
-      let ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
-      let om = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
-
-      // 預設時間直接使用後端完整計算結果，確保卡片與備註完全同步
-      if (!isCustom) {
-        return {
-          displayTime: st.time,
-          isCustom: false,
-          cwa,
-          ggl,
-          om,
-          sourceType: st.sourceType,
-          risk: st.risk,
-          emoji: st.emoji,
-          status: st.status,
-          altitudeWarning: st.altitudeWarning,
-          sourceRemark: st.sourceRemark
-        };
-      }
-
       const { hh, mm } = parseHHMM(timeStr);
       const nearestHr = mm >= 30 ? Math.min(23, hh + 1) : hh;
       const nearestHrKey = String(nearestHr).padStart(2, '0');
       const floorHrKey = String(hh).padStart(2, '0');
       const isNight = hh < 6 || hh >= 18;
+
       const tl = st.timeline || null;
+      let cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
+      let ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
+      let om = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
 
       if (tl) {
         if (Array.isArray(tl.cwa) && tl.cwa.length > 0) {
@@ -1276,6 +1259,22 @@
         if (tl.openMeteo && Object.keys(tl.openMeteo).length > 0) {
           om = tl.openMeteo[nearestHrKey] || tl.openMeteo[floorHrKey] || om;
         }
+      }
+
+      if (!isCustom) {
+        return {
+          displayTime: st.time,
+          isCustom: false,
+          cwa,
+          ggl,
+          om,
+          sourceType: st.sourceType,
+          risk: st.risk,
+          emoji: st.emoji,
+          status: st.status,
+          altitudeWarning: st.altitudeWarning,
+          sourceRemark: st.sourceRemark
+        };
       }
 
       let sourceType = 'baseline';
@@ -1383,9 +1382,11 @@
         chips.push(`<span class="metric-chip rh-chip" title="相對濕度">💧 濕度 ${rec.rh}%</span>`);
       }
       if (rec.windKmh !== null && rec.windKmh !== undefined) {
+        let wCls = 'wind-chip';
+        if (rec.windKmh >= 35) wCls = 'pop-high';
+        else if (rec.windKmh >= 22) wCls = 'pop-med';
         const wVal = Math.round(rec.windKmh);
-        const wCls = rec.windKmh >= 22 ? 'wind-strong' : 'rh-chip';
-        chips.push(`<span class="metric-chip ${wCls}" title="風速（≥22 km/h 留意側風）">💨 風速 ${wVal} km/h</span>`);
+        chips.push(`<span class="metric-chip ${wCls}" title="風速">💨 ${wVal} km/h</span>`);
       }
       return `<div class="box-metrics">${chips.join('')}</div>`;
     }
