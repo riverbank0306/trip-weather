@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・修正版）
-優先順序：
-  1. 中央氣象署（CWA）官方預報（完全免費、每次排程皆更新）：
-     - 高海拔站點優先比對 CWA 育樂 File API（72小時內優先登山逐3小時 F-B0053-035，再退回國家公園／風景區／森林遊樂區一週專區）
-     - 一般鄉鎮比對 CWA 縣市鄉鎮 REST API（3天逐3小時 → 1週鄉鎮預報）
-     - 嚴格比對時段區間（StartTime <= target < EndTime），避免跨日誤配前一夜資料
-  2. Google 天氣（Google Maps Platform Weather API）：
-     - 內建 10 小時冷卻保護與 HTTP 429 快取保留機制，同步輸出當日日間／夜間（及有抓到時的逐時）資料
-  3. Open-Meteo（官方免費預報 API，免金鑰，每次排程皆更新）：
-     - 輸出全數 24 小時（00:00–23:00）逐時預報，高海拔站點帶入 elevation 參數做海拔降尺度校正
-     - 統一採最接近整點規則（分 >= 30 進位下一小時），與前端網頁完全一致
+2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・除錯強化版）
+修正重點：
+  1. CWA 區間比對改為嚴格落點（StartTime <= target < EndTime），杜絕拿前一夜預報誤配給隔天中午
+  2. Open-Meteo 與 Google 逐時查詢與前端統一採「分鐘 >= 30 進位至最接近整點」，前後端數值 100% 一致
+  3. 塔塔加與阿里山高海拔專區改以 F-B0053-035（登山逐3小時）為第一順位，進入 72 小時內自動升級逐3小時
 """
 
 from __future__ import annotations
@@ -18,7 +12,6 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.parse
@@ -245,14 +238,14 @@ ITINERARY = [
                 "county": "南投縣",
                 "townships": ["信義鄉"],
                 "recreation_lookups": [
-                    ("F-B0053-035", ["塔塔加", "麟趾山", "鹿林山"]),
+                    ("F-B0053-035", ["塔塔加", "麟趾山", "鹿林山", "玉山前峰"]),
                     ("F-B0053-039", ["塔塔加遊客中心", "塔塔加"]),
-                    ("F-B0053-033", ["塔塔加", "麟趾山", "鹿林山"]),
+                    ("F-B0053-033", ["塔塔加", "麟趾山", "鹿林山", "玉山前峰"]),
                 ],
                 "lat": 23.4875,
                 "lon": 120.8886,
                 "high_altitude": True,
-                "terrain_note": "高海拔鞍部；72小時內優先抓取 CWA 登山逐3小時，其餘時段採用「玉山國家公園塔塔加遊客中心」專區，Open-Meteo 已指定 2,610m 校正",
+                "terrain_note": "高海拔鞍部；72 小時內優先抓取 CWA 登山逐3小時，其餘時間採用「玉山國家公園塔塔加遊客中心」，Open-Meteo 已指定 2,610m 校正",
             },
             {
                 "id": "d2_alishan",
@@ -270,7 +263,7 @@ ITINERARY = [
                 "lat": 23.5103,
                 "lon": 120.8038,
                 "high_altitude": True,
-                "terrain_note": "72小時內優先抓取 CWA 登山逐3小時，其餘時段採用「阿里山國家森林遊樂區」專區，Open-Meteo 已指定 2,200m 校正",
+                "terrain_note": "72 小時內優先抓取 CWA 登山逐3小時，其餘時間採用「阿里山國家森林遊樂區」，Open-Meteo 已指定 2,200m 校正",
             },
             {
                 "id": "d2_namaxia",
@@ -550,6 +543,12 @@ def parse_cst_stamp(ts: str | None) -> dt.datetime | None:
         return None
 
 
+def round_to_nearest_hour_dt(target_dt: dt.datetime) -> dt.datetime:
+    """與前端完全一致：分鐘 >= 30 進位至下一整點（上限為當日 23:00）。"""
+    hr = min(23, target_dt.hour + 1) if target_dt.minute >= 30 else target_dt.hour
+    return target_dt.replace(hour=hr, minute=0, second=0, microsecond=0)
+
+
 def _as_list(val: Any) -> list[Any]:
     if val is None:
         return []
@@ -557,30 +556,17 @@ def _as_list(val: Any) -> list[Any]:
 
 
 def _to_float(v: Any) -> float | None:
-    if v is None:
-        return None
-    if isinstance(v, (int, float)):
-        return float(v)
-    s = str(v).strip()
-    if not s:
-        return None
     try:
-        return float(s)
-    except ValueError:
-        # 處理 CWA 風速偶爾出現 ">= 11" 或 "<= 1" 等格式
-        m = re.search(r"-?\d+(?:\.\d+)?", s)
-        return float(m.group(0)) if m else None
+        return float(v)
+    except (TypeError, ValueError):
+        return None
 
 
 def _to_int(v: Any) -> int | None:
-    f = _to_float(v)
-    return int(round(f)) if f is not None else None
-
-
-def _nearest_hour_dt(target_dt: dt.datetime) -> dt.datetime:
-    """與前端一致：分鐘 >= 30 進位至下一小時（最高 23:00），確保前後端整點完全同步。"""
-    hr = min(23, target_dt.hour + 1) if target_dt.minute >= 30 else target_dt.hour
-    return target_dt.replace(hour=hr, minute=0, second=0, microsecond=0)
+    try:
+        return int(round(float(v)))
+    except (TypeError, ValueError):
+        return None
 
 
 def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | None:
@@ -676,7 +662,6 @@ def parse_cwa_location_record(
     if not elements:
         return None
 
-    target_date = target_dt.date()
     parsed: dict[str, Any] = {
         "temp": None,
         "min_temp": None,
@@ -688,11 +673,13 @@ def parse_cwa_location_record(
         "matched_window": None,
     }
 
-    has_interval_element = False
-    matched_interval_element = False
-
     def find_best_slot(time_list: list[dict[str, Any]]) -> dict[str, Any] | None:
-        nonlocal has_interval_element, matched_interval_element
+        """
+        嚴格落點比對：
+        - 區間型資料（StartTime / EndTime）：必須嚴格滿足 StartTime <= target_dt < EndTime，
+          絕不跨區間借用前一夜或隔日資料。
+        - 時間點資料（DataTime）：3 天逐 3 小時容許 +/- 2 小時；一週預報容許 +/- 3 小時。
+        """
         best_slot = None
         best_diff = None
         for t in time_list:
@@ -703,26 +690,18 @@ def parse_cwa_location_record(
             data_s = t.get("DataTime") or t.get("dataTime")
 
             if start_s and end_s:
-                has_interval_element = True
                 s_dt = parse_iso(start_s)
                 e_dt = parse_iso(end_s)
                 if not s_dt or not e_dt:
                     continue
-                # 嚴格比對目標時間落在預報區間內，杜絕前一夜資料跨日誤配到隔天中午
                 if s_dt <= target_dt < e_dt:
-                    matched_interval_element = True
                     return t
             elif data_s:
                 d_dt = parse_iso(data_s)
                 if not d_dt:
                     continue
                 diff = abs((d_dt - target_dt).total_seconds())
-                if granularity == "3d":
-                    max_gap = 5400  # 逐3小時最大半距 1.5 小時
-                else:
-                    if d_dt.date() != target_date:
-                        continue
-                    max_gap = 6 * 3600
+                max_gap = 2 * 3600 if granularity == "3d" else 3 * 3600
                 if diff <= max_gap and (best_diff is None or diff < best_diff):
                     best_diff = diff
                     best_slot = t
@@ -750,7 +729,7 @@ def parse_cwa_location_record(
             val = extract_cwa_value(ev, ("MinTemperature", "Temperature", "value"))
             if val is not None:
                 parsed["min_temp"] = _to_float(val)
-        elif "降雨機率" in ename or ename in ("PoP", "PoP3h", "PoP6h", "PoP12h"):
+        elif "降雨機率" in ename or ename in ("PoP", "PoP6h", "PoP12h"):
             val = extract_cwa_value(ev, ("ProbabilityOfPrecipitation", "value"))
             if val is not None:
                 parsed["pop"] = _to_int(val)
@@ -779,9 +758,6 @@ def parse_cwa_location_record(
                 if s_dt:
                     parsed["matched_window"] = s_dt.strftime("%m/%d %H:%M")
 
-    # 若此資料集含區間欄位（如天氣現象／降雨機率），但目標時間不在任何區間內，代表已超出該資料集預報範圍，不採用殘缺邊界值
-    if has_interval_element and not matched_interval_element:
-        return None
     if parsed["temp"] is None and parsed["min_temp"] is None and parsed["max_temp"] is None:
         return None
     return parsed
@@ -1001,10 +977,10 @@ def lookup_google_for_stop(
     if not g_bundle:
         return None
     date_str = target_dt.strftime("%Y-%m-%d")
-    nearest_dt = _nearest_hour_dt(target_dt)
+    nearest_dt = round_to_nearest_hour_dt(target_dt)
     hour_key = nearest_dt.strftime("%Y-%m-%d %H:00")
 
-    h_rec = (g_bundle.get("hours") or {}).get(hour_key) or (g_bundle.get("hours") or {}).get(target_dt.strftime("%Y-%m-%d %H:00"))
+    h_rec = (g_bundle.get("hours") or {}).get(hour_key)
     if h_rec and h_rec.get("temp") is not None:
         return {
             "granularity": "hourly",
@@ -1109,10 +1085,534 @@ def lookup_open_meteo_for_stop(
 ) -> dict[str, Any] | None:
     if not om_bundle:
         return None
-    nearest_dt = _nearest_hour_dt(target_dt)
+    nearest_dt = round_to_nearest_hour_dt(target_dt)
     hour_key = nearest_dt.strftime("%Y-%m-%dT%H:00")
-    floor_key = target_dt.strftime("%Y-%m-%dT%H:00")
     h_rec = (om_bundle.get("hours") or {}).get(hour_key)
-    used_dt = nearest_dt
-    if not (h_rec and h_rec.get("temp") is not None):
-        h_rec = (om
+    if h_rec and h_rec.get("temp") is not None:
+        return {
+            "granularity": "hourly",
+            "temp": h_rec["temp"],
+            "min_temp": None,
+            "max_temp": None,
+            "pop": h_rec.get("pop"),
+            "rh": h_rec.get("rh"),
+            "wind_kmh": h_rec.get("wind_kmh"),
+            "wx": h_rec.get("wx"),
+            "matched_window": nearest_dt.strftime("%m/%d %H:00"),
+            "elevation_m": om_bundle.get("elevation"),
+            "calibrated": bool(om_bundle.get("calibrated")),
+        }
+
+    date_str = target_dt.strftime("%Y-%m-%d")
+    d_rec = (om_bundle.get("days") or {}).get(date_str)
+    if d_rec and (d_rec.get("min_temp") is not None or d_rec.get("max_temp") is not None):
+        return {
+            "granularity": "daily",
+            "temp": None,
+            "min_temp": d_rec.get("min_temp"),
+            "max_temp": d_rec.get("max_temp"),
+            "pop": d_rec.get("pop"),
+            "rh": None,
+            "wind_kmh": None,
+            "wx": d_rec.get("wx"),
+            "matched_window": f"{target_dt.strftime('%m/%d')} 全日",
+            "elevation_m": om_bundle.get("elevation"),
+            "calibrated": bool(om_bundle.get("calibrated")),
+        }
+    return None
+
+
+def fmt_temp_display(rec: dict[str, Any]) -> str:
+    mn, mx = rec.get("min_temp"), rec.get("max_temp")
+    if mn is not None and mx is not None:
+        lo, hi = int(round(mn)), int(round(mx))
+        return f"{lo}°C" if lo == hi else f"{lo}–{hi}°C"
+    if rec.get("temp") is not None:
+        return f"{int(round(rec['temp']))}°C"
+    if mx is not None:
+        return f"{int(round(mx))}°C"
+    if mn is not None:
+        return f"{int(round(mn))}°C"
+    return "無數據"
+
+
+def pick_weather_emoji(wx: str | None, pop: int | None, fog_prone: bool = False) -> str:
+    text = wx or ""
+    if any(k in text for k in ("雷", "暴")):
+        return "⛈️"
+    if any(k in text for k in ("大雨", "豪雨", "陣雨", "雨")) or (pop is not None and pop >= 50):
+        return "🌧️"
+    if any(k in text for k in ("短暫", "小雨", "零星", "毛毛雨")) or (pop is not None and pop >= 30):
+        return "🌦️"
+    if fog_prone and any(k in text for k in ("陰", "多雲", "霧")):
+        return "🌫️"
+    if "陰" in text:
+        return "☁️"
+    if any(k in text for k in ("多雲", "局部晴")):
+        return "⛅"
+    if "晴" in text:
+        return "☀️"
+    return "🌤️"
+
+
+def compute_risk(
+    stop: dict[str, Any],
+    primary: dict[str, Any] | None,
+    altitude_warning: bool,
+) -> tuple[str, str]:
+    if altitude_warning:
+        return "red", "無高海拔公開代碼／請參考專頁與海拔校正值"
+    if not primary:
+        return "red", "尚無即時預報資料"
+
+    wx = primary.get("wx") or "多雲"
+    pop = primary.get("pop")
+    rh = primary.get("rh")
+    low_t = primary.get("min_temp") if primary.get("min_temp") is not None else primary.get("temp")
+    wind_kmh = primary.get("wind_kmh")
+    if wind_kmh is None and primary.get("wind_ms") is not None:
+        wind_kmh = primary["wind_ms"] * 3.6
+
+    if low_t is not None and low_t <= 10:
+        return "red", f"低溫警戒 ({wx})"
+    if stop.get("fog_prone") and ((rh is not None and rh >= 90) or (pop is not None and pop >= 40)):
+        return "red", f"高濕易起濃霧 ({wx})"
+    if pop is not None and pop >= 60:
+        return "red", f"高降雨機率 {pop}% ({wx})"
+
+    if (pop is not None and pop >= 30) or any(k in wx for k in ("雨", "陣雨")):
+        pop_s = f" 降雨{pop}%" if pop is not None else ""
+        return "yellow", f"{wx}{pop_s}"
+    if stop.get("wind_prone") or (wind_kmh is not None and wind_kmh >= 22):
+        return "yellow", f"{wx} · 留意強陣風"
+    if stop.get("fog_prone"):
+        return "yellow", f"{wx} · 留意山區起霧"
+    if low_t is not None and low_t <= 14:
+        return "yellow", f"{wx} · 體感偏冷"
+
+    return "green", wx
+
+
+def _parse_cached_temp_to_rec(cached_obj: dict[str, Any]) -> dict[str, Any]:
+    t_str = (cached_obj.get("temp") or "").replace("°C", "").strip()
+    mn = mx = single = None
+    if "–" in t_str:
+        parts = t_str.split("–", 1)
+        mn, mx = _to_float(parts[0]), _to_float(parts[1])
+    elif "-" in t_str and not t_str.startswith("-"):
+        parts = t_str.split("-", 1)
+        mn, mx = _to_float(parts[0]), _to_float(parts[1])
+    else:
+        single = _to_float(t_str)
+    return {
+        "granularity": cached_obj.get("granularity") or "daily",
+        "temp": single,
+        "min_temp": mn,
+        "max_temp": mx,
+        "pop": cached_obj.get("pop"),
+        "rh": cached_obj.get("rh"),
+        "wind_kmh": cached_obj.get("windKmh"),
+        "wx": cached_obj.get("wx"),
+        "matched_window": cached_obj.get("window"),
+        "is_cached": True,
+    }
+
+
+def _cwa_rec_to_public(cwa_rec: dict[str, Any]) -> dict[str, Any]:
+    wind_kmh = round(cwa_rec["wind_ms"] * 3.6, 1) if cwa_rec.get("wind_ms") is not None else None
+    return {
+        "temp": fmt_temp_display(cwa_rec),
+        "wx": cwa_rec.get("wx"),
+        "pop": cwa_rec.get("pop"),
+        "rh": cwa_rec.get("rh"),
+        "windKmh": wind_kmh,
+        "location": cwa_rec.get("location_matched"),
+        "window": cwa_rec.get("matched_window"),
+        "dataset": cwa_rec.get("dataset_id"),
+        "isSpecial": bool(cwa_rec.get("is_special_station")),
+    }
+
+
+def _google_rec_to_public(g_rec: dict[str, Any], cached: bool = False) -> dict[str, Any]:
+    return {
+        "temp": fmt_temp_display(g_rec),
+        "wx": g_rec.get("wx"),
+        "pop": g_rec.get("pop"),
+        "rh": g_rec.get("rh"),
+        "windKmh": round(g_rec["wind_kmh"], 1) if g_rec.get("wind_kmh") is not None else None,
+        "window": g_rec.get("matched_window"),
+        "granularity": g_rec.get("granularity"),
+        "cached": cached,
+    }
+
+
+def _om_rec_to_public(om_rec: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "temp": fmt_temp_display(om_rec),
+        "wx": om_rec.get("wx"),
+        "pop": om_rec.get("pop"),
+        "rh": om_rec.get("rh"),
+        "windKmh": round(om_rec["wind_kmh"], 1) if om_rec.get("wind_kmh") is not None else None,
+        "window": om_rec.get("matched_window"),
+        "granularity": om_rec.get("granularity"),
+        "elevationM": om_rec.get("elevation_m"),
+        "calibrated": bool(om_rec.get("calibrated")),
+    }
+
+
+def build_stop_timeline(
+    stop: dict[str, Any],
+    d_obj: dt.date,
+    cwa_key: str,
+    cwa_cache: dict[str, list[dict[str, Any]]],
+    google_bundle: dict[str, Any] | None,
+    old_stop: dict[str, Any] | None,
+    om_bundle: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """為單一站點建立 00:00–23:00 全日時間軸，供前端切換自訂時間時同步更新三來源。"""
+    cwa_slots: list[dict[str, Any]] = []
+    if cwa_key:
+        slot_index: dict[tuple[Any, ...], dict[str, Any]] = {}
+        for hr in range(24):
+            t_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hr, 0, tzinfo=TZ_TW)
+            rec = lookup_cwa_for_stop(cwa_cache, stop, t_dt)
+            if not rec:
+                continue
+            pub = _cwa_rec_to_public(rec)
+            sig = (pub["dataset"], pub["window"], pub["temp"], pub["wx"], pub["pop"], pub["rh"], pub["windKmh"])
+            if sig not in slot_index:
+                entry = dict(pub)
+                entry["hours"] = [hr]
+                slot_index[sig] = entry
+                cwa_slots.append(entry)
+            else:
+                slot_index[sig]["hours"].append(hr)
+
+    google_tl: dict[str, Any] = {"day": None, "night": None, "hours": {}}
+    if google_bundle:
+        day_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, 12, 0, tzinfo=TZ_TW)
+        night_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, 21, 0, tzinfo=TZ_TW)
+        d_rec = lookup_google_for_stop({"days": google_bundle.get("days") or {}, "hours": {}}, day_dt)
+        n_rec = lookup_google_for_stop({"days": google_bundle.get("days") or {}, "hours": {}}, night_dt)
+        if d_rec:
+            google_tl["day"] = _google_rec_to_public(d_rec, cached=False)
+        if n_rec:
+            google_tl["night"] = _google_rec_to_public(n_rec, cached=False)
+        for hr in range(24):
+            h_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hr, 0, tzinfo=TZ_TW)
+            h_key = h_dt.strftime("%Y-%m-%d %H:00")
+            if h_key in (google_bundle.get("hours") or {}):
+                h_rec = lookup_google_for_stop(google_bundle, h_dt)
+                if h_rec:
+                    google_tl["hours"][f"{hr:02d}"] = _google_rec_to_public(h_rec, cached=False)
+
+    if not google_tl["day"] and not google_tl["night"] and old_stop:
+        old_g_tl = (old_stop.get("timeline") or {}).get("google")
+        if isinstance(old_g_tl, dict) and (old_g_tl.get("day") or old_g_tl.get("night") or old_g_tl.get("hours")):
+            for part in ("day", "night"):
+                if old_g_tl.get(part):
+                    cp = dict(old_g_tl[part])
+                    cp["cached"] = True
+                    google_tl[part] = cp
+            if isinstance(old_g_tl.get("hours"), dict):
+                for hk, hv in old_g_tl["hours"].items():
+                    cp = dict(hv)
+                    cp["cached"] = True
+                    google_tl["hours"][hk] = cp
+        else:
+            old_g = (old_stop.get("comparison") or {}).get("google")
+            if old_g:
+                cp = dict(old_g)
+                cp["cached"] = True
+                google_tl["day"] = cp
+                google_tl["night"] = cp
+
+    om_hours: dict[str, Any] = {}
+    if om_bundle:
+        for hr in range(24):
+            t_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hr, 0, tzinfo=TZ_TW)
+            om_rec = lookup_open_meteo_for_stop(om_bundle, t_dt)
+            if om_rec:
+                om_hours[f"{hr:02d}"] = _om_rec_to_public(om_rec)
+
+    return {
+        "cwa": cwa_slots,
+        "google": google_tl,
+        "openMeteo": om_hours,
+    }
+
+
+def build_data() -> dict[str, Any]:
+    now_tw = dt.datetime.now(TZ_TW)
+    now_str = now_tw.strftime("%Y-%m-%d %H:%M CST")
+    cwa_key = os.environ.get("CWA_API_KEY", "").strip()
+    google_key = os.environ.get("GOOGLE_WEATHER_API_KEY", "").strip()
+    force_google = os.environ.get("FORCE_GOOGLE", "false").lower() == "true"
+    cooldown_hours = float(os.environ.get("GOOGLE_COOLDOWN_HOURS", "10"))
+
+    baseline_by_id: dict[str, dict[str, Any]] = {}
+    prev_google_updated_at: str | None = None
+    if DATA_PATH.exists():
+        try:
+            old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+            prev_google_updated_at = (old.get("sourcesStatus") or {}).get("googleUpdatedAt")
+            for d in old.get("days", []):
+                for s in d.get("stops", []):
+                    baseline_by_id[s["id"]] = s
+        except Exception:
+            pass
+
+    cached_google_count = sum(
+        1 for s in baseline_by_id.values() if (s.get("comparison") or {}).get("google")
+    )
+    skip_google_cooldown = False
+    if google_key and not force_google and prev_google_updated_at and cached_google_count >= 20:
+        prev_dt = parse_cst_stamp(prev_google_updated_at)
+        if prev_dt and (now_tw - prev_dt).total_seconds() < cooldown_hours * 3600:
+            skip_google_cooldown = True
+
+    cwa_cache: dict[str, list[dict[str, Any]]] = {}
+    cwa_errors: list[str] = []
+    if cwa_key:
+        cwa_cache, cwa_errors = fetch_cwa_all(cwa_key)
+
+    google_cache: dict[tuple[float, float], dict[str, Any]] = {}
+    google_errors: list[str] = []
+    google_quota_hit = False
+    google_fetched_any = False
+
+    if google_key and not skip_google_cooldown:
+        coord_dates: dict[tuple[float, float], set[dt.date]] = {}
+        for day in ITINERARY:
+            d_obj = dt.date.fromisoformat(day["date"])
+            for stop in day["stops"]:
+                coord = (round(stop["lat"], 4), round(stop["lon"], 4))
+                coord_dates.setdefault(coord, set()).add(d_obj)
+        for (lat, lon), dset in coord_dates.items():
+            bundle, errs, hit_429 = fetch_google_weather_for_coords(google_key, lat, lon, dset, now_tw)
+            if bundle.get("days") or bundle.get("hours"):
+                google_cache[(lat, lon)] = bundle
+                google_fetched_any = True
+            google_errors.extend(errs)
+            if hit_429:
+                google_quota_hit = True
+                break
+
+    google_updated_at = now_str if (google_fetched_any and not google_quota_hit) else prev_google_updated_at
+
+    om_cache: dict[tuple[float, float, int | None], dict[str, Any]] = {}
+    om_errors: list[str] = []
+    unique_om_keys: set[tuple[float, float, int | None]] = set()
+    for day in ITINERARY:
+        for stop in day["stops"]:
+            unique_om_keys.add((round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m")))
+
+    for lat, lon, elev_m in sorted(unique_om_keys, key=lambda x: (x[0], x[1], x[2] or -1)):
+        bundle, err = fetch_open_meteo_for_coords(lat, lon, elev_m)
+        if err:
+            om_errors.append(err)
+        else:
+            om_cache[(lat, lon, elev_m)] = bundle
+
+    output_days: list[dict[str, Any]] = []
+    cwa_used_count = 0
+    cwa_special_count = 0
+    google_used_count = 0
+    om_primary_count = 0
+    om_loaded_stops = 0
+    fallback_used_count = 0
+
+    for day in ITINERARY:
+        day_stops: list[dict[str, Any]] = []
+        for stop in day["stops"]:
+            hh, mm = map(int, stop["time"].split(":"))
+            d_obj = dt.date.fromisoformat(day["date"])
+            target_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hh, mm, tzinfo=TZ_TW)
+
+            cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if cwa_key else None
+            coord = (round(stop["lat"], 4), round(stop["lon"], 4))
+            g_bundle = google_cache.get(coord) if (google_key and not skip_google_cooldown) else None
+            google_rec = lookup_google_for_stop(g_bundle, target_dt) if g_bundle else None
+            om_key = (round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m"))
+            om_bundle = om_cache.get(om_key)
+            om_rec = lookup_open_meteo_for_stop(om_bundle, target_dt)
+
+            old_stop = baseline_by_id.get(stop["id"])
+            old_google_comp = (old_stop.get("comparison") or {}).get("google") if old_stop else None
+            google_from_cache = False
+            if google_rec is None and old_google_comp:
+                google_rec = _parse_cached_temp_to_rec(old_google_comp)
+                google_from_cache = True
+
+            if om_rec is not None:
+                om_loaded_stops += 1
+
+            timeline = build_stop_timeline(stop, d_obj, cwa_key, cwa_cache, g_bundle, old_stop, om_bundle)
+
+            altitude_warning = False
+            source_type = "baseline"
+            source_badge = "📦 基準備份"
+            source_remark = "尚無即時預報資料"
+            primary_rec: dict[str, Any] | None = None
+
+            if cwa_rec:
+                is_special = bool(cwa_rec.get("is_special_station"))
+                if is_special:
+                    cwa_special_count += 1
+                if stop.get("high_altitude") and not is_special:
+                    altitude_warning = True
+                primary_rec = cwa_rec
+                source_type = "cwa"
+                cwa_used_count += 1
+                source_badge = f"🏛️ {cwa_rec.get('source_label') or '中央氣象署'}"
+                extra_parts: list[str] = []
+                if google_rec:
+                    extra_parts.append(f"Google {fmt_temp_display(google_rec)}{'・快取' if google_from_cache else ''}")
+                if om_rec:
+                    extra_parts.append(f"Open-Meteo 整點 {fmt_temp_display(om_rec)}（{om_rec.get('matched_window')}）")
+                suffix = f"；同步比對：{'／'.join(extra_parts)}" if extra_parts else ""
+                source_remark = (
+                    f"以中央氣象署為主（站點：{cwa_rec['location_matched']}，"
+                    f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}）{suffix}"
+                )
+                if altitude_warning:
+                    source_remark += " ⚠️ 注意：CWA 僅抓到鄉鎮平均網格，請點左側 CWA 專頁或參考 Open-Meteo 海拔校正溫度"
+            elif google_rec:
+                if stop.get("high_altitude"):
+                    altitude_warning = True
+                primary_rec = google_rec
+                source_type = "google"
+                google_used_count += 1
+                g_label = "Google 天氣・逐時" if google_rec["granularity"] == "hourly" else "Google 天氣・每日"
+                if google_from_cache:
+                    g_label += " (快取)"
+                source_badge = f"📍 {g_label}"
+                om_txt = f"；Open-Meteo 整點參考 {fmt_temp_display(om_rec)}（{om_rec.get('matched_window')}）" if om_rec else ""
+                source_remark = (
+                    f"中央氣象署尚未發布該時段，暫以 Google 天氣呈現（時段：{google_rec.get('matched_window') or '當日'}）{om_txt}"
+                )
+            elif om_rec:
+                primary_rec = om_rec
+                source_type = "openmeteo"
+                om_primary_count += 1
+                source_badge = "🌍 Open-Meteo・逐時"
+                source_remark = (
+                    f"中央氣象署與 Google 均無該時段即時數據，暫以 Open-Meteo 整點預報呈現（時段：{om_rec.get('matched_window')}）"
+                )
+            else:
+                fallback_used_count += 1
+                if old_stop:
+                    old_copy = dict(old_stop)
+                    old_copy["timeline"] = timeline
+                    day_stops.append(old_copy)
+                    continue
+
+            risk, short_status = compute_risk(stop, primary_rec, altitude_warning)
+            wx_text = (primary_rec or {}).get("wx") or "—"
+            pop_val = (primary_rec or {}).get("pop")
+            rh_val = (primary_rec or {}).get("rh")
+            wind_kmh = (primary_rec or {}).get("wind_kmh")
+            if wind_kmh is None and (primary_rec or {}).get("wind_ms") is not None:
+                wind_kmh = round(primary_rec["wind_ms"] * 3.6, 1)
+
+            temp_str = fmt_temp_display(primary_rec) if primary_rec else "無數據"
+            if altitude_warning and temp_str != "無數據":
+                temp_display = f"⚠️ {temp_str} (網格)"
+            else:
+                temp_display = temp_str
+
+            comparison = {
+                "cwa": _cwa_rec_to_public(cwa_rec) if cwa_rec else None,
+                "google": _google_rec_to_public(google_rec, cached=google_from_cache) if google_rec else None,
+                "openMeteo": _om_rec_to_public(om_rec) if om_rec else None,
+            }
+
+            day_stops.append(
+                {
+                    "id": stop["id"],
+                    "time": stop["time"],
+                    "name": stop["name"],
+                    "elevation": stop["elevation"],
+                    "county": stop["county"],
+                    "highAltitude": bool(stop.get("high_altitude")),
+                    "fogProne": bool(stop.get("fog_prone")),
+                    "windProne": bool(stop.get("wind_prone")),
+                    "temp": temp_display,
+                    "emoji": pick_weather_emoji(wx_text, pop_val, bool(stop.get("fog_prone"))),
+                    "risk": risk,
+                    "status": short_status,
+                    "wx": wx_text,
+                    "pop": pop_val,
+                    "rh": rh_val,
+                    "windKmh": round(wind_kmh, 1) if wind_kmh is not None else None,
+                    "sourceType": source_type,
+                    "sourceBadge": source_badge,
+                    "sourceRemark": source_remark,
+                    "altitudeWarning": altitude_warning,
+                    "terrainNote": stop["terrain_note"],
+                    "comparison": comparison,
+                    "timeline": timeline,
+                }
+            )
+
+        output_days.append(
+            {
+                "date": day["date"],
+                "label": day["label"],
+                "summary": day["summary"],
+                "stops": day_stops,
+            }
+        )
+
+    rec_loaded = {k: len(cwa_cache.get(k, [])) for k in CWA_RECREATION_DATASETS}
+
+    return {
+        "updatedAt": now_str,
+        "priorityRule": "左側一律以中央氣象署（CWA）為主；螢幕打橫自動切換三來源並列，點擊時間可自訂並儲存各站查詢時段。",
+        "sourcesStatus": {
+            "cwaConfigured": bool(cwa_key),
+            "googleConfigured": bool(google_key),
+            "googleUpdatedAt": google_updated_at,
+            "googleSkippedByCooldown": skip_google_cooldown,
+            "googleQuotaHit": google_quota_hit,
+            "cwaRecreationLoaded": rec_loaded,
+            "cwaStopsCount": cwa_used_count,
+            "cwaSpecialStopsCount": cwa_special_count,
+            "googleStopsCount": google_used_count,
+            "openMeteoStopsCount": om_loaded_stops,
+            "openMeteoPrimaryCount": om_primary_count,
+            "baselineStopsCount": fallback_used_count,
+            "cwaErrors": cwa_errors[:5],
+            "googleErrors": google_errors[:5],
+            "openMeteoErrors": om_errors[:5],
+        },
+        "days": output_days,
+    }
+
+
+def main() -> int:
+    result = build_data()
+    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DATA_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    st = result["sourcesStatus"]
+    g_mode = "COOLDOWN_SKIP" if st["googleSkippedByCooldown"] else ("HTTP_429_CACHED" if st["googleQuotaHit"] else "LIVE")
+    print(
+        f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}, GoogleMode={g_mode}) | "
+        f"OpenMeteo={st['openMeteoStopsCount']}/28 | RecreationLoaded={st['cwaRecreationLoaded']}"
+    )
+    print(
+        f"[update_weather] Updated {DATA_PATH} at {result['updatedAt']} | "
+        f"CWA={st['cwaStopsCount']} (Special={st['cwaSpecialStopsCount']}) "
+        f"Google={st['googleStopsCount']} OpenMeteoPrimary={st['openMeteoPrimaryCount']} Baseline={st['baselineStopsCount']}"
+    )
+    if st["cwaErrors"]:
+        print(f"[update_weather] CWA warnings: {st['cwaErrors']}", file=sys.stderr)
+    if st["googleErrors"]:
+        print(f"[update_weather] Google warnings: {st['googleErrors']}", file=sys.stderr)
+    if st["openMeteoErrors"]:
+        print(f"[update_weather] Open-Meteo warnings: {st['openMeteoErrors']}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
