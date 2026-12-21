@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・除錯強化版）
-修正重點：
-  1. CWA 區間比對改為嚴格落點（StartTime <= target < EndTime），杜絕拿前一夜預報誤配給隔天中午
-  2. Open-Meteo 與 Google 逐時查詢與前端統一採「分鐘 >= 30 進位至最接近整點」，前後端數值 100% 一致
-  3. 塔塔加鎖定 F-B0053-039（塔塔加遊客中心 2,610m），移除高出 629m 的玉山前峰避免氣溫誤跳
-  4. 同步更新 5 天每日摘要（summary）以符合 12/21 最新預報趨勢
+2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・即時摘要自動生成版）
+功能重點：
+  1. CWA 區間比對採嚴格落點（StartTime <= target < EndTime），杜絕跨日誤配
+  2. Open-Meteo 與 Google 逐時查詢與前端統一採「分鐘 >= 30 進位至最接近整點」
+  3. 塔塔加鎖定 F-B0053-039（塔塔加遊客中心 2,610m），避免誤抓較高海拔山頭
+  4. 每日摘要（summary）改為每次抓檔時依當日實際天氣數據自動即時生成，不再寫死
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -86,7 +87,7 @@ ITINERARY = [
     {
         "date": "2026-12-24",
         "label": "12/24 (四)",
-        "summary": "北部晴時多雲、宜蘭迎風短暫雨，過山轉晴",
+        "summary": "預報資料更新中",
         "stops": [
             {
                 "id": "d1_luzhou_xizhi",
@@ -215,7 +216,7 @@ ITINERARY = [
     {
         "date": "2026-12-25",
         "label": "12/25 (五)",
-        "summary": "高山偏冷、中南晴暖，入夜冷空氣南下",
+        "summary": "預報資料更新中",
         "stops": [
             {
                 "id": "d2_shuili",
@@ -307,7 +308,7 @@ ITINERARY = [
     {
         "date": "2026-12-26",
         "label": "12/26 (六)",
-        "summary": "冷空氣影響明顯轉冷，東岸強風陰涼",
+        "summary": "預報資料更新中",
         "stops": [
             {
                 "id": "d3_fangliao",
@@ -364,7 +365,7 @@ ITINERARY = [
     {
         "date": "2026-12-27",
         "label": "12/27 (日)",
-        "summary": "冷空氣持續影響，花東縱谷陰涼偏冷",
+        "summary": "預報資料更新中",
         "stops": [
             {
                 "id": "d4_taitung",
@@ -420,7 +421,7 @@ ITINERARY = [
     {
         "date": "2026-12-28",
         "label": "12/28 (一)",
-        "summary": "白天轉晴回溫，坪林入夜仍偏涼",
+        "summary": "預報資料更新中",
         "stops": [
             {
                 "id": "d5_hualien",
@@ -493,7 +494,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.6 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/1.7 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -568,6 +569,113 @@ def _to_int(v: Any) -> int | None:
         return int(round(float(v)))
     except (TypeError, ValueError):
         return None
+
+
+def _short_stop_name(name: str) -> str:
+    return name.split(" (", 1)[0].split("、", 1)[0].strip()
+
+
+def _extract_temps(temp_str: str | None) -> list[int]:
+    if not temp_str:
+        return []
+    return [int(x) for x in re.findall(r"-?\d+", str(temp_str))]
+
+
+def build_day_summary(day_stops: list[dict[str, Any]], fallback: str) -> str:
+    """依據當日所有站點最新抓取數據，自動生成即時天氣摘要。"""
+    if not day_stops:
+        return fallback
+
+    plain_temps: list[int] = []
+    all_temps: list[int] = []
+    rain_stops: list[str] = []
+    fog_stops: list[str] = []
+    wind_stops: list[str] = []
+    cold_high: list[tuple[int, str]] = []
+    sunny_cnt = 0
+    partly_cnt = 0
+    cloudy_cnt = 0
+
+    for st in day_stops:
+        sname = _short_stop_name(st["name"])
+        wx = st.get("wx") or ""
+        pop = st.get("pop")
+        rh = st.get("rh")
+        t_vals = _extract_temps(st.get("temp"))
+
+        if not st.get("altitudeWarning"):
+            all_temps.extend(t_vals)
+            if not st.get("highAltitude"):
+                plain_temps.extend(t_vals)
+            elif t_vals and min(t_vals) <= 12:
+                cold_high.append((min(t_vals), sname))
+
+        if (pop is not None and pop >= 30) or any(k in wx for k in ("雨", "陣雨", "雷")):
+            rain_stops.append(sname)
+        elif "陰" in wx:
+            cloudy_cnt += 1
+        elif "晴" in wx and "多雲" not in wx:
+            sunny_cnt += 1
+        elif "晴" in wx:
+            partly_cnt += 1
+        else:
+            cloudy_cnt += 1
+
+        if st.get("fogProne") and ((rh is not None and rh >= 90) or (pop is not None and pop >= 40)):
+            fog_stops.append(sname)
+
+        comp = st.get("comparison") or {}
+        winds = [
+            w for w in (
+                st.get("windKmh"),
+                (comp.get("cwa") or {}).get("windKmh"),
+                (comp.get("google") or {}).get("windKmh"),
+                (comp.get("openMeteo") or {}).get("windKmh"),
+            )
+            if w is not None
+        ]
+        max_w = max(winds) if winds else 0
+        if (st.get("windKmh") is not None and st["windKmh"] >= 22) or (st.get("windProne") and max_w >= 25):
+            wind_stops.append(sname)
+
+    parts: list[str] = []
+
+    t_pool = plain_temps or all_temps
+    if t_pool:
+        lo, hi = min(t_pool), max(t_pool)
+        temp_range = f"{lo}°C" if lo == hi else f"{lo}–{hi}°C"
+    else:
+        temp_range = ""
+    is_cool = bool(t_pool) and (max(t_pool) <= 19 or min(t_pool) <= 12)
+
+    if len(rain_stops) >= max(2, (len(day_stops) + 1) // 2):
+        sky = "濕涼有雨" if is_cool else "局部短暫雨"
+    elif sunny_cnt >= cloudy_cnt + partly_cnt and sunny_cnt > 0:
+        sky = "晴朗偏涼" if is_cool else "晴朗"
+    elif sunny_cnt + partly_cnt > cloudy_cnt:
+        sky = "晴時多雲偏涼" if is_cool else "晴時多雲"
+    else:
+        sky = "多雲時陰偏涼" if is_cool else "多雲時陰"
+
+    parts.append(f"{sky} {temp_range}".strip())
+
+    if rain_stops:
+        names = "、".join(rain_stops[:2]) + ("等" if len(rain_stops) > 2 else "")
+        parts.append(f"{names}有雨")
+
+    if cold_high:
+        cold_high.sort(key=lambda x: x[0])
+        low_v, low_n = cold_high[0]
+        parts.append(f"{low_n}低溫 {low_v}°C")
+
+    if wind_stops:
+        wnames = "、".join(wind_stops[:2]) + ("等" if len(wind_stops) > 2 else "")
+        parts.append(f"{wnames}強風")
+    if fog_stops:
+        fnames = "、".join(fog_stops[:2])
+        parts.append(f"{fnames}易霧")
+
+    return "｜".join(parts) if parts else fallback
 
 
 def extract_cwa_value(ev_list: Any, preferred_keys: tuple[str, ...]) -> str | None:
@@ -1556,11 +1664,12 @@ def build_data() -> dict[str, Any]:
                 }
             )
 
+        dynamic_summary = build_day_summary(day_stops, day["summary"])
         output_days.append(
             {
                 "date": day["date"],
                 "label": day["label"],
-                "summary": day["summary"],
+                "summary": dynamic_summary,
                 "stops": day_stops,
             }
         )
