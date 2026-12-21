@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 11:04 CST",
+  "updatedAt": "2026-12-21 11:18 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；螢幕打橫自動切換三來源並列，點擊時間可自訂並儲存各站查詢時段。",
   "sourcesStatus": {
     "cwaConfigured": true,
@@ -28,7 +28,7 @@
     {
       "date": "2026-12-24",
       "label": "12/24 (四)",
-      "summary": "北部晴時多雲、宜蘭迎風短暫雨，過山轉晴",
+      "summary": "晴朗 16–26°C｜蘆洲、坪林等有雨｜梨山低溫 10°C｜坪林、南山易霧",
       "stops": [
         {
           "id": "d1_luzhou_xizhi",
@@ -40,12 +40,12 @@
           "fogProne": false,
           "windProne": false,
           "temp": "18°C",
-          "emoji": "⛅",
-          "risk": "green",
-          "status": "多雲",
-          "wx": "多雲",
-          "pop": 20,
-          "rh": 93,
+          "emoji": "🌧️",
+          "risk": "yellow",
+          "status": "短暫雨 降雨40%",
+          "wx": "短暫雨",
+          "pop": 40,
+          "rh": 87,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
@@ -55,9 +55,9 @@
           "comparison": {
             "cwa": {
               "temp": "18°C",
-              "wx": "多雲",
-              "pop": 20,
-              "rh": 93,
+              "wx": "短暫雨",
+              "pop": 40,
+              "rh": 87,
               "windKmh": 7.2,
               "location": "新北市汐止區",
               "window": "12/24 06:00",
@@ -89,9 +89,9 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "19°C",
-                "wx": "多雲",
-                "pop": 20,
+                "temp": "20°C",
+                "wx": "短暫雨",
+                "pop": 30,
                 "rh": 93,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
@@ -105,45 +105,45 @@
               },
               {
                 "temp": "19°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 93,
+                "wx": "短暫雨",
+                "pop": 30,
+                "rh": 90,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/24 03:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  2,
+                  2
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "短暫雨",
+                "pop": 40,
+                "rh": 90,
+                "windKmh": 7.2,
+                "location": "新北市汐止區",
+                "window": "12/24 03:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   3,
                   4
                 ]
               },
               {
                 "temp": "18°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 93,
-                "windKmh": 7.2,
-                "location": "新北市汐止區",
-                "window": "12/24 06:00",
-                "dataset": "F-D0047-069",
-                "isSpecial": false,
-                "hours": [
-                  5
-                ]
-              },
-              {
-                "temp": "18°C",
                 "wx": "短暫雨",
-                "pop": 30,
-                "rh": 93,
+                "pop": 40,
+                "rh": 87,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/24 06:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
+                  5,
                   6,
                   7
                 ]
@@ -151,8 +151,8 @@
               {
                 "temp": "20°C",
                 "wx": "短暫雨",
-                "pop": 30,
-                "rh": 90,
+                "pop": 40,
+                "rh": 87,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/24 09:00",
@@ -164,9 +164,9 @@
               },
               {
                 "temp": "20°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 90,
+                "rh": 87,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/24 09:00",
@@ -179,9 +179,9 @@
               },
               {
                 "temp": "23°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 84,
+                "rh": 81,
                 "windKmh": 10.8,
                 "location": "新北市汐止區",
                 "window": "12/24 12:00",
@@ -195,18 +195,60 @@
               },
               {
                 "temp": "23°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 82,
+                "rh": 81,
                 "windKmh": 10.8,
                 "location": "新北市汐止區",
                 "window": "12/24 15:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  14,
+                  14
+                ]
+              },
+              {
+                "temp": "23°C",
+                "wx": "陰",
+                "pop": 10,
+                "rh": 81,
+                "windKmh": 10.8,
+                "location": "新北市汐止區",
+                "window": "12/24 15:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   15,
                   16
+                ]
+              },
+              {
+                "temp": "20°C",
+                "wx": "陰",
+                "pop": 10,
+                "rh": 85,
+                "windKmh": 10.8,
+                "location": "新北市汐止區",
+                "window": "12/24 18:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
+                  17
+                ]
+              },
+              {
+                "temp": "20°C",
+                "wx": "晴",
+                "pop": 20,
+                "rh": 85,
+                "windKmh": 10.8,
+                "location": "新北市汐止區",
+                "window": "12/24 18:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
+                  18,
+                  19
                 ]
               },
               {
@@ -214,38 +256,35 @@
                 "wx": "晴",
                 "pop": 20,
                 "rh": 87,
-                "windKmh": 10.8,
-                "location": "新北市汐止區",
-                "window": "12/24 18:00",
-                "dataset": "F-D0047-069",
-                "isSpecial": false,
-                "hours": [
-                  17,
-                  18,
-                  19
-                ]
-              },
-              {
-                "temp": "18°C",
-                "wx": "晴",
-                "pop": 20,
-                "rh": 91,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "多雲",
+                "pop": 20,
+                "rh": 87,
+                "windKmh": 7.2,
+                "location": "新北市汐止區",
+                "window": "12/24 21:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   21,
                   22
                 ]
               },
               {
-                "temp": "18°C",
-                "wx": "晴",
+                "temp": "19°C",
+                "wx": "多雲",
                 "pop": 20,
-                "rh": 93,
+                "rh": 91,
                 "windKmh": 7.2,
                 "location": "新北市汐止區",
                 "window": "12/25 00:00",
@@ -557,12 +596,12 @@
           "fogProne": false,
           "windProne": false,
           "temp": "19°C",
-          "emoji": "⛅",
+          "emoji": "☁️",
           "risk": "green",
-          "status": "多雲",
-          "wx": "多雲",
+          "status": "陰",
+          "wx": "陰",
           "pop": 20,
-          "rh": 91,
+          "rh": 87,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
@@ -572,9 +611,9 @@
           "comparison": {
             "cwa": {
               "temp": "19°C",
-              "wx": "多雲",
+              "wx": "陰",
               "pop": 20,
-              "rh": 91,
+              "rh": 87,
               "windKmh": 7.2,
               "location": "臺北市南港區",
               "window": "12/24 06:00",
@@ -607,10 +646,10 @@
             "cwa": [
               {
                 "temp": "20°C",
-                "wx": "晴",
-                "pop": 20,
-                "rh": 91,
-                "windKmh": 7.2,
+                "wx": "短暫雨",
+                "pop": 30,
+                "rh": 90,
+                "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/24 00:00",
                 "dataset": "F-D0047-061",
@@ -621,10 +660,10 @@
                 ]
               },
               {
-                "temp": "19°C",
-                "wx": "晴",
-                "pop": 20,
-                "rh": 92,
+                "temp": "20°C",
+                "wx": "短暫雨",
+                "pop": 30,
+                "rh": 90,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/24 03:00",
@@ -635,10 +674,10 @@
                 ]
               },
               {
-                "temp": "19°C",
-                "wx": "多雲",
+                "temp": "20°C",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 92,
+                "rh": 90,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/24 03:00",
@@ -651,67 +690,41 @@
               },
               {
                 "temp": "19°C",
-                "wx": "多雲",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 91,
+                "rh": 87,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/24 06:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  5
-                ]
-              },
-              {
-                "temp": "19°C",
-                "wx": "晴",
-                "pop": 10,
-                "rh": 91,
-                "windKmh": 7.2,
-                "location": "臺北市南港區",
-                "window": "12/24 06:00",
-                "dataset": "F-D0047-061",
-                "isSpecial": false,
-                "hours": [
+                  5,
                   6,
                   7
                 ]
               },
               {
                 "temp": "21°C",
-                "wx": "晴",
-                "pop": 10,
-                "rh": 88,
-                "windKmh": 7.2,
-                "location": "臺北市南港區",
-                "window": "12/24 09:00",
-                "dataset": "F-D0047-061",
-                "isSpecial": false,
-                "hours": [
-                  8
-                ]
-              },
-              {
-                "temp": "21°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 88,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/24 09:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
+                  8,
                   9,
                   10
                 ]
               },
               {
                 "temp": "24°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 81,
+                "rh": 77,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/24 12:00",
@@ -725,58 +738,97 @@
               },
               {
                 "temp": "23°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 78,
+                "rh": 77,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/24 15:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  14,
+                  14
+                ]
+              },
+              {
+                "temp": "23°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 77,
+                "windKmh": 10.8,
+                "location": "臺北市南港區",
+                "window": "12/24 15:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
                   15,
                   16
                 ]
               },
               {
-                "temp": "20°C",
-                "wx": "晴",
-                "pop": 20,
-                "rh": 84,
-                "windKmh": 10.8,
+                "temp": "21°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 83,
+                "windKmh": 14.4,
                 "location": "臺北市南港區",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  17,
+                  17
+                ]
+              },
+              {
+                "temp": "21°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 83,
+                "windKmh": 14.4,
+                "location": "臺北市南港區",
+                "window": "12/24 18:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
                   18,
                   19
                 ]
               },
               {
-                "temp": "19°C",
+                "temp": "20°C",
                 "wx": "晴",
-                "pop": 20,
-                "rh": 89,
+                "pop": 10,
+                "rh": 87,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "20°C",
+                "wx": "晴",
+                "pop": 20,
+                "rh": 87,
+                "windKmh": 10.8,
+                "location": "臺北市南港區",
+                "window": "12/24 21:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
                   21,
                   22
                 ]
               },
               {
-                "temp": "19°C",
+                "temp": "20°C",
                 "wx": "晴",
                 "pop": 20,
                 "rh": 90,
-                "windKmh": 10.8,
+                "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/25 00:00",
                 "dataset": "F-D0047-061",
@@ -1087,12 +1139,12 @@
           "fogProne": true,
           "windProne": false,
           "temp": "16°C",
-          "emoji": "🌫️",
+          "emoji": "🌧️",
           "risk": "red",
-          "status": "高濕易起濃霧 (多雲)",
-          "wx": "多雲",
-          "pop": 20,
-          "rh": 96,
+          "status": "高濕易起濃霧 (短暫雨)",
+          "wx": "短暫雨",
+          "pop": 60,
+          "rh": 97,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
@@ -1102,9 +1154,9 @@
           "comparison": {
             "cwa": {
               "temp": "16°C",
-              "wx": "多雲",
-              "pop": 20,
-              "rh": 96,
+              "wx": "短暫雨",
+              "pop": 60,
+              "rh": 97,
               "windKmh": 7.2,
               "location": "新北市坪林區",
               "window": "12/24 06:00",
@@ -1137,10 +1189,10 @@
             "cwa": [
               {
                 "temp": "17°C",
-                "wx": "多雲",
-                "pop": 20,
+                "wx": "短暫雨",
+                "pop": 30,
                 "rh": 96,
-                "windKmh": 3.6,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 00:00",
                 "dataset": "F-D0047-069",
@@ -1152,42 +1204,68 @@
               },
               {
                 "temp": "17°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 96,
+                "wx": "短暫雨",
+                "pop": 30,
+                "rh": 97,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 03:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  2,
+                  2
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "短暫雨",
+                "pop": 40,
+                "rh": 97,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/24 03:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   3,
                   4
                 ]
               },
               {
                 "temp": "16°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 96,
+                "wx": "短暫雨",
+                "pop": 40,
+                "rh": 97,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 06:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  5,
+                  5
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "短暫雨",
+                "pop": 60,
+                "rh": 97,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/24 06:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   6,
                   7
                 ]
               },
               {
                 "temp": "19°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 94,
-                "windKmh": 3.6,
+                "wx": "短暫雨",
+                "pop": 60,
+                "rh": 93,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 09:00",
                 "dataset": "F-D0047-069",
@@ -1199,9 +1277,9 @@
               {
                 "temp": "19°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 94,
-                "windKmh": 3.6,
+                "pop": 40,
+                "rh": 93,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 09:00",
                 "dataset": "F-D0047-069",
@@ -1214,7 +1292,7 @@
               {
                 "temp": "21°C",
                 "wx": "短暫雨",
-                "pop": 80,
+                "pop": 40,
                 "rh": 88,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
@@ -1222,7 +1300,20 @@
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  11,
+                  11
+                ]
+              },
+              {
+                "temp": "21°C",
+                "wx": "短暫雨",
+                "pop": 50,
+                "rh": 88,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/24 12:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   12,
                   13
                 ]
@@ -1230,8 +1321,8 @@
               {
                 "temp": "20°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 85,
+                "pop": 50,
+                "rh": 89,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 15:00",
@@ -1243,9 +1334,9 @@
               },
               {
                 "temp": "20°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 85,
+                "wx": "陰",
+                "pop": 10,
+                "rh": 89,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 15:00",
@@ -1258,26 +1349,39 @@
               },
               {
                 "temp": "17°C",
-                "wx": "多雲",
-                "pop": 20,
-                "rh": 91,
+                "wx": "陰",
+                "pop": 10,
+                "rh": 93,
                 "windKmh": 10.8,
                 "location": "新北市坪林區",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  17,
+                  17
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 93,
+                "windKmh": 10.8,
+                "location": "新北市坪林區",
+                "window": "12/24 18:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   18,
                   19
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "多雲",
-                "pop": 20,
+                "pop": 10,
                 "rh": 95,
-                "windKmh": 10.8,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-069",
@@ -1287,11 +1391,11 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "晴",
                 "pop": 20,
                 "rh": 95,
-                "windKmh": 10.8,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-069",
@@ -1302,11 +1406,11 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "晴",
                 "pop": 20,
-                "rh": 95,
-                "windKmh": 10.8,
+                "rh": 96,
+                "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/25 00:00",
                 "dataset": "F-D0047-069",
@@ -1616,12 +1720,12 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "18°C",
+          "temp": "19°C",
           "emoji": "🌧️",
           "risk": "red",
-          "status": "高降雨機率 70% (短暫雨)",
+          "status": "高降雨機率 60% (短暫雨)",
           "wx": "短暫雨",
-          "pop": 70,
+          "pop": 60,
           "rh": 97,
           "windKmh": 3.6,
           "sourceType": "cwa",
@@ -1631,9 +1735,9 @@
           "terrainNote": "東北季風迎風面，留意局部短暫雨",
           "comparison": {
             "cwa": {
-              "temp": "18°C",
+              "temp": "19°C",
               "wx": "短暫雨",
-              "pop": 70,
+              "pop": 60,
               "rh": 97,
               "windKmh": 3.6,
               "location": "宜蘭縣宜蘭市",
@@ -1666,10 +1770,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "19°C",
-                "wx": "陰",
-                "pop": 20,
-                "rh": 93,
+                "temp": "20°C",
+                "wx": "短暫雨",
+                "pop": 50,
+                "rh": 94,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 00:00",
@@ -1682,9 +1786,9 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
-                "pop": 20,
-                "rh": 95,
+                "wx": "短暫雨",
+                "pop": 50,
+                "rh": 94,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 03:00",
@@ -1697,8 +1801,8 @@
               {
                 "temp": "19°C",
                 "wx": "短暫雨",
-                "pop": 50,
-                "rh": 95,
+                "pop": 60,
+                "rh": 94,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 03:00",
@@ -1710,9 +1814,9 @@
                 ]
               },
               {
-                "temp": "18°C",
+                "temp": "19°C",
                 "wx": "短暫雨",
-                "pop": 50,
+                "pop": 60,
                 "rh": 97,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
@@ -1720,29 +1824,16 @@
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  5
-                ]
-              },
-              {
-                "temp": "18°C",
-                "wx": "短暫雨",
-                "pop": 70,
-                "rh": 97,
-                "windKmh": 3.6,
-                "location": "宜蘭縣宜蘭市",
-                "window": "12/24 06:00",
-                "dataset": "F-D0047-001",
-                "isSpecial": false,
-                "hours": [
+                  5,
                   6,
                   7
                 ]
               },
               {
-                "temp": "20°C",
+                "temp": "21°C",
                 "wx": "短暫雨",
-                "pop": 70,
-                "rh": 95,
+                "pop": 60,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 09:00",
@@ -1753,10 +1844,10 @@
                 ]
               },
               {
-                "temp": "20°C",
+                "temp": "21°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 95,
+                "pop": 50,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 09:00",
@@ -1770,15 +1861,28 @@
               {
                 "temp": "23°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 86,
-                "windKmh": 3.6,
+                "pop": 50,
+                "rh": 84,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 12:00",
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  11,
+                  11
+                ]
+              },
+              {
+                "temp": "23°C",
+                "wx": "短暫雨",
+                "pop": 60,
+                "rh": 84,
+                "windKmh": 7.2,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/24 12:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   12,
                   13
                 ]
@@ -1786,25 +1890,38 @@
               {
                 "temp": "22°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 82,
+                "pop": 60,
+                "rh": 85,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 15:00",
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  14,
+                  14
+                ]
+              },
+              {
+                "temp": "22°C",
+                "wx": "短暫雨",
+                "pop": 30,
+                "rh": 85,
+                "windKmh": 3.6,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/24 15:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   15,
                   16
                 ]
               },
               {
-                "temp": "19°C",
+                "temp": "20°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 87,
-                "windKmh": 3.6,
+                "pop": 30,
+                "rh": 88,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-001",
@@ -1814,11 +1931,11 @@
                 ]
               },
               {
-                "temp": "19°C",
-                "wx": "晴",
+                "temp": "20°C",
+                "wx": "多雲",
                 "pop": 20,
-                "rh": 87,
-                "windKmh": 3.6,
+                "rh": 88,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-001",
@@ -1830,26 +1947,39 @@
               },
               {
                 "temp": "18°C",
-                "wx": "晴",
+                "wx": "多雲",
                 "pop": 20,
-                "rh": 91,
+                "rh": 90,
                 "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 90,
+                "windKmh": 3.6,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/24 21:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   21,
                   22
                 ]
               },
               {
                 "temp": "18°C",
-                "wx": "晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 93,
-                "windKmh": 7.2,
+                "rh": 89,
+                "windKmh": 3.6,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/25 00:00",
                 "dataset": "F-D0047-001",
@@ -2164,8 +2294,8 @@
           "risk": "red",
           "status": "無高海拔公開代碼／請參考專頁與海拔校正值",
           "wx": "短暫雨",
-          "pop": 70,
-          "rh": 95,
+          "pop": 50,
+          "rh": 91,
           "windKmh": 3.6,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
@@ -2176,8 +2306,8 @@
             "cwa": {
               "temp": "19°C",
               "wx": "短暫雨",
-              "pop": 70,
-              "rh": 95,
+              "pop": 50,
+              "rh": 91,
               "windKmh": 3.6,
               "location": "宜蘭縣大同鄉",
               "window": "12/24 09:00",
@@ -2211,8 +2341,8 @@
               {
                 "temp": "18°C",
                 "wx": "短暫雨",
-                "pop": 30,
-                "rh": 96,
+                "pop": 40,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 00:00",
@@ -2226,28 +2356,15 @@
               {
                 "temp": "17°C",
                 "wx": "短暫雨",
-                "pop": 30,
-                "rh": 97,
+                "pop": 40,
+                "rh": 94,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 03:00",
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  2
-                ]
-              },
-              {
-                "temp": "17°C",
-                "wx": "短暫雨",
-                "pop": 50,
-                "rh": 97,
-                "windKmh": 3.6,
-                "location": "宜蘭縣大同鄉",
-                "window": "12/24 03:00",
-                "dataset": "F-D0047-001",
-                "isSpecial": false,
-                "hours": [
+                  2,
                   3,
                   4
                 ]
@@ -2255,8 +2372,8 @@
               {
                 "temp": "17°C",
                 "wx": "短暫雨",
-                "pop": 50,
-                "rh": 97,
+                "pop": 40,
+                "rh": 95,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 06:00",
@@ -2269,8 +2386,8 @@
               {
                 "temp": "17°C",
                 "wx": "短暫雨",
-                "pop": 70,
-                "rh": 97,
+                "pop": 60,
+                "rh": 95,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 06:00",
@@ -2284,24 +2401,37 @@
               {
                 "temp": "19°C",
                 "wx": "短暫雨",
-                "pop": 70,
-                "rh": 95,
+                "pop": 60,
+                "rh": 91,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 09:00",
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  8,
+                  8
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "短暫雨",
+                "pop": 50,
+                "rh": 91,
+                "windKmh": 3.6,
+                "location": "宜蘭縣大同鄉",
+                "window": "12/24 09:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   9,
                   10
                 ]
               },
               {
-                "temp": "22°C",
+                "temp": "21°C",
                 "wx": "短暫雨",
-                "pop": 70,
-                "rh": 88,
+                "pop": 50,
+                "rh": 85,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 12:00",
@@ -2312,10 +2442,10 @@
                 ]
               },
               {
-                "temp": "22°C",
+                "temp": "21°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 88,
+                "pop": 60,
+                "rh": 85,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 12:00",
@@ -2329,8 +2459,8 @@
               {
                 "temp": "20°C",
                 "wx": "短暫雨",
-                "pop": 80,
-                "rh": 85,
+                "pop": 60,
+                "rh": 86,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 15:00",
@@ -2343,8 +2473,8 @@
               {
                 "temp": "20°C",
                 "wx": "短暫雨",
-                "pop": 100,
-                "rh": 85,
+                "pop": 30,
+                "rh": 86,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 15:00",
@@ -2358,8 +2488,8 @@
               {
                 "temp": "17°C",
                 "wx": "短暫雨",
-                "pop": 100,
-                "rh": 90,
+                "pop": 30,
+                "rh": 91,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 18:00",
@@ -2373,7 +2503,7 @@
                 "temp": "17°C",
                 "wx": "多雲",
                 "pop": 20,
-                "rh": 90,
+                "rh": 91,
                 "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/24 18:00",
@@ -2385,7 +2515,7 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "多雲",
                 "pop": 20,
                 "rh": 94,
@@ -2395,17 +2525,30 @@
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 94,
+                "windKmh": 3.6,
+                "location": "宜蘭縣大同鄉",
+                "window": "12/24 21:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   21,
                   22
                 ]
               },
               {
-                "temp": "15°C",
-                "wx": "多雲",
+                "temp": "16°C",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 96,
-                "windKmh": 7.2,
+                "rh": 95,
+                "windKmh": 3.6,
                 "location": "宜蘭縣大同鄉",
                 "window": "12/25 00:00",
                 "dataset": "F-D0047-001",
@@ -2715,13 +2858,13 @@
           "highAltitude": true,
           "fogProne": false,
           "windProne": false,
-          "temp": "11–18°C",
+          "temp": "10–18°C",
           "emoji": "⛅",
-          "risk": "yellow",
-          "status": "晴時多雲 · 體感偏冷",
+          "risk": "red",
+          "status": "低溫警戒 (晴時多雲)",
           "wx": "晴時多雲",
           "pop": null,
-          "rh": 77,
+          "rh": 73,
           "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・國家風景區一週",
@@ -2730,10 +2873,10 @@
           "terrainNote": "高海拔山區；CWA 優先抓取「參山國家風景區(梨山遊客中心)」，Open-Meteo 已指定 1,950m 校正",
           "comparison": {
             "cwa": {
-              "temp": "11–18°C",
+              "temp": "10–18°C",
               "wx": "晴時多雲",
               "pop": null,
-              "rh": 77,
+              "rh": 73,
               "windKmh": 10.8,
               "location": "參山國家風景區(梨山遊客中心)",
               "window": "12/24 06:00–18:00",
@@ -2765,10 +2908,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "11–12°C",
-                "wx": "多雲時晴",
-                "pop": 10,
-                "rh": 92,
+                "temp": "10–12°C",
+                "wx": "晴時多雲",
+                "pop": 20,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "參山國家風景區(梨山遊客中心)",
                 "window": "12/23 18:00–06:00",
@@ -2784,10 +2927,10 @@
                 ]
               },
               {
-                "temp": "11–18°C",
+                "temp": "10–18°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 77,
+                "rh": 73,
                 "windKmh": 10.8,
                 "location": "參山國家風景區(梨山遊客中心)",
                 "window": "12/24 06:00–18:00",
@@ -2809,11 +2952,11 @@
                 ]
               },
               {
-                "temp": "10–12°C",
+                "temp": "11–13°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 82,
-                "windKmh": 7.2,
+                "rh": 90,
+                "windKmh": 3.6,
                 "location": "參山國家風景區(梨山遊客中心)",
                 "window": "12/24 18:00–06:00",
                 "dataset": "F-B0053-045",
@@ -3134,7 +3277,7 @@
           "status": "低溫警戒 (晴)",
           "wx": "晴",
           "pop": 20,
-          "rh": 81,
+          "rh": 77,
           "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・登山逐3小時",
@@ -3146,7 +3289,7 @@
               "temp": "10°C",
               "wx": "晴",
               "pop": 20,
-              "rh": 81,
+              "rh": 77,
               "windKmh": 10.8,
               "location": "合歡山東峰",
               "window": "12/24 12:00",
@@ -3178,11 +3321,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "6°C",
+                "temp": "5°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 86,
-                "windKmh": 3.6,
+                "pop": 20,
+                "rh": 84,
+                "windKmh": 14.4,
                 "location": "合歡山東峰",
                 "window": "12/24 00:00",
                 "dataset": "F-B0053-035",
@@ -3193,59 +3336,33 @@
                 ]
               },
               {
-                "temp": "6°C",
+                "temp": "5°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 87,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 03:00",
                 "dataset": "F-B0053-035",
                 "isSpecial": true,
                 "hours": [
-                  2
-                ]
-              },
-              {
-                "temp": "6°C",
-                "wx": "多雲",
-                "pop": 10,
-                "rh": 85,
-                "windKmh": 10.8,
-                "location": "合歡山東峰",
-                "window": "12/24 03:00",
-                "dataset": "F-B0053-035",
-                "isSpecial": true,
-                "hours": [
+                  2,
                   3,
                   4
                 ]
               },
               {
-                "temp": "6°C",
-                "wx": "多雲",
-                "pop": 10,
-                "rh": 83,
-                "windKmh": 10.8,
-                "location": "合歡山東峰",
-                "window": "12/24 06:00",
-                "dataset": "F-B0053-035",
-                "isSpecial": true,
-                "hours": [
-                  5
-                ]
-              },
-              {
-                "temp": "6°C",
+                "temp": "5°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 83,
+                "pop": 20,
+                "rh": 82,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 06:00",
                 "dataset": "F-B0053-035",
                 "isSpecial": true,
                 "hours": [
+                  5,
                   6,
                   7
                 ]
@@ -3253,28 +3370,15 @@
               {
                 "temp": "8°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 81,
-                "windKmh": 10.8,
-                "location": "合歡山東峰",
-                "window": "12/24 09:00",
-                "dataset": "F-B0053-035",
-                "isSpecial": true,
-                "hours": [
-                  8
-                ]
-              },
-              {
-                "temp": "8°C",
-                "wx": "晴",
                 "pop": 20,
-                "rh": 81,
+                "rh": 75,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 09:00",
                 "dataset": "F-B0053-035",
                 "isSpecial": true,
                 "hours": [
+                  8,
                   9,
                   10
                 ]
@@ -3283,7 +3387,7 @@
                 "temp": "10°C",
                 "wx": "晴",
                 "pop": 20,
-                "rh": 81,
+                "rh": 77,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 12:00",
@@ -3299,7 +3403,7 @@
                 "temp": "9°C",
                 "wx": "晴",
                 "pop": 20,
-                "rh": 82,
+                "rh": 81,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 15:00",
@@ -3315,27 +3419,14 @@
                 "temp": "6°C",
                 "wx": "晴",
                 "pop": 20,
-                "rh": 83,
-                "windKmh": 10.8,
+                "rh": 85,
+                "windKmh": 3.6,
                 "location": "合歡山東峰",
                 "window": "12/24 18:00",
                 "dataset": "F-B0053-035",
                 "isSpecial": true,
                 "hours": [
-                  17
-                ]
-              },
-              {
-                "temp": "6°C",
-                "wx": "晴",
-                "pop": 10,
-                "rh": 83,
-                "windKmh": 10.8,
-                "location": "合歡山東峰",
-                "window": "12/24 18:00",
-                "dataset": "F-B0053-035",
-                "isSpecial": true,
-                "hours": [
+                  17,
                   18,
                   19
                 ]
@@ -3343,15 +3434,28 @@
               {
                 "temp": "6°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 79,
+                "pop": 20,
+                "rh": 83,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/24 21:00",
                 "dataset": "F-B0053-035",
                 "isSpecial": true,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "6°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 83,
+                "windKmh": 10.8,
+                "location": "合歡山東峰",
+                "window": "12/24 21:00",
+                "dataset": "F-B0053-035",
+                "isSpecial": true,
+                "hours": [
                   21,
                   22
                 ]
@@ -3360,7 +3464,7 @@
                 "temp": "6°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 63,
+                "rh": 82,
                 "windKmh": 10.8,
                 "location": "合歡山東峰",
                 "window": "12/25 00:00",
@@ -3676,8 +3780,8 @@
           "risk": "green",
           "status": "晴",
           "wx": "晴",
-          "pop": 10,
-          "rh": 60,
+          "pop": 0,
+          "rh": 57,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
@@ -3688,8 +3792,8 @@
             "cwa": {
               "temp": "26°C",
               "wx": "晴",
-              "pop": 10,
-              "rh": 60,
+              "pop": 0,
+              "rh": 57,
               "windKmh": 7.2,
               "location": "南投縣埔里鎮",
               "window": "12/24 15:00",
@@ -3723,8 +3827,8 @@
               {
                 "temp": "17°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 88,
+                "pop": 0,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 00:00",
@@ -3738,8 +3842,8 @@
               {
                 "temp": "16°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 89,
+                "pop": 0,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 03:00",
@@ -3752,10 +3856,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 88,
+                "pop": 0,
+                "rh": 92,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 06:00",
@@ -3768,10 +3872,10 @@
                 ]
               },
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 81,
+                "pop": 0,
+                "rh": 76,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 09:00",
@@ -3786,9 +3890,9 @@
               {
                 "temp": "25°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 65,
-                "windKmh": 7.2,
+                "pop": 0,
+                "rh": 50,
+                "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 12:00",
                 "dataset": "F-D0047-021",
@@ -3802,8 +3906,8 @@
               {
                 "temp": "26°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 60,
+                "pop": 0,
+                "rh": 57,
                 "windKmh": 7.2,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 15:00",
@@ -3816,11 +3920,11 @@
                 ]
               },
               {
-                "temp": "21°C",
+                "temp": "22°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 75,
-                "windKmh": 7.2,
+                "pop": 0,
+                "rh": 82,
+                "windKmh": 0.0,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-021",
@@ -3832,26 +3936,39 @@
                 ]
               },
               {
-                "temp": "18°C",
+                "temp": "19°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 84,
+                "pop": 0,
+                "rh": 88,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/24 21:00",
                 "dataset": "F-D0047-021",
                 "isSpecial": false,
                 "hours": [
-                  20,
+                  20
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 88,
+                "windKmh": 3.6,
+                "location": "南投縣埔里鎮",
+                "window": "12/24 21:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
                   21,
                   22
                 ]
               },
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 81,
+                "rh": 92,
                 "windKmh": 3.6,
                 "location": "南投縣埔里鎮",
                 "window": "12/25 00:00",
@@ -4167,9 +4284,9 @@
           "risk": "green",
           "status": "晴",
           "wx": "晴",
-          "pop": 20,
-          "rh": 79,
-          "windKmh": 7.2,
+          "pop": 0,
+          "rh": 84,
+          "windKmh": 0.0,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
           "sourceRemark": "以中央氣象署為主（站點：南投縣水里鄉，資料集：F-D0047-021，時段：12/24 18:00）；同步比對：Google 16–23°C・快取／Open-Meteo 整點 18°C（12/24 19:00）",
@@ -4179,9 +4296,9 @@
             "cwa": {
               "temp": "20°C",
               "wx": "晴",
-              "pop": 20,
-              "rh": 79,
-              "windKmh": 7.2,
+              "pop": 0,
+              "rh": 84,
+              "windKmh": 0.0,
               "location": "南投縣水里鄉",
               "window": "12/24 18:00",
               "dataset": "F-D0047-021",
@@ -4214,8 +4331,8 @@
               {
                 "temp": "17°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 87,
+                "pop": 0,
+                "rh": 89,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/24 00:00",
@@ -4229,8 +4346,8 @@
               {
                 "temp": "16°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 86,
+                "pop": 0,
+                "rh": 93,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/24 03:00",
@@ -4245,9 +4362,9 @@
               {
                 "temp": "16°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 85,
-                "windKmh": 3.6,
+                "pop": 0,
+                "rh": 91,
+                "windKmh": 7.2,
                 "location": "南投縣水里鄉",
                 "window": "12/24 06:00",
                 "dataset": "F-D0047-021",
@@ -4261,8 +4378,8 @@
               {
                 "temp": "20°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 81,
+                "pop": 0,
+                "rh": 72,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/24 09:00",
@@ -4277,8 +4394,8 @@
               {
                 "temp": "25°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 69,
+                "pop": 0,
+                "rh": 50,
                 "windKmh": 7.2,
                 "location": "南投縣水里鄉",
                 "window": "12/24 12:00",
@@ -4291,10 +4408,10 @@
                 ]
               },
               {
-                "temp": "24°C",
+                "temp": "25°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 66,
+                "pop": 0,
+                "rh": 69,
                 "windKmh": 7.2,
                 "location": "南投縣水里鄉",
                 "window": "12/24 15:00",
@@ -4309,36 +4426,23 @@
               {
                 "temp": "20°C",
                 "wx": "晴",
-                "pop": 10,
-                "rh": 79,
-                "windKmh": 7.2,
+                "pop": 0,
+                "rh": 84,
+                "windKmh": 0.0,
                 "location": "南投縣水里鄉",
                 "window": "12/24 18:00",
                 "dataset": "F-D0047-021",
                 "isSpecial": false,
                 "hours": [
-                  17
-                ]
-              },
-              {
-                "temp": "20°C",
-                "wx": "晴",
-                "pop": 20,
-                "rh": 79,
-                "windKmh": 7.2,
-                "location": "南投縣水里鄉",
-                "window": "12/24 18:00",
-                "dataset": "F-D0047-021",
-                "isSpecial": false,
-                "hours": [
+                  17,
                   18,
                   19
                 ]
               },
               {
-                "temp": "18°C",
+                "temp": "19°C",
                 "wx": "晴",
-                "pop": 20,
+                "pop": 0,
                 "rh": 88,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
@@ -4350,7 +4454,7 @@
                 ]
               },
               {
-                "temp": "18°C",
+                "temp": "19°C",
                 "wx": "晴",
                 "pop": 10,
                 "rh": 88,
@@ -4365,10 +4469,10 @@
                 ]
               },
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 89,
+                "rh": 90,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/25 00:00",
@@ -4675,7 +4779,7 @@
     {
       "date": "2026-12-25",
       "label": "12/25 (五)",
-      "summary": "高山偏冷、中南晴暖，入夜冷空氣南下",
+      "summary": "晴時多雲 16–26°C｜塔塔加低溫 7°C",
       "stops": [
         {
           "id": "d2_shuili",
@@ -4686,29 +4790,29 @@
           "highAltitude": false,
           "fogProne": true,
           "windProne": false,
-          "temp": "16–22°C",
-          "emoji": "🌫️",
+          "temp": "17°C",
+          "emoji": "☀️",
           "risk": "yellow",
-          "status": "晴時多雲 · 留意山區起霧",
-          "wx": "晴時多雲",
-          "pop": null,
-          "rh": 82,
-          "windKmh": 10.8,
+          "status": "晴 · 留意山區起霧",
+          "wx": "晴",
+          "pop": 10,
+          "rh": 88,
+          "windKmh": 3.6,
           "sourceType": "cwa",
-          "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
-          "sourceRemark": "以中央氣象署為主（站點：南投縣水里鄉，資料集：F-D0047-023，時段：12/25 06:00–18:00）；同步比對：Google 11–21°C・快取／Open-Meteo 整點 15°C（12/25 06:00）",
+          "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
+          "sourceRemark": "以中央氣象署為主（站點：南投縣水里鄉，資料集：F-D0047-021，時段：12/25 06:00）；同步比對：Google 11–21°C・快取／Open-Meteo 整點 15°C（12/25 06:00）",
           "altitudeWarning": false,
           "terrainNote": "清晨接近當日低溫，留意河谷晨霧",
           "comparison": {
             "cwa": {
-              "temp": "16–22°C",
-              "wx": "晴時多雲",
-              "pop": null,
-              "rh": 82,
-              "windKmh": 10.8,
+              "temp": "17°C",
+              "wx": "晴",
+              "pop": 10,
+              "rh": 88,
+              "windKmh": 3.6,
               "location": "南投縣水里鄉",
-              "window": "12/25 06:00–18:00",
-              "dataset": "F-D0047-023",
+              "window": "12/25 06:00",
+              "dataset": "F-D0047-021",
               "isSpecial": false
             },
             "google": {
@@ -4736,10 +4840,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 89,
+                "rh": 90,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/25 00:00",
@@ -4751,39 +4855,104 @@
                 ]
               },
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 88,
+                "rh": 90,
                 "windKmh": 3.6,
                 "location": "南投縣水里鄉",
                 "window": "12/25 03:00",
                 "dataset": "F-D0047-021",
                 "isSpecial": false,
                 "hours": [
-                  2,
+                  2
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 90,
+                "windKmh": 3.6,
+                "location": "南投縣水里鄉",
+                "window": "12/25 03:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
                   3,
-                  4,
+                  4
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 88,
+                "windKmh": 3.6,
+                "location": "南投縣水里鄉",
+                "window": "12/25 06:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
                   5
                 ]
               },
               {
-                "temp": "16–22°C",
+                "temp": "17°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 88,
+                "windKmh": 3.6,
+                "location": "南投縣水里鄉",
+                "window": "12/25 06:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
+                  6,
+                  7
+                ]
+              },
+              {
+                "temp": "20°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 85,
+                "windKmh": 3.6,
+                "location": "南投縣水里鄉",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
+                  8
+                ]
+              },
+              {
+                "temp": "20°C",
+                "wx": "晴",
+                "pop": 20,
+                "rh": 85,
+                "windKmh": 3.6,
+                "location": "南投縣水里鄉",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-021",
+                "isSpecial": false,
+                "hours": [
+                  9,
+                  10,
+                  11
+                ]
+              },
+              {
+                "temp": "17–23°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 82,
-                "windKmh": 10.8,
+                "rh": 84,
+                "windKmh": 7.2,
                 "location": "南投縣水里鄉",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-D0047-023",
                 "isSpecial": false,
                 "hours": [
-                  6,
-                  7,
-                  8,
-                  9,
-                  10,
-                  11,
                   12,
                   13,
                   14,
@@ -4793,10 +4962,10 @@
                 ]
               },
               {
-                "temp": "17–19°C",
+                "temp": "15–18°C",
                 "wx": "陰時多雲",
                 "pop": null,
-                "rh": 90,
+                "rh": 96,
                 "windKmh": 7.2,
                 "location": "南投縣水里鄉",
                 "window": "12/25 18:00–06:00",
@@ -5118,8 +5287,8 @@
           "status": "低溫警戒 (晴時多雲)",
           "wx": "晴時多雲",
           "pop": null,
-          "rh": 63,
-          "windKmh": 10.8,
+          "rh": 84,
+          "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・國家公園一週",
           "sourceRemark": "以中央氣象署為主（站點：玉山國家公園塔塔加遊客中心，資料集：F-B0053-039，時段：12/25 06:00–18:00）；同步比對：Google 8–16°C・快取／Open-Meteo 整點 11°C（12/25 09:00）",
@@ -5130,8 +5299,8 @@
               "temp": "7–13°C",
               "wx": "晴時多雲",
               "pop": null,
-              "rh": 63,
-              "windKmh": 10.8,
+              "rh": 84,
+              "windKmh": 7.2,
               "location": "玉山國家公園塔塔加遊客中心",
               "window": "12/25 06:00–18:00",
               "dataset": "F-B0053-039",
@@ -5162,11 +5331,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "7–8°C",
+                "temp": "7–9°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 71,
-                "windKmh": 10.8,
+                "rh": 80,
+                "windKmh": 7.2,
                 "location": "玉山國家公園塔塔加遊客中心",
                 "window": "12/24 18:00–06:00",
                 "dataset": "F-B0053-039",
@@ -5184,8 +5353,8 @@
                 "temp": "7–13°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 63,
-                "windKmh": 10.8,
+                "rh": 84,
+                "windKmh": 7.2,
                 "location": "玉山國家公園塔塔加遊客中心",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-B0053-039",
@@ -5206,10 +5375,10 @@
                 ]
               },
               {
-                "temp": "7–8°C",
+                "temp": "7–9°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 78,
+                "rh": 83,
                 "windKmh": 10.8,
                 "location": "玉山國家公園塔塔加遊客中心",
                 "window": "12/25 18:00–06:00",
@@ -5531,8 +5700,8 @@
           "status": "低溫警戒 (晴時多雲)",
           "wx": "晴時多雲",
           "pop": null,
-          "rh": 74,
-          "windKmh": 7.2,
+          "rh": 80,
+          "windKmh": 3.6,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・森林遊樂區一週",
           "sourceRemark": "以中央氣象署為主（站點：阿里山國家森林遊樂區，資料集：F-B0053-057，時段：12/25 06:00–18:00）；同步比對：Google 10–18°C・快取／Open-Meteo 整點 14°C（12/25 10:00）",
@@ -5543,8 +5712,8 @@
               "temp": "9–15°C",
               "wx": "晴時多雲",
               "pop": null,
-              "rh": 74,
-              "windKmh": 7.2,
+              "rh": 80,
+              "windKmh": 3.6,
               "location": "阿里山國家森林遊樂區",
               "window": "12/25 06:00–18:00",
               "dataset": "F-B0053-057",
@@ -5578,7 +5747,7 @@
                 "temp": "9–10°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 73,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "阿里山國家森林遊樂區",
                 "window": "12/24 18:00–06:00",
@@ -5597,8 +5766,8 @@
                 "temp": "9–15°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 74,
-                "windKmh": 7.2,
+                "rh": 80,
+                "windKmh": 3.6,
                 "location": "阿里山國家森林遊樂區",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-B0053-057",
@@ -5620,10 +5789,10 @@
               },
               {
                 "temp": "9–10°C",
-                "wx": "多雲",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 79,
-                "windKmh": 10.8,
+                "rh": 80,
+                "windKmh": 7.2,
                 "location": "阿里山國家森林遊樂區",
                 "window": "12/25 18:00–06:00",
                 "dataset": "F-B0053-057",
@@ -5944,7 +6113,7 @@
           "status": "晴時多雲",
           "wx": "晴時多雲",
           "pop": null,
-          "rh": 73,
+          "rh": 75,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
@@ -5956,7 +6125,7 @@
               "temp": "16–22°C",
               "wx": "晴時多雲",
               "pop": null,
-              "rh": 73,
+              "rh": 75,
               "windKmh": 7.2,
               "location": "高雄市那瑪夏區",
               "window": "12/25 06:00–18:00",
@@ -5991,8 +6160,8 @@
                 "temp": "16°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 85,
-                "windKmh": 7.2,
+                "rh": 87,
+                "windKmh": 3.6,
                 "location": "高雄市那瑪夏區",
                 "window": "12/25 00:00",
                 "dataset": "F-D0047-065",
@@ -6006,7 +6175,7 @@
                 "temp": "16°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 81,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "高雄市那瑪夏區",
                 "window": "12/25 03:00",
@@ -6015,27 +6184,66 @@
                 "hours": [
                   2,
                   3,
-                  4,
-                  5
+                  4
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 79,
+                "windKmh": 3.6,
+                "location": "高雄市那瑪夏區",
+                "window": "12/25 06:00",
+                "dataset": "F-D0047-065",
+                "isSpecial": false,
+                "hours": [
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 75,
+                "windKmh": 3.6,
+                "location": "高雄市那瑪夏區",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-065",
+                "isSpecial": false,
+                "hours": [
+                  8
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 20,
+                "rh": 75,
+                "windKmh": 3.6,
+                "location": "高雄市那瑪夏區",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-065",
+                "isSpecial": false,
+                "hours": [
+                  9,
+                  10,
+                  11
                 ]
               },
               {
                 "temp": "16–22°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 73,
+                "rh": 75,
                 "windKmh": 7.2,
                 "location": "高雄市那瑪夏區",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-D0047-067",
                 "isSpecial": false,
                 "hours": [
-                  6,
-                  7,
-                  8,
-                  9,
-                  10,
-                  11,
                   12,
                   13,
                   14,
@@ -6048,7 +6256,7 @@
                 "temp": "15–17°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 83,
+                "rh": 87,
                 "windKmh": 3.6,
                 "location": "高雄市那瑪夏區",
                 "window": "12/25 18:00–06:00",
@@ -6371,7 +6579,7 @@
           "wx": "晴時多雲",
           "pop": null,
           "rh": 74,
-          "windKmh": 10.8,
+          "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：高雄市甲仙區，資料集：F-D0047-067，時段：12/25 06:00–18:00）；同步比對：Google 13–23°C・快取／Open-Meteo 整點 23°C（12/25 16:00）",
@@ -6383,7 +6591,7 @@
               "wx": "晴時多雲",
               "pop": null,
               "rh": 74,
-              "windKmh": 10.8,
+              "windKmh": 7.2,
               "location": "高雄市甲仙區",
               "window": "12/25 06:00–18:00",
               "dataset": "F-D0047-067",
@@ -6414,10 +6622,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 91,
+                "rh": 93,
                 "windKmh": 7.2,
                 "location": "高雄市甲仙區",
                 "window": "12/25 00:00",
@@ -6429,11 +6637,11 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 89,
-                "windKmh": 7.2,
+                "rh": 92,
+                "windKmh": 3.6,
                 "location": "高雄市甲仙區",
                 "window": "12/25 03:00",
                 "dataset": "F-D0047-065",
@@ -6441,8 +6649,40 @@
                 "hours": [
                   2,
                   3,
-                  4,
-                  5
+                  4
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 84,
+                "windKmh": 3.6,
+                "location": "高雄市甲仙區",
+                "window": "12/25 06:00",
+                "dataset": "F-D0047-065",
+                "isSpecial": false,
+                "hours": [
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "temp": "21°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 76,
+                "windKmh": 3.6,
+                "location": "高雄市甲仙區",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-065",
+                "isSpecial": false,
+                "hours": [
+                  8,
+                  9,
+                  10,
+                  11
                 ]
               },
               {
@@ -6450,18 +6690,12 @@
                 "wx": "晴時多雲",
                 "pop": null,
                 "rh": 74,
-                "windKmh": 10.8,
+                "windKmh": 7.2,
                 "location": "高雄市甲仙區",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-D0047-067",
                 "isSpecial": false,
                 "hours": [
-                  6,
-                  7,
-                  8,
-                  9,
-                  10,
-                  11,
                   12,
                   13,
                   14,
@@ -6471,10 +6705,10 @@
                 ]
               },
               {
-                "temp": "15–19°C",
-                "wx": "多雲時晴",
+                "temp": "14–18°C",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 92,
+                "rh": 94,
                 "windKmh": 7.2,
                 "location": "高雄市甲仙區",
                 "window": "12/25 18:00–06:00",
@@ -6793,8 +7027,8 @@
           "temp": "18–23°C",
           "emoji": "⛅",
           "risk": "green",
-          "status": "多雲時晴",
-          "wx": "多雲時晴",
+          "status": "晴時多雲",
+          "wx": "晴時多雲",
           "pop": null,
           "rh": 80,
           "windKmh": 14.4,
@@ -6806,7 +7040,7 @@
           "comparison": {
             "cwa": {
               "temp": "18–23°C",
-              "wx": "多雲時晴",
+              "wx": "晴時多雲",
               "pop": null,
               "rh": 80,
               "windKmh": 14.4,
@@ -6843,7 +7077,7 @@
                 "temp": "21°C",
                 "wx": "晴",
                 "pop": 0,
-                "rh": 79,
+                "rh": 82,
                 "windKmh": 7.2,
                 "location": "屏東縣枋寮鄉",
                 "window": "12/25 00:00",
@@ -6855,11 +7089,11 @@
                 ]
               },
               {
-                "temp": "20°C",
+                "temp": "21°C",
                 "wx": "晴",
                 "pop": 0,
-                "rh": 80,
-                "windKmh": 10.8,
+                "rh": 83,
+                "windKmh": 7.2,
                 "location": "屏東縣枋寮鄉",
                 "window": "12/25 03:00",
                 "dataset": "F-D0047-033",
@@ -6867,27 +7101,53 @@
                 "hours": [
                   2,
                   3,
-                  4,
-                  5
+                  4
                 ]
               },
               {
-                "temp": "20–27°C",
+                "temp": "20°C",
+                "wx": "晴",
+                "pop": 0,
+                "rh": 80,
+                "windKmh": 7.2,
+                "location": "屏東縣枋寮鄉",
+                "window": "12/25 06:00",
+                "dataset": "F-D0047-033",
+                "isSpecial": false,
+                "hours": [
+                  5,
+                  6,
+                  7
+                ]
+              },
+              {
+                "temp": "23°C",
+                "wx": "晴",
+                "pop": 0,
+                "rh": 78,
+                "windKmh": 7.2,
+                "location": "屏東縣枋寮鄉",
+                "window": "12/25 09:00",
+                "dataset": "F-D0047-033",
+                "isSpecial": false,
+                "hours": [
+                  8,
+                  9,
+                  10,
+                  11
+                ]
+              },
+              {
+                "temp": "20–26°C",
                 "wx": "晴時多雲",
                 "pop": null,
-                "rh": 75,
-                "windKmh": 14.4,
+                "rh": 76,
+                "windKmh": 10.8,
                 "location": "屏東縣枋寮鄉",
                 "window": "12/25 06:00–18:00",
                 "dataset": "F-D0047-035",
                 "isSpecial": false,
                 "hours": [
-                  6,
-                  7,
-                  8,
-                  9,
-                  10,
-                  11,
                   12,
                   13,
                   14,
@@ -6898,7 +7158,7 @@
               },
               {
                 "temp": "18–23°C",
-                "wx": "多雲時晴",
+                "wx": "晴時多雲",
                 "pop": null,
                 "rh": 80,
                 "windKmh": 14.4,
@@ -7212,7 +7472,7 @@
     {
       "date": "2026-12-26",
       "label": "12/26 (六)",
-      "summary": "冷空氣影響明顯轉冷，東岸強風陰涼",
+      "summary": "多雲時陰 14–20°C｜旭海、金崙強風",
       "stops": [
         {
           "id": "d3_fangliao",
@@ -7223,13 +7483,13 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "18–22°C",
-          "emoji": "⛅",
+          "temp": "18–20°C",
+          "emoji": "☁️",
           "risk": "green",
-          "status": "多雲時晴",
-          "wx": "多雲時晴",
+          "status": "陰天",
+          "wx": "陰天",
           "pop": null,
-          "rh": 72,
+          "rh": 70,
           "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
@@ -7238,10 +7498,10 @@
           "terrainNote": "降溫有感，上午西岸相對較乾",
           "comparison": {
             "cwa": {
-              "temp": "18–22°C",
-              "wx": "多雲時晴",
+              "temp": "18–20°C",
+              "wx": "陰天",
               "pop": null,
-              "rh": 72,
+              "rh": 70,
               "windKmh": 10.8,
               "location": "屏東縣枋寮鄉",
               "window": "12/26 06:00–18:00",
@@ -7274,7 +7534,7 @@
             "cwa": [
               {
                 "temp": "18–23°C",
-                "wx": "多雲時晴",
+                "wx": "晴時多雲",
                 "pop": null,
                 "rh": 80,
                 "windKmh": 14.4,
@@ -7292,10 +7552,10 @@
                 ]
               },
               {
-                "temp": "18–22°C",
-                "wx": "多雲時晴",
+                "temp": "18–20°C",
+                "wx": "陰天",
                 "pop": null,
-                "rh": 72,
+                "rh": 70,
                 "windKmh": 10.8,
                 "location": "屏東縣枋寮鄉",
                 "window": "12/26 06:00–18:00",
@@ -7317,11 +7577,11 @@
                 ]
               },
               {
-                "temp": "18–20°C",
-                "wx": "多雲",
+                "temp": "15–18°C",
+                "wx": "陰時多雲",
                 "pop": null,
-                "rh": 66,
-                "windKmh": 10.8,
+                "rh": 60,
+                "windKmh": 14.4,
                 "location": "屏東縣枋寮鄉",
                 "window": "12/26 18:00–06:00",
                 "dataset": "F-D0047-035",
@@ -7636,13 +7896,13 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": true,
-          "temp": "18–20°C",
-          "emoji": "⛅",
+          "temp": "16–19°C",
+          "emoji": "☁️",
           "risk": "yellow",
-          "status": "多雲 · 留意強陣風",
-          "wx": "多雲",
+          "status": "多雲時陰 · 留意強陣風",
+          "wx": "多雲時陰",
           "pop": null,
-          "rh": 71,
+          "rh": 75,
           "windKmh": 21.6,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
@@ -7651,10 +7911,10 @@
           "terrainNote": "面太平洋受落山風與東北季風直接吹拂，風勢與局部雨機率較高",
           "comparison": {
             "cwa": {
-              "temp": "18–20°C",
-              "wx": "多雲",
+              "temp": "16–19°C",
+              "wx": "多雲時陰",
               "pop": null,
-              "rh": 71,
+              "rh": 75,
               "windKmh": 21.6,
               "location": "屏東縣牡丹鄉",
               "window": "12/26 06:00–18:00",
@@ -7687,9 +7947,9 @@
             "cwa": [
               {
                 "temp": "19–21°C",
-                "wx": "多雲",
+                "wx": "多雲時晴",
                 "pop": null,
-                "rh": 77,
+                "rh": 81,
                 "windKmh": 21.6,
                 "location": "屏東縣牡丹鄉",
                 "window": "12/25 18:00–06:00",
@@ -7705,10 +7965,10 @@
                 ]
               },
               {
-                "temp": "18–20°C",
-                "wx": "多雲",
+                "temp": "16–19°C",
+                "wx": "多雲時陰",
                 "pop": null,
-                "rh": 71,
+                "rh": 75,
                 "windKmh": 21.6,
                 "location": "屏東縣牡丹鄉",
                 "window": "12/26 06:00–18:00",
@@ -7730,11 +7990,11 @@
                 ]
               },
               {
-                "temp": "17–18°C",
+                "temp": "14–16°C",
                 "wx": "陰時多雲",
                 "pop": null,
-                "rh": 71,
-                "windKmh": 18.0,
+                "rh": 72,
+                "windKmh": 21.6,
                 "location": "屏東縣牡丹鄉",
                 "window": "12/26 18:00–06:00",
                 "dataset": "F-D0047-035",
@@ -8049,14 +8309,14 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": true,
-          "temp": "17–20°C",
+          "temp": "15–18°C",
           "emoji": "☁️",
           "risk": "yellow",
-          "status": "陰時多雲 · 留意強陣風",
-          "wx": "陰時多雲",
+          "status": "陰天 · 留意強陣風",
+          "wx": "陰天",
           "pop": null,
-          "rh": 77,
-          "windKmh": 21.6,
+          "rh": 81,
+          "windKmh": 18.0,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：臺東縣太麻里鄉，資料集：F-D0047-039，時段：12/26 06:00–18:00）；同步比對：Google 15–18°C・快取／Open-Meteo 整點 16°C（12/26 14:00）",
@@ -8064,11 +8324,11 @@
           "terrainNote": "東岸沿海東北風增強，留意側風",
           "comparison": {
             "cwa": {
-              "temp": "17–20°C",
-              "wx": "陰時多雲",
+              "temp": "15–18°C",
+              "wx": "陰天",
               "pop": null,
-              "rh": 77,
-              "windKmh": 21.6,
+              "rh": 81,
+              "windKmh": 18.0,
               "location": "臺東縣太麻里鄉",
               "window": "12/26 06:00–18:00",
               "dataset": "F-D0047-039",
@@ -8099,11 +8359,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "18–20°C",
-                "wx": "陰時多雲短暫雨",
+                "temp": "18–21°C",
+                "wx": "陰短暫雨",
                 "pop": null,
-                "rh": 84,
-                "windKmh": 21.6,
+                "rh": 85,
+                "windKmh": 18.0,
                 "location": "臺東縣太麻里鄉",
                 "window": "12/25 18:00–06:00",
                 "dataset": "F-D0047-039",
@@ -8118,11 +8378,11 @@
                 ]
               },
               {
-                "temp": "17–20°C",
-                "wx": "陰時多雲",
+                "temp": "15–18°C",
+                "wx": "陰天",
                 "pop": null,
-                "rh": 77,
-                "windKmh": 21.6,
+                "rh": 81,
+                "windKmh": 18.0,
                 "location": "臺東縣太麻里鄉",
                 "window": "12/26 06:00–18:00",
                 "dataset": "F-D0047-039",
@@ -8143,10 +8403,10 @@
                 ]
               },
               {
-                "temp": "16–17°C",
-                "wx": "多雲時陰",
+                "temp": "13–15°C",
+                "wx": "陰時多雲",
                 "pop": null,
-                "rh": 79,
+                "rh": 83,
                 "windKmh": 18.0,
                 "location": "臺東縣太麻里鄉",
                 "window": "12/26 18:00–06:00",
@@ -8462,13 +8722,13 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "16–18°C",
+          "temp": "14–16°C",
           "emoji": "☁️",
-          "risk": "green",
-          "status": "陰天",
+          "risk": "yellow",
+          "status": "陰天 · 體感偏冷",
           "wx": "陰天",
           "pop": null,
-          "rh": 75,
+          "rh": 78,
           "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
@@ -8477,10 +8737,10 @@
           "terrainNote": "入夜後東北風強、體感轉涼",
           "comparison": {
             "cwa": {
-              "temp": "16–18°C",
+              "temp": "14–16°C",
               "wx": "陰天",
               "pop": null,
-              "rh": 75,
+              "rh": 78,
               "windKmh": 10.8,
               "location": "臺東縣臺東市",
               "window": "12/26 18:00–06:00",
@@ -8512,11 +8772,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "18–22°C",
-                "wx": "多雲時陰短暫雨",
+                "temp": "19–22°C",
+                "wx": "陰時多雲短暫雨",
                 "pop": null,
-                "rh": 83,
-                "windKmh": 18.0,
+                "rh": 82,
+                "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/25 18:00–06:00",
                 "dataset": "F-D0047-039",
@@ -8531,11 +8791,11 @@
                 ]
               },
               {
-                "temp": "18–19°C",
-                "wx": "陰時多雲",
+                "temp": "16–19°C",
+                "wx": "陰天",
                 "pop": null,
-                "rh": 72,
-                "windKmh": 14.4,
+                "rh": 75,
+                "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/26 06:00–18:00",
                 "dataset": "F-D0047-039",
@@ -8556,10 +8816,10 @@
                 ]
               },
               {
-                "temp": "16–18°C",
+                "temp": "14–16°C",
                 "wx": "陰天",
                 "pop": null,
-                "rh": 75,
+                "rh": 78,
                 "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/26 18:00–06:00",
@@ -8871,7 +9131,7 @@
     {
       "date": "2026-12-27",
       "label": "12/27 (日)",
-      "summary": "冷空氣持續影響，花東縱谷陰涼偏冷",
+      "summary": "多雲時陰偏涼 9–18°C",
       "stops": [
         {
           "id": "d4_taitung",
@@ -8882,14 +9142,14 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": true,
-          "temp": "16–20°C",
+          "temp": "14–18°C",
           "emoji": "☁️",
           "risk": "yellow",
-          "status": "陰天 · 留意強陣風",
-          "wx": "陰天",
+          "status": "多雲時陰 · 留意強陣風",
+          "wx": "多雲時陰",
           "pop": null,
-          "rh": 70,
-          "windKmh": 7.2,
+          "rh": 68,
+          "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：臺東縣臺東市，資料集：F-D0047-039，時段：12/27 06:00–18:00）；同步比對：Google 14–16°C・快取／Open-Meteo 整點 15°C（12/27 08:00）",
@@ -8897,11 +9157,11 @@
           "terrainNote": "清晨偏涼，留意北風與陣風",
           "comparison": {
             "cwa": {
-              "temp": "16–20°C",
-              "wx": "陰天",
+              "temp": "14–18°C",
+              "wx": "多雲時陰",
               "pop": null,
-              "rh": 70,
-              "windKmh": 7.2,
+              "rh": 68,
+              "windKmh": 10.8,
               "location": "臺東縣臺東市",
               "window": "12/27 06:00–18:00",
               "dataset": "F-D0047-039",
@@ -8932,10 +9192,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "16–18°C",
+                "temp": "14–16°C",
                 "wx": "陰天",
                 "pop": null,
-                "rh": 75,
+                "rh": 78,
                 "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/26 18:00–06:00",
@@ -8951,11 +9211,11 @@
                 ]
               },
               {
-                "temp": "16–20°C",
-                "wx": "陰天",
+                "temp": "14–18°C",
+                "wx": "多雲時陰",
                 "pop": null,
-                "rh": 70,
-                "windKmh": 7.2,
+                "rh": 68,
+                "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/27 06:00–18:00",
                 "dataset": "F-D0047-039",
@@ -8976,11 +9236,11 @@
                 ]
               },
               {
-                "temp": "16–18°C",
-                "wx": "多雲時晴",
+                "temp": "15–17°C",
+                "wx": "多雲",
                 "pop": null,
-                "rh": 74,
-                "windKmh": 7.2,
+                "rh": 72,
+                "windKmh": 10.8,
                 "location": "臺東縣臺東市",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-039",
@@ -9295,14 +9555,14 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "12–15°C",
+          "temp": "9–15°C",
           "emoji": "⛅",
-          "risk": "yellow",
-          "status": "多雲時晴 · 體感偏冷",
-          "wx": "多雲時晴",
+          "risk": "red",
+          "status": "低溫警戒 (多雲)",
+          "wx": "多雲",
           "pop": null,
-          "rh": 82,
-          "windKmh": 7.2,
+          "rh": 84,
+          "windKmh": 14.4,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：花蓮縣玉里鎮，資料集：F-D0047-043，時段：12/27 06:00–18:00）；同步比對：Google 10–12°C・快取／Open-Meteo 整點 13°C（12/27 12:00）",
@@ -9310,11 +9570,11 @@
           "terrainNote": "縱谷受海岸山脈阻隔風較弱，但雲多偏涼",
           "comparison": {
             "cwa": {
-              "temp": "12–15°C",
-              "wx": "多雲時晴",
+              "temp": "9–15°C",
+              "wx": "多雲",
               "pop": null,
-              "rh": 82,
-              "windKmh": 7.2,
+              "rh": 84,
+              "windKmh": 14.4,
               "location": "花蓮縣玉里鎮",
               "window": "12/27 06:00–18:00",
               "dataset": "F-D0047-043",
@@ -9345,11 +9605,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "12–13°C",
+                "temp": "9–11°C",
                 "wx": "陰時多雲",
                 "pop": null,
-                "rh": 91,
-                "windKmh": 14.4,
+                "rh": 94,
+                "windKmh": 7.2,
                 "location": "花蓮縣玉里鎮",
                 "window": "12/26 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -9364,11 +9624,11 @@
                 ]
               },
               {
-                "temp": "12–15°C",
-                "wx": "多雲時晴",
+                "temp": "9–15°C",
+                "wx": "多雲",
                 "pop": null,
-                "rh": 82,
-                "windKmh": 7.2,
+                "rh": 84,
+                "windKmh": 14.4,
                 "location": "花蓮縣玉里鎮",
                 "window": "12/27 06:00–18:00",
                 "dataset": "F-D0047-043",
@@ -9389,11 +9649,11 @@
                 ]
               },
               {
-                "temp": "12–13°C",
+                "temp": "11–13°C",
                 "wx": "多雲時晴",
                 "pop": null,
-                "rh": 90,
-                "windKmh": 3.6,
+                "rh": 92,
+                "windKmh": 7.2,
                 "location": "花蓮縣玉里鎮",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -9708,14 +9968,14 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "12–15°C",
-          "emoji": "☁️",
-          "risk": "yellow",
-          "status": "陰天 · 體感偏冷",
-          "wx": "陰天",
+          "temp": "10–15°C",
+          "emoji": "⛅",
+          "risk": "red",
+          "status": "低溫警戒 (晴時多雲)",
+          "wx": "晴時多雲",
           "pop": null,
-          "rh": 86,
-          "windKmh": 7.2,
+          "rh": 83,
+          "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：花蓮縣鳳林鎮，資料集：F-D0047-043，時段：12/27 06:00–18:00）；同步比對：Google 10–13°C・快取／Open-Meteo 整點 15°C（12/27 15:00）",
@@ -9723,11 +9983,11 @@
           "terrainNote": "往花蓮北段移動，水氣與涼意漸增",
           "comparison": {
             "cwa": {
-              "temp": "12–15°C",
-              "wx": "陰天",
+              "temp": "10–15°C",
+              "wx": "晴時多雲",
               "pop": null,
-              "rh": 86,
-              "windKmh": 7.2,
+              "rh": 83,
+              "windKmh": 10.8,
               "location": "花蓮縣鳳林鎮",
               "window": "12/27 06:00–18:00",
               "dataset": "F-D0047-043",
@@ -9758,11 +10018,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "12–13°C",
+                "temp": "10–11°C",
                 "wx": "多雲短暫雨",
                 "pop": null,
                 "rh": 94,
-                "windKmh": 10.8,
+                "windKmh": 7.2,
                 "location": "花蓮縣鳳林鎮",
                 "window": "12/26 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -9777,11 +10037,11 @@
                 ]
               },
               {
-                "temp": "12–15°C",
-                "wx": "陰天",
+                "temp": "10–15°C",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 86,
-                "windKmh": 7.2,
+                "rh": 83,
+                "windKmh": 10.8,
                 "location": "花蓮縣鳳林鎮",
                 "window": "12/27 06:00–18:00",
                 "dataset": "F-D0047-043",
@@ -9802,11 +10062,11 @@
                 ]
               },
               {
-                "temp": "13–14°C",
-                "wx": "陰時多雲",
+                "temp": "11–13°C",
+                "wx": "多雲時晴",
                 "pop": null,
-                "rh": 92,
-                "windKmh": 3.6,
+                "rh": 94,
+                "windKmh": 18.0,
                 "location": "花蓮縣鳳林鎮",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -10121,14 +10381,14 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "15–16°C",
+          "temp": "14–15°C",
           "emoji": "⛅",
-          "risk": "green",
-          "status": "多雲時晴",
-          "wx": "多雲時晴",
+          "risk": "yellow",
+          "status": "多雲 · 體感偏冷",
+          "wx": "多雲",
           "pop": null,
-          "rh": 80,
-          "windKmh": 7.2,
+          "rh": 82,
+          "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮一週",
           "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-043，時段：12/27 18:00–06:00）；同步比對：Google 12–14°C・快取／Open-Meteo 整點 14°C（12/27 18:00）",
@@ -10136,11 +10396,11 @@
           "terrainNote": "傍晚後明顯轉冷，留意局部短暫雨",
           "comparison": {
             "cwa": {
-              "temp": "15–16°C",
-              "wx": "多雲時晴",
+              "temp": "14–15°C",
+              "wx": "多雲",
               "pop": null,
-              "rh": 80,
-              "windKmh": 7.2,
+              "rh": 82,
+              "windKmh": 10.8,
               "location": "花蓮縣花蓮市",
               "window": "12/27 18:00–06:00",
               "dataset": "F-D0047-043",
@@ -10171,11 +10431,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "14–15°C",
-                "wx": "多雲時陰",
+                "temp": "11–13°C",
+                "wx": "多雲時晴",
                 "pop": null,
-                "rh": 85,
-                "windKmh": null,
+                "rh": 84,
+                "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/26 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -10190,11 +10450,11 @@
                 ]
               },
               {
-                "temp": "14–17°C",
-                "wx": "多雲時陰",
+                "temp": "11–16°C",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 73,
-                "windKmh": 21.6,
+                "rh": 75,
+                "windKmh": 10.8,
                 "location": "花蓮縣花蓮市",
                 "window": "12/27 06:00–18:00",
                 "dataset": "F-D0047-043",
@@ -10215,11 +10475,11 @@
                 ]
               },
               {
-                "temp": "15–16°C",
-                "wx": "多雲時晴",
+                "temp": "14–15°C",
+                "wx": "多雲",
                 "pop": null,
-                "rh": 80,
-                "windKmh": 7.2,
+                "rh": 82,
+                "windKmh": 10.8,
                 "location": "花蓮縣花蓮市",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -10530,7 +10790,7 @@
     {
       "date": "2026-12-28",
       "label": "12/28 (一)",
-      "summary": "白天轉晴回溫，坪林入夜仍偏涼",
+      "summary": "晴朗偏涼 10–19°C｜坪林易霧",
       "stops": [
         {
           "id": "d5_hualien",
@@ -10581,11 +10841,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "15–16°C",
-                "wx": "多雲時晴",
+                "temp": "14–15°C",
+                "wx": "多雲",
                 "pop": null,
-                "rh": 80,
-                "windKmh": 7.2,
+                "rh": 82,
+                "windKmh": 10.8,
                 "location": "花蓮縣花蓮市",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-043",
@@ -10940,10 +11200,10 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "13°C",
+                "temp": "12°C",
                 "wx": "多雲時陰",
                 "pop": null,
-                "rh": 83,
+                "rh": 88,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/27 18:00–06:00",
@@ -11299,11 +11559,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "12–14°C",
-                "wx": "陰時多雲",
+                "temp": "12–13°C",
+                "wx": "多雲時晴",
                 "pop": null,
-                "rh": 80,
-                "windKmh": 3.6,
+                "rh": 77,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-003",
@@ -11658,11 +11918,11 @@
           "timeline": {
             "cwa": [
               {
-                "temp": "10–11°C",
-                "wx": "多雲時陰",
+                "temp": "10°C",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 74,
-                "windKmh": 7.2,
+                "rh": 63,
+                "windKmh": 10.8,
                 "location": "新北市坪林區",
                 "window": "12/27 18:00–06:00",
                 "dataset": "F-D0047-071",
@@ -12018,9 +12278,9 @@
             "cwa": [
               {
                 "temp": "12–13°C",
-                "wx": "多雲時晴",
+                "wx": "晴時多雲",
                 "pop": null,
-                "rh": 63,
+                "rh": 62,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/27 18:00–06:00",
