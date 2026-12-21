@@ -4,7 +4,8 @@
 修正重點：
   1. CWA 區間比對改為嚴格落點（StartTime <= target < EndTime），杜絕拿前一夜預報誤配給隔天中午
   2. Open-Meteo 與 Google 逐時查詢與前端統一採「分鐘 >= 30 進位至最接近整點」，前後端數值 100% 一致
-  3. 塔塔加與阿里山高海拔專區改以 F-B0053-035（登山逐3小時）為第一順位，進入 72 小時內自動升級逐3小時
+  3. 塔塔加鎖定 F-B0053-039（塔塔加遊客中心 2,610m），移除高出 629m 的玉山前峰避免氣溫誤跳
+  4. 同步更新 5 天每日摘要（summary）以符合 12/21 最新預報趨勢
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ ITINERARY = [
     {
         "date": "2026-12-24",
         "label": "12/24 (四)",
-        "summary": "北東迎風微雨，中段過山轉晴",
+        "summary": "北部晴時多雲、宜蘭迎風短暫雨，過山轉晴",
         "stops": [
             {
                 "id": "d1_luzhou_xizhi",
@@ -214,7 +215,7 @@ ITINERARY = [
     {
         "date": "2026-12-25",
         "label": "12/25 (五)",
-        "summary": "中南晴暖，入夜冷空氣南下",
+        "summary": "高山偏冷、中南晴暖，入夜冷空氣南下",
         "stops": [
             {
                 "id": "d2_shuili",
@@ -238,14 +239,14 @@ ITINERARY = [
                 "county": "南投縣",
                 "townships": ["信義鄉"],
                 "recreation_lookups": [
-                    ("F-B0053-035", ["塔塔加", "麟趾山", "鹿林山", "玉山前峰"]),
                     ("F-B0053-039", ["塔塔加遊客中心", "塔塔加"]),
-                    ("F-B0053-033", ["塔塔加", "麟趾山", "鹿林山", "玉山前峰"]),
+                    ("F-B0053-035", ["塔塔加", "麟趾山", "鹿林山"]),
+                    ("F-B0053-033", ["塔塔加", "麟趾山", "鹿林山"]),
                 ],
                 "lat": 23.4875,
                 "lon": 120.8886,
                 "high_altitude": True,
-                "terrain_note": "高海拔鞍部；72 小時內優先抓取 CWA 登山逐3小時，其餘時間採用「玉山國家公園塔塔加遊客中心」，Open-Meteo 已指定 2,610m 校正",
+                "terrain_note": "高海拔鞍部；CWA 鎖定「玉山國家公園塔塔加遊客中心（2,610m）」避免誤抓較高海拔山頭，Open-Meteo 已指定 2,610m 校正",
             },
             {
                 "id": "d2_alishan",
@@ -306,7 +307,7 @@ ITINERARY = [
     {
         "date": "2026-12-26",
         "label": "12/26 (六)",
-        "summary": "冷空氣南下，東岸風強降溫",
+        "summary": "冷空氣影響明顯轉冷，東岸強風陰涼",
         "stops": [
             {
                 "id": "d3_fangliao",
@@ -363,7 +364,7 @@ ITINERARY = [
     {
         "date": "2026-12-27",
         "label": "12/27 (日)",
-        "summary": "冷空氣影響，花東縱谷陰涼",
+        "summary": "冷空氣持續影響，花東縱谷陰涼偏冷",
         "stops": [
             {
                 "id": "d4_taitung",
@@ -419,7 +420,7 @@ ITINERARY = [
     {
         "date": "2026-12-28",
         "label": "12/28 (一)",
-        "summary": "北東涼冷，坪林夜騎重點防寒",
+        "summary": "白天轉晴回溫，坪林入夜仍偏涼",
         "stops": [
             {
                 "id": "d5_hualien",
@@ -492,7 +493,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.5 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/1.6 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
