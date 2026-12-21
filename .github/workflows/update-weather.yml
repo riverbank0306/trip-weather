@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # 每 6 小時更新免費的 CWA 官方預報（Google 內建 10 小時冷卻保護，每日僅耗 42 次額度）
+    # 每 6 小時更新免費的 CWA 官方預報與 Open-Meteo（Google 內建 10 小時冷卻保護，每日僅耗 42 次額度）
     - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
@@ -70,6 +70,7 @@ jobs:
           git add data/weather.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(weather): auto update $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase --autostash origin main
             git push
           else
             echo "No changes in weather.json"
