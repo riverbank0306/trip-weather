@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 11:18 CST",
+  "updatedAt": "2026-12-21 14:57 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；螢幕打橫自動切換三來源並列，點擊時間可自訂並儲存各站查詢時段。",
   "sourcesStatus": {
     "cwaConfigured": true,
