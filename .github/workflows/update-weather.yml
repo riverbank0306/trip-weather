@@ -4,8 +4,10 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # 每 6 小時更新免費的 CWA 官方預報與 Open-Meteo（Google 內建 10 小時冷卻保護，每日僅耗 42 次額度）
+    # 每 6 小時自動更新（台灣時間 02:00、08:00、14:00、20:00）
     - cron: '0 */6 * * *'
+    # 出發前兩天（12/22）與前一天（12/23）台灣時間 19:00（UTC 11:00）強制三來源全部重新抓取
+    - cron: '0 11 22,23 12 *'
   workflow_dispatch:
     inputs:
       force_google:
@@ -59,7 +61,7 @@ jobs:
           GOOGLE_WEATHER_API_KEY: ${{ secrets.GOOGLE_WEATHER_API_KEY }}
           GOOGLE_FETCH_HOURLY: 'false'
           GOOGLE_COOLDOWN_HOURS: '10'
-          FORCE_GOOGLE: ${{ github.event.inputs.force_google || 'false' }}
+          FORCE_GOOGLE: ${{ (github.event_name == 'workflow_dispatch' && inputs.force_google) || github.event.schedule == '0 11 22,23 12 *' }}
         run: python scripts/update_weather.py
 
       - name: Commit updated weather.json
