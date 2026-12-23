@@ -87,8 +87,8 @@
 
       --hint-land-bg: rgba(16, 185, 129, 0.14);
       --hint-land-fg: #a7f3d0;
-      --hint-swipe-bg: rgba(139, 92, 246, 0.14);
-      --hint-swipe-fg: #e9d5ff;
+      --hint-swipe-bg: rgba(59, 130, 246, 0.14);
+      --hint-swipe-fg: #bfdbfe;
 
       --hover-bg: rgba(37, 99, 235, 0.18);
       --hover-om-bg: rgba(139, 92, 246, 0.18);
@@ -185,8 +185,8 @@
 
       --hint-land-bg: #ecfdf5;
       --hint-land-fg: #065f46;
-      --hint-swipe-bg: #f5f3ff;
-      --hint-swipe-fg: #5b21b6;
+      --hint-swipe-bg: #eff6ff;
+      --hint-swipe-fg: #1e40af;
 
       --hover-bg: #eff6ff;
       --hover-om-bg: #f5f3ff;
@@ -364,15 +364,15 @@
       color: var(--text-strong);
       border-color: var(--border);
     }
-    .mode-btn[data-mode="google"].active {
-      background: var(--mode-g-active-bg);
-      border-color: var(--google-bd);
-      color: var(--mode-g-active-fg);
-    }
     .mode-btn[data-mode="openmeteo"].active {
       background: var(--mode-om-active-bg);
       border-color: var(--om-bd);
       color: var(--mode-om-active-fg);
+    }
+    .mode-btn[data-mode="google"].active {
+      background: var(--mode-g-active-bg);
+      border-color: var(--google-bd);
+      color: var(--mode-g-active-fg);
     }
     .mode-btn[data-mode="all"].active {
       background: var(--mode-all-active-bg);
@@ -395,7 +395,7 @@
     }
     .mode-hint.is-swipe {
       background: var(--hint-swipe-bg);
-      border: 1px solid var(--om-bd);
+      border: 1px solid var(--google-bd);
       color: var(--hint-swipe-fg);
     }
 
@@ -982,8 +982,8 @@
     </header>
 
     <div class="mode-bar" id="modeBar">
-      <button class="mode-btn active" data-mode="google" type="button">🏛️ CWA ＋<br>📍 Google</button>
-      <button class="mode-btn" data-mode="openmeteo" type="button">🏛️ CWA ＋<br>🌍 Open-Meteo</button>
+      <button class="mode-btn active" data-mode="openmeteo" type="button">🏛️ CWA ＋<br>🌍 Open-Meteo</button>
+      <button class="mode-btn" data-mode="google" type="button">🏛️ CWA ＋<br>📍 Google</button>
       <button class="mode-btn" data-mode="all" type="button">📊 三來源並列<br>(原字體大小)</button>
     </div>
     <div class="mode-hint" id="modeHint"></div>
@@ -1008,7 +1008,7 @@
 
     <section class="bottom-info-card">
       <div class="rule-banner" id="priorityRule">
-        左側固定以中央氣象署為主；螢幕打橫自動切換三來源並列、打直恢復原模式。點擊任一站點「時間」可自訂幾點幾分並儲存，三來源同步更新。
+        左側固定以中央氣象署為主；預設搭配 Open-Meteo（整點＋高山海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）、打直恢復原模式。點擊任一站點「時間」可自訂幾點幾分並儲存，三來源同步更新。
       </div>
       <div class="legend-bar">
         <span class="legend-item">🕒 點擊時間可改時段</span>
@@ -1051,7 +1051,7 @@
   </div>
 
   <script>
-    const LS_MODE_KEY = 'moto_weather_view_mode';
+    const LS_MODE_KEY = 'moto_weather_view_mode_v2';
     const LS_DATE_KEY = 'moto_weather_active_date';
     const LS_TIMES_KEY = 'moto_weather_custom_times';
     const LS_THEME_KEY = 'moto_weather_theme';
@@ -1091,8 +1091,9 @@
     let activeDayIdx = 0;
     let activeRisk = 'all';
 
-    let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'google';
-    if (!['google', 'openmeteo', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'google';
+    // 預設以 CWA ＋ Open-Meteo 為第一選項
+    let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'openmeteo';
+    if (!['openmeteo', 'google', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'openmeteo';
 
     function isLandscapeScreen() {
       if (window.matchMedia) {
@@ -1116,6 +1117,25 @@
     let customTimes = loadCustomTimes();
     function saveCustomTimes() {
       localStorage.setItem(LS_TIMES_KEY, JSON.stringify(customTimes));
+      updateResetAllBtn();
+    }
+    // Bug 修復：自動清除已與後端最新預設時間相同（或已不存在）的舊自訂時間鍵，避免頂部殘留重設按鈕
+    function pruneRedundantCustomTimes() {
+      if (!weatherData || !Array.isArray(weatherData.days)) return;
+      const defaultById = {};
+      weatherData.days.forEach(d => {
+        (d.stops || []).forEach(st => { defaultById[st.id] = st.time; });
+      });
+      let changed = false;
+      Object.keys(customTimes).forEach(id => {
+        if (!(id in defaultById) || customTimes[id] === defaultById[id]) {
+          delete customTimes[id];
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(LS_TIMES_KEY, JSON.stringify(customTimes));
+      }
       updateResetAllBtn();
     }
     function updateResetAllBtn() {
@@ -1239,13 +1259,16 @@
 
       const tl = st.timeline || null;
       let cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
-      let ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
       let om = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
+      let ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
 
       if (tl) {
         if (Array.isArray(tl.cwa) && tl.cwa.length > 0) {
           const hit = tl.cwa.find(slot => Array.isArray(slot.hours) && slot.hours.includes(hh));
           cwa = hit || null;
+        }
+        if (tl.openMeteo && Object.keys(tl.openMeteo).length > 0) {
+          om = tl.openMeteo[nearestHrKey] || tl.openMeteo[floorHrKey] || om;
         }
         if (tl.google) {
           if (tl.google.hours && tl.google.hours[nearestHrKey]) {
@@ -1256,9 +1279,6 @@
             ggl = (isNight ? tl.google.night : tl.google.day) || tl.google.day || tl.google.night || ggl;
           }
         }
-        if (tl.openMeteo && Object.keys(tl.openMeteo).length > 0) {
-          om = tl.openMeteo[nearestHrKey] || tl.openMeteo[floorHrKey] || om;
-        }
       }
 
       if (!isCustom) {
@@ -1266,8 +1286,8 @@
           displayTime: st.time,
           isCustom: false,
           cwa,
-          ggl,
           om,
+          ggl,
           sourceType: st.sourceType,
           risk: st.risk,
           emoji: st.emoji,
@@ -1277,6 +1297,7 @@
         };
       }
 
+      // 優先順序：CWA（為主） → Open-Meteo → Google
       let sourceType = 'baseline';
       let primary = null;
       let altitudeWarning = false;
@@ -1285,13 +1306,14 @@
         sourceType = 'cwa';
         primary = cwa;
         if (st.highAltitude && !cwa.isSpecial) altitudeWarning = true;
+      } else if (om) {
+        sourceType = 'openmeteo';
+        primary = om;
+        if (st.highAltitude && !om.calibrated) altitudeWarning = true;
       } else if (ggl) {
         sourceType = 'google';
         primary = ggl;
         if (st.highAltitude) altitudeWarning = true;
-      } else if (om) {
-        sourceType = 'openmeteo';
-        primary = om;
       }
 
       const wx = (primary && primary.wx) || '多雲';
@@ -1334,16 +1356,16 @@
       const emoji = pickWxIcon(wx, pop, st.fogProne);
       const parts = [];
       if (cwa) parts.push(`CWA ${cwa.temp}（${cwa.window || ''}）`);
-      if (ggl) parts.push(`Google ${ggl.temp}（${ggl.window || ''}）`);
       if (om) parts.push(`Open-Meteo ${om.temp}（${om.window || ''}）`);
+      if (ggl) parts.push(`Google ${ggl.temp}（${ggl.window || ''}）`);
       const sourceRemark = `已套用自訂時間 ${timeStr}（原預設 ${st.time}）：${parts.join('／') || '尚無對應時段資料'}`;
 
       return {
         displayTime: timeStr,
         isCustom: true,
         cwa,
-        ggl,
         om,
+        ggl,
         sourceType,
         risk,
         emoji,
@@ -1434,10 +1456,10 @@
 
       const hint = document.getElementById('modeHint');
       if (landscape && viewMode === 'all') {
-        hint.textContent = '📱 橫向螢幕已自動切換三來源並列（打直後將恢復原本選擇的模式）';
+        hint.textContent = '📱 橫向螢幕已自動切換三來源並列：CWA｜Open-Meteo｜Google（打直恢復原模式）';
         hint.className = 'mode-hint show is-landscape';
       } else if (!landscape && viewMode === 'all' && window.innerWidth < 560) {
-        hint.textContent = '↔️ 直式螢幕維持原字體不縮小，各站區塊往左滑即可看最右側 Open-Meteo';
+        hint.textContent = '↔️ 直式螢幕維持原字體不縮小，各站區塊往左滑即可看最右側 Google 天氣';
         hint.className = 'mode-hint show is-swipe';
       } else {
         hint.className = 'mode-hint';
@@ -1461,11 +1483,14 @@
       document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
       const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
       const omCount = s.openMeteoStopsCount ?? 0;
+      const omPrimaryTxt = s.openMeteoPrimaryCount ? `（補齊 ${s.openMeteoPrimaryCount} 站）` : '';
+      const gLoaded = s.googleLoadedStopsCount ?? s.googleStopsCount ?? 0;
+      const gPrimaryTxt = s.googleStopsCount ? `（補齊 ${s.googleStopsCount} 站）` : '';
       const summary = document.getElementById('sourceSummary');
       summary.innerHTML = `
         <span class="pill pill-cwa">🏛️ 中央氣象署為主：${s.cwaStopsCount ?? 0} 站${specialTxt}</span>
-        <span class="pill pill-google">📍 Google 補齊：${s.googleStopsCount ?? 0} 站</span>
-        <span class="pill pill-om">🌍 Open-Meteo 整點：${omCount} 站</span>
+        <span class="pill pill-om">🌍 Open-Meteo 整點：${omCount} 站${omPrimaryTxt}</span>
+        <span class="pill pill-google">📍 Google 參考：${gLoaded} 站${gPrimaryTxt}</span>
         ${(s.baselineStopsCount ?? 0) > 0 ? `<span class="pill pill-warn">⚠️ 基準：${s.baselineStopsCount} 站</span>` : ''}
       `;
       updateResetAllBtn();
@@ -1528,33 +1553,6 @@
       `;
     }
 
-    function buildGoogleBox(resolved, googleUrl, dtInfo) {
-      const ggl = resolved.ggl;
-      const isGooglePrimary = resolved.sourceType === 'google';
-      const gglTempHtml = ggl
-        ? `<div class="box-temp">${ggl.temp || '—'}</div>`
-        : `<div class="box-temp empty">無即時數據</div>`;
-      const gglSubHtml = ggl
-        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
-           ${renderMetricsHtml(ggl)}
-           <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}${ggl.cached ? ' (快取)' : ''}</div>`
-        : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
-
-      return `
-        <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
-          <div>
-            <div class="source-head google">
-              <span>📍 Google 天氣</span>
-              ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
-            </div>
-            ${gglTempHtml}
-            ${gglSubHtml}
-          </div>
-          <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
-        </a>
-      `;
-    }
-
     function buildOpenMeteoBox(resolved) {
       const om = resolved.om;
       const isOmPrimary = resolved.sourceType === 'openmeteo';
@@ -1585,6 +1583,33 @@
       `;
     }
 
+    function buildGoogleBox(resolved, googleUrl, dtInfo) {
+      const ggl = resolved.ggl;
+      const isGooglePrimary = resolved.sourceType === 'google';
+      const gglTempHtml = ggl
+        ? `<div class="box-temp">${ggl.temp || '—'}</div>`
+        : `<div class="box-temp empty">無即時數據</div>`;
+      const gglSubHtml = ggl
+        ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
+           ${renderMetricsHtml(ggl)}
+           <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}${ggl.cached ? ' (快取)' : ''}</div>`
+        : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
+
+      return `
+        <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="source-head google">
+              <span>📍 Google 天氣</span>
+              ${isGooglePrimary ? '<span class="primary-chip">為主</span>' : ''}
+            </div>
+            ${gglTempHtml}
+            ${gglSubHtml}
+          </div>
+          <div class="link-cta"><span>Google 查 ${dtInfo.short || '當日'}</span><span>↗</span></div>
+        </a>
+      `;
+    }
+
     function renderDay() {
       const day = weatherData.days[activeDayIdx];
       const dtInfo = formatZhDate(day.date);
@@ -1610,14 +1635,15 @@
         const cwaLink = getCwaLink(st);
         const googleUrl = getGoogleWeatherUrl(st, day.date);
 
+        // 左側固定 CWA；預設搭配 Open-Meteo；三欄順序為 CWA｜Open-Meteo｜Google
         let boxesHtml = buildCwaBox(res, cwaLink);
-        if (viewMode === 'google') {
-          boxesHtml += buildGoogleBox(res, googleUrl, dtInfo);
-        } else if (viewMode === 'openmeteo') {
+        if (viewMode === 'openmeteo') {
           boxesHtml += buildOpenMeteoBox(res);
+        } else if (viewMode === 'google') {
+          boxesHtml += buildGoogleBox(res, googleUrl, dtInfo);
         } else {
-          boxesHtml += buildGoogleBox(res, googleUrl, dtInfo);
           boxesHtml += buildOpenMeteoBox(res);
+          boxesHtml += buildGoogleBox(res, googleUrl, dtInfo);
         }
 
         let extrasHtml = '';
@@ -1642,7 +1668,7 @@
                 <span class="elev-tag">${st.elevation}</span>
               </div>
               <div class="status-line">${riskDot(res.risk)} ${res.emoji} ${res.status}</div>
-              ${res.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：CWA 尚無公開專區代碼，請點左側 CWA 專頁或切看 Open-Meteo 校正值</div>' : ''}
+              ${res.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：CWA 尚無公開專區代碼，請點左側 CWA 專頁或參考右側 Open-Meteo 校正值</div>' : ''}
             </div>
           </div>
 
@@ -1697,8 +1723,8 @@
 
       document.getElementById('modalPreview').innerHTML = `
         <div class="preview-row"><span class="preview-src cwa">🏛️ 中央氣象署</span><span class="preview-val">${fmtLine(preview.cwa)}</span></div>
-        <div class="preview-row"><span class="preview-src ggl">📍 Google 天氣</span><span class="preview-val">${fmtLine(preview.ggl)}</span></div>
         <div class="preview-row"><span class="preview-src om">🌍 Open-Meteo</span><span class="preview-val">${fmtLine(preview.om)}</span></div>
+        <div class="preview-row"><span class="preview-src ggl">📍 Google 天氣</span><span class="preview-val">${fmtLine(preview.ggl)}</span></div>
       `;
     }
 
@@ -1777,6 +1803,8 @@
         const res = await fetch(`./data/weather.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         weatherData = await res.json();
+
+        pruneRedundantCustomTimes();
 
         const savedDate = localStorage.getItem(LS_DATE_KEY);
         if (savedDate) {
