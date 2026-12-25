@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・除錯完成版）
+2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・每小時更新版）
 優先順序：
   1. 中央氣象署（CWA）官方預報為主（3天逐3小時 → 1週日夜；高山鎖定官方育樂專區）
   2. Open-Meteo 為第二順位（全日24小時逐時預報＋高海拔 elevation 降尺度校正）
-  3. Google 天氣為第三順位（受 10 小時冷卻與 HTTP 429 快取保護）
-本次除錯修正：
-  - 修正 CWA 3天資料集尾端缺 Wx（天氣現象）時不回傳半殘資料，自動退回完整 7 天資料集
-  - 修正 _extract_temps 對半形減號區間（如 14-18°C）的負號誤判
-  - 補齊 build_day_summary 超過 2 站易霧時的「等」字
+  3. Google 天氣為第三順位（受 10 小時冷卻與 HTTP 429 快取保護，單日耗量 <= 66/100 次）
+本次更新：
+  - 新增 12/26 10:30 墾丁（屏東縣恆春鎮）於枋寮之後、旭海之前（全行程共 29 站）
+  - 獨立記錄 cwaUpdatedAt / openMeteoUpdatedAt / googleUpdatedAt 供首頁顯示各來源最新更新時間
 """
 
 from __future__ import annotations
@@ -326,6 +325,19 @@ ITINERARY = [
                 "terrain_note": "降溫有感，上午西岸相對較乾",
             },
             {
+                "id": "d3_kenting",
+                "time": "10:30",
+                "name": "墾丁",
+                "elevation": "恆春半島沿海",
+                "county": "屏東縣",
+                "townships": ["恆春鎮"],
+                "lat": 21.9444,
+                "lon": 120.7988,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "恆春半島受冬季落山風與東北季風影響顯著，騎乘沿海與台 26 線留意強陣風與側風",
+            },
+            {
                 "id": "d3_xuhai",
                 "time": "12:00",
                 "name": "旭海",
@@ -497,7 +509,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/1.8 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/1.9 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -787,12 +799,6 @@ def parse_cwa_location_record(
     }
 
     def find_best_slot(time_list: list[dict[str, Any]]) -> dict[str, Any] | None:
-        """
-        嚴格落點比對：
-        - 區間型資料（StartTime / EndTime）：必須嚴格滿足 StartTime <= target_dt < EndTime，
-          絕不跨區間借用前一夜或隔日資料。
-        - 時間點資料（DataTime）：3 天逐 3 小時容許 +/- 2 小時；一週預報容許 +/- 3 小時。
-        """
         best_slot = None
         best_diff = None
         for t in time_list:
@@ -873,7 +879,6 @@ def parse_cwa_location_record(
 
     if parsed["temp"] is None and parsed["min_temp"] is None and parsed["max_temp"] is None:
         return None
-    # Bug 修復：3天資料集最尾端若僅有溫度時間點但缺天氣現象區間，退回完整 7 天資料集
     if granularity == "3d" and not parsed["wx"]:
         return None
     return parsed
@@ -1466,12 +1471,18 @@ def build_data() -> dict[str, Any]:
     force_google = os.environ.get("FORCE_GOOGLE", "false").lower() == "true"
     cooldown_hours = float(os.environ.get("GOOGLE_COOLDOWN_HOURS", "10"))
 
+    total_stops = sum(len(d["stops"]) for d in ITINERARY)
     baseline_by_id: dict[str, dict[str, Any]] = {}
+    prev_cwa_updated_at: str | None = None
+    prev_om_updated_at: str | None = None
     prev_google_updated_at: str | None = None
     if DATA_PATH.exists():
         try:
             old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-            prev_google_updated_at = (old.get("sourcesStatus") or {}).get("googleUpdatedAt")
+            old_st = old.get("sourcesStatus") or {}
+            prev_cwa_updated_at = old_st.get("cwaUpdatedAt") or old.get("updatedAt")
+            prev_om_updated_at = old_st.get("openMeteoUpdatedAt") or old.get("updatedAt")
+            prev_google_updated_at = old_st.get("googleUpdatedAt")
             for d in old.get("days", []):
                 for s in d.get("stops", []):
                     baseline_by_id[s["id"]] = s
@@ -1482,7 +1493,7 @@ def build_data() -> dict[str, Any]:
         1 for s in baseline_by_id.values() if (s.get("comparison") or {}).get("google")
     )
     skip_google_cooldown = False
-    if google_key and not force_google and prev_google_updated_at and cached_google_count >= 20:
+    if google_key and not force_google and prev_google_updated_at and cached_google_count >= total_stops:
         prev_dt = parse_cst_stamp(prev_google_updated_at)
         if prev_dt and (now_tw - prev_dt).total_seconds() < cooldown_hours * 3600:
             skip_google_cooldown = True
@@ -1575,7 +1586,6 @@ def build_data() -> dict[str, Any]:
             source_remark = "尚無即時預報資料"
             primary_rec: dict[str, Any] | None = None
 
-            # 優先順序：1. CWA（為主） → 2. Open-Meteo（整點＋海拔校正） → 3. Google 天氣
             if cwa_rec:
                 is_special = bool(cwa_rec.get("is_special_station"))
                 if is_special:
@@ -1689,6 +1699,8 @@ def build_data() -> dict[str, Any]:
         )
 
     rec_loaded = {k: len(cwa_cache.get(k, [])) for k in CWA_RECREATION_DATASETS}
+    cwa_updated_at = now_str if (cwa_key and cwa_used_count > 0) else prev_cwa_updated_at
+    om_updated_at = now_str if om_loaded_stops > 0 else prev_om_updated_at
 
     return {
         "updatedAt": now_str,
@@ -1696,10 +1708,13 @@ def build_data() -> dict[str, Any]:
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
             "googleConfigured": bool(google_key),
+            "cwaUpdatedAt": cwa_updated_at,
+            "openMeteoUpdatedAt": om_updated_at,
             "googleUpdatedAt": google_updated_at,
             "googleSkippedByCooldown": skip_google_cooldown,
             "googleQuotaHit": google_quota_hit,
             "cwaRecreationLoaded": rec_loaded,
+            "totalStopsCount": total_stops,
             "cwaStopsCount": cwa_used_count,
             "cwaSpecialStopsCount": cwa_special_count,
             "openMeteoStopsCount": om_loaded_stops,
@@ -1720,10 +1735,11 @@ def main() -> int:
     DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATA_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     st = result["sourcesStatus"]
+    total = st["totalStopsCount"]
     g_mode = "COOLDOWN_SKIP" if st["googleSkippedByCooldown"] else ("HTTP_429_CACHED" if st["googleQuotaHit"] else "LIVE")
     print(
         f"[update_weather] Keys(CWA={st['cwaConfigured']}, Google={st['googleConfigured']}, GoogleMode={g_mode}) | "
-        f"OpenMeteo={st['openMeteoStopsCount']}/28 | GoogleLoaded={st['googleLoadedStopsCount']}/28 | "
+        f"OpenMeteo={st['openMeteoStopsCount']}/{total} | GoogleLoaded={st['googleLoadedStopsCount']}/{total} | "
         f"RecreationLoaded={st['cwaRecreationLoaded']}"
     )
     print(
