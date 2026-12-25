@@ -4,10 +4,8 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # 每 6 小時自動更新（台灣時間 02:00、08:00、14:00、20:00）
-    - cron: '0 */6 * * *'
-    # 出發前兩天（12/22）與前一天（12/23）台灣時間 19:00（UTC 11:00）強制三來源全部重新抓取
-    - cron: '0 11 22,23 12 *'
+    # 每小時第 10 分鐘自動更新 CWA 與 Open-Meteo（避開整點尖峰延遲；Google 內建 10 小時冷卻保護，不超免費額度）
+    - cron: '10 * * * *'
   workflow_dispatch:
     inputs:
       force_google:
@@ -54,14 +52,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Fetch CWA (Priority) & Google Weather (Fallback)
+      - name: Fetch CWA (Priority) & Open-Meteo & Google Weather
         if: steps.check.outputs.run_fetch == 'true'
         env:
           CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
           GOOGLE_WEATHER_API_KEY: ${{ secrets.GOOGLE_WEATHER_API_KEY }}
           GOOGLE_FETCH_HOURLY: 'false'
           GOOGLE_COOLDOWN_HOURS: '10'
-          FORCE_GOOGLE: ${{ (github.event_name == 'workflow_dispatch' && inputs.force_google) || github.event.schedule == '0 11 22,23 12 *' }}
+          FORCE_GOOGLE: ${{ github.event_name == 'workflow_dispatch' && inputs.force_google }}
         run: python scripts/update_weather.py
 
       - name: Commit updated weather.json
@@ -85,6 +83,9 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: '.'
+
+      - name: Wait for artifact indexing
+        run: sleep 5
 
       - name: Deploy to GitHub Pages
         id: deployment
