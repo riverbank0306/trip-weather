@@ -1136,13 +1136,12 @@
     let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'openmeteo';
     if (!['openmeteo', 'google', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'openmeteo';
 
+    // 徹底避免跨時區裝置日光節約誤差：直接以 UTC 時間戳 + 8 小時取 UTC 年月日
     function getTaiwanTodayIso() {
-      const now = new Date();
-      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-      const tw = new Date(utcMs + 8 * 3600000);
-      const y = tw.getFullYear();
-      const m = String(tw.getMonth() + 1).padStart(2, '0');
-      const d = String(tw.getDate()).padStart(2, '0');
+      const tw = new Date(Date.now() + 8 * 3600000);
+      const y = tw.getUTCFullYear();
+      const m = String(tw.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(tw.getUTCDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
 
@@ -1232,13 +1231,7 @@
       d2_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
 
       d3_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
-      d3_kenting: {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001304',
-        label: 'CWA 恆春鎮(墾丁)',
-        extras: [
-          { label: '🏛️ CWA 墾丁國家公園', url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E016' }
-        ]
-      },
+      d3_kenting: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001304', label: 'CWA 恆春鎮(墾丁)' },
       d3_xuhai: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001333', label: 'CWA 牡丹鄉(旭海)' },
       d3_jinlun: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001409', label: 'CWA 太麻里(金崙)' },
       d3_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
@@ -1546,14 +1539,14 @@
       const s = weatherData.sourcesStatus || {};
       document.getElementById('updatedAt').textContent = `看板最後同步：${weatherData.updatedAt}`;
 
-      // 首頁各天氣來源最新更新時間
-      const cwaTime = fmtShortStamp(s.cwaUpdatedAt || weatherData.updatedAt);
-      const omTime = fmtShortStamp(s.openMeteoUpdatedAt || weatherData.updatedAt);
-      const gTime = fmtShortStamp(s.googleUpdatedAt);
+      // 準確呈現各來源實際成功更新時間（不把整批失敗誤報為剛更新）
+      const cwaTs = s.cwaUpdatedAt || (s.cwaStopsCount > 0 ? weatherData.updatedAt : null);
+      const omTs = s.openMeteoUpdatedAt || (s.openMeteoStopsCount > 0 ? weatherData.updatedAt : null);
+      const gTs = s.googleUpdatedAt || null;
       document.getElementById('sourceTimes').innerHTML = `
-        <span class="src-time-chip cwa">🏛️ CWA：${cwaTime}</span>
-        <span class="src-time-chip om">🌍 Open-Meteo：${omTime}</span>
-        <span class="src-time-chip ggl">📍 Google：${gTime}</span>
+        <span class="src-time-chip cwa">🏛️ CWA：${fmtShortStamp(cwaTs)}</span>
+        <span class="src-time-chip om">🌍 Open-Meteo：${fmtShortStamp(omTs)}</span>
+        <span class="src-time-chip ggl">📍 Google：${fmtShortStamp(gTs)}</span>
       `;
 
       const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
