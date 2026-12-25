@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
   schedule:
-    # 每小時第 10 分鐘自動更新 CWA 與 Open-Meteo（避開整點尖峰延遲；Google 內建 10 小時冷卻保護，不超免費額度）
+    # 每小時第 10 分鐘自動更新 CWA 與 Open-Meteo（避開整點尖峰延遲；Google 內建 10 小時冷卻與 429 重置保護）
     - cron: '10 * * * *'
   workflow_dispatch:
     inputs:
@@ -33,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Check whether weather fetch is needed
         id: check
