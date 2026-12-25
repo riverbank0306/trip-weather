@@ -277,9 +277,31 @@
     .reset-all-btn.show { display: inline-flex; align-items: center; }
     .meta-line {
       margin-top: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
+    .source-times {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .src-time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-soft);
+      color: var(--text-body);
+      white-space: nowrap;
+    }
+    .src-time-chip.cwa { border-color: var(--cwa-bd); color: var(--cwa-fg); background: var(--cwa-bg); }
+    .src-time-chip.om { border-color: var(--om-bd); color: var(--om-fg); background: var(--om-bg); }
+    .src-time-chip.ggl { border-color: var(--google-bd); color: var(--google-fg); background: var(--google-bg); }
 
     /* Info card (at bottom) */
     .bottom-info-card {
@@ -420,11 +442,28 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
     .tab-btn.active {
       background: #2563eb;
       color: #ffffff;
       border-color: #3b82f6;
+    }
+    .today-tag {
+      font-size: 0.64rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      font-weight: 700;
+    }
+    .tab-btn:not(.active) .today-tag {
+      background: var(--cwa-bg);
+      color: var(--cwa-fg);
+      border: 1px solid var(--cwa-bd);
     }
 
     /* Filters */
@@ -979,6 +1018,7 @@
         </div>
       </div>
       <div class="meta-line" id="updatedAt">資料載入中…</div>
+      <div class="source-times" id="sourceTimes"></div>
     </header>
 
     <div class="mode-bar" id="modeBar">
@@ -1008,7 +1048,7 @@
 
     <section class="bottom-info-card">
       <div class="rule-banner" id="priorityRule">
-        左側固定以中央氣象署為主；預設搭配 Open-Meteo（整點＋高山海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）、打直恢復原模式。點擊任一站點「時間」可自訂幾點幾分並儲存，三來源同步更新。
+        左側固定以中央氣象署為主；預設搭配 Open-Meteo（整點＋高山海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）、打直恢復原模式。行程期間開啟網頁將自動跳轉至當日分頁。
       </div>
       <div class="legend-bar">
         <span class="legend-item">🕒 點擊時間可改時段</span>
@@ -1020,7 +1060,7 @@
     </section>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每 6 小時自動更新 · 外觀、自訂時間與日期位置儲存於本機瀏覽器
+      固定分享網址 · 由 GitHub Actions 每小時自動更新 CWA 與 Open-Meteo · 外觀、自訂時間儲存於本機瀏覽器
     </footer>
   </div>
 
@@ -1053,6 +1093,7 @@
   <script>
     const LS_MODE_KEY = 'moto_weather_view_mode_v2';
     const LS_DATE_KEY = 'moto_weather_active_date';
+    const SS_DATE_KEY = 'moto_weather_session_date';
     const LS_TIMES_KEY = 'moto_weather_custom_times';
     const LS_THEME_KEY = 'moto_weather_theme';
 
@@ -1095,6 +1136,23 @@
     let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'openmeteo';
     if (!['openmeteo', 'google', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'openmeteo';
 
+    function getTaiwanTodayIso() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const tw = new Date(utcMs + 8 * 3600000);
+      const y = tw.getFullYear();
+      const m = String(tw.getMonth() + 1).padStart(2, '0');
+      const d = String(tw.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fmtShortStamp(ts) {
+      if (!ts) return '尚未更新';
+      const m = /(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(String(ts));
+      if (m) return `${parseInt(m[2], 10)}/${parseInt(m[3], 10)} ${m[4]}`;
+      return String(ts).replace(' CST', '');
+    }
+
     function isLandscapeScreen() {
       if (window.matchMedia) {
         return window.matchMedia('(orientation: landscape)').matches && window.innerWidth > window.innerHeight;
@@ -1119,7 +1177,6 @@
       localStorage.setItem(LS_TIMES_KEY, JSON.stringify(customTimes));
       updateResetAllBtn();
     }
-    // Bug 修復：自動清除已與後端最新預設時間相同（或已不存在）的舊自訂時間鍵，避免頂部殘留重設按鈕
     function pruneRedundantCustomTimes() {
       if (!weatherData || !Array.isArray(weatherData.days)) return;
       const defaultById = {};
@@ -1175,6 +1232,13 @@
       d2_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
 
       d3_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
+      d3_kenting: {
+        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001304',
+        label: 'CWA 恆春鎮(墾丁)',
+        extras: [
+          { label: '🏛️ CWA 墾丁國家公園', url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E016' }
+        ]
+      },
       d3_xuhai: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001333', label: 'CWA 牡丹鄉(旭海)' },
       d3_jinlun: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001409', label: 'CWA 太麻里(金崙)' },
       d3_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
@@ -1217,6 +1281,7 @@
       d2_jiaxian: '高雄市甲仙區',
       d2_fangliao: '屏東縣枋寮鄉',
       d3_fangliao: '屏東縣枋寮鄉',
+      d3_kenting: '屏東縣恆春鎮墾丁',
       d3_xuhai: '屏東縣牡丹鄉旭海',
       d3_jinlun: '台東縣太麻里鄉金崙',
       d3_taitung: '台東市',
@@ -1297,7 +1362,6 @@
         };
       }
 
-      // 優先順序：CWA（為主） → Open-Meteo → Google
       let sourceType = 'baseline';
       let primary = null;
       let altitudeWarning = false;
@@ -1480,7 +1544,18 @@
 
     function renderHeader() {
       const s = weatherData.sourcesStatus || {};
-      document.getElementById('updatedAt').textContent = `最後更新：${weatherData.updatedAt}`;
+      document.getElementById('updatedAt').textContent = `看板最後同步：${weatherData.updatedAt}`;
+
+      // 首頁各天氣來源最新更新時間
+      const cwaTime = fmtShortStamp(s.cwaUpdatedAt || weatherData.updatedAt);
+      const omTime = fmtShortStamp(s.openMeteoUpdatedAt || weatherData.updatedAt);
+      const gTime = fmtShortStamp(s.googleUpdatedAt);
+      document.getElementById('sourceTimes').innerHTML = `
+        <span class="src-time-chip cwa">🏛️ CWA：${cwaTime}</span>
+        <span class="src-time-chip om">🌍 Open-Meteo：${omTime}</span>
+        <span class="src-time-chip ggl">📍 Google：${gTime}</span>
+      `;
+
       const specialTxt = s.cwaSpecialStopsCount ? `（含高海拔專區 ${s.cwaSpecialStopsCount} 站）` : '';
       const omCount = s.openMeteoStopsCount ?? 0;
       const omPrimaryTxt = s.openMeteoPrimaryCount ? `（補齊 ${s.openMeteoPrimaryCount} 站）` : '';
@@ -1505,15 +1580,20 @@
     function renderTabs() {
       const el = document.getElementById('dayTabs');
       if (!el) return;
+      const todayIso = getTaiwanTodayIso();
       el.innerHTML = '';
       let activeBtn = null;
       weatherData.days.forEach((d, idx) => {
         const btn = document.createElement('button');
         btn.className = 'tab-btn' + (idx === activeDayIdx ? ' active' : '');
-        btn.textContent = d.label;
+        const isToday = d.date === todayIso;
+        btn.innerHTML = isToday ? `<span>${d.label}</span><span class="today-tag">今日</span>` : `<span>${d.label}</span>`;
         btn.onclick = () => {
           activeDayIdx = idx;
           localStorage.setItem(LS_DATE_KEY, d.date);
+          try {
+            sessionStorage.setItem(SS_DATE_KEY, JSON.stringify({ date: d.date, onDay: todayIso }));
+          } catch (e) {}
           renderTabs();
           renderDay();
         };
@@ -1635,7 +1715,6 @@
         const cwaLink = getCwaLink(st);
         const googleUrl = getGoogleWeatherUrl(st, day.date);
 
-        // 左側固定 CWA；預設搭配 Open-Meteo；三欄順序為 CWA｜Open-Meteo｜Google
         let boxesHtml = buildCwaBox(res, cwaLink);
         if (viewMode === 'openmeteo') {
           boxesHtml += buildOpenMeteoBox(res);
@@ -1798,6 +1877,36 @@
       }
     };
 
+    function resolveInitialDayIdx() {
+      const todayIso = getTaiwanTodayIso();
+      const todayIdx = weatherData.days.findIndex(d => d.date === todayIso);
+
+      // 若同一天、同分頁內已手動切換日期後按重新整理，停留在剛檢視的日期
+      try {
+        const raw = sessionStorage.getItem(SS_DATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.onDay === todayIso && parsed.date) {
+            const sessIdx = weatherData.days.findIndex(d => d.date === parsed.date);
+            if (sessIdx >= 0) return sessIdx;
+          }
+        }
+      } catch (e) {}
+
+      // 行程發生中（今天就在行程日期內）：打開網頁直接跳到當天
+      if (todayIdx >= 0) {
+        return todayIdx;
+      }
+
+      // 非行程日期：回到上次檢視日期或第一天
+      const savedDate = localStorage.getItem(LS_DATE_KEY);
+      if (savedDate) {
+        const foundIdx = weatherData.days.findIndex(d => d.date === savedDate);
+        if (foundIdx >= 0) return foundIdx;
+      }
+      return 0;
+    }
+
     async function loadWeather() {
       try {
         const res = await fetch(`./data/weather.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -1805,12 +1914,7 @@
         weatherData = await res.json();
 
         pruneRedundantCustomTimes();
-
-        const savedDate = localStorage.getItem(LS_DATE_KEY);
-        if (savedDate) {
-          const foundIdx = weatherData.days.findIndex(d => d.date === savedDate);
-          if (foundIdx >= 0) activeDayIdx = foundIdx;
-        }
+        activeDayIdx = resolveInitialDayIdx();
 
         lastLandscape = isLandscapeScreen();
         viewMode = lastLandscape ? 'all' : savedPortraitMode;
