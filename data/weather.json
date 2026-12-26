@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-26 22:38 CST",
+  "updatedAt": "2026-12-26 22:48 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "cwaUpdatedAt": "2026-12-26 22:38 CST",
-    "openMeteoUpdatedAt": "2026-12-26 22:38 CST",
+    "cwaUpdatedAt": "2026-12-26 22:48 CST",
+    "openMeteoUpdatedAt": "2026-12-26 22:48 CST",
     "googleUpdatedAt": "2026-12-26 16:47 CST",
-    "googleLastAttemptAt": "2026-12-26 16:47 CST",
-    "googleSkippedByCooldown": true,
+    "googleLastAttemptAt": "2026-12-26 22:48 CST",
+    "googleSkippedByCooldown": false,
     "googleQuotaHit": false,
     "cwaRecreationLoaded": {
       "F-B0053-035": 0,
@@ -17,13 +17,13 @@
       "F-B0053-045": 0,
       "F-B0053-057": 0
     },
-    "totalStopsCount": 29,
-    "cwaStopsCount": 14,
+    "totalStopsCount": 30,
+    "cwaStopsCount": 15,
     "cwaSpecialStopsCount": 0,
-    "openMeteoStopsCount": 14,
+    "openMeteoStopsCount": 15,
     "openMeteoPrimaryCount": 0,
     "googleStopsCount": 15,
-    "googleLoadedStopsCount": 29,
+    "googleLoadedStopsCount": 30,
     "baselineStopsCount": 0,
     "cwaErrors": [],
     "googleErrors": [],
@@ -4707,6 +4707,692 @@
                 "window": "12/27 夜間",
                 "granularity": "daily",
                 "cached": true
+              },
+              "hours": {}
+            }
+          }
+        },
+        {
+          "id": "d4_chenggong",
+          "time": "09:00",
+          "name": "成功",
+          "elevation": "東岸沿海",
+          "county": "臺東縣",
+          "highAltitude": false,
+          "fogProne": false,
+          "windProne": true,
+          "temp": "15°C",
+          "emoji": "☁️",
+          "risk": "yellow",
+          "status": "陰 · 留意強陣風",
+          "wx": "陰",
+          "pop": 20,
+          "rh": 77,
+          "windKmh": null,
+          "sourceType": "cwa",
+          "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
+          "sourceRemark": "以中央氣象署為主（站點：臺東縣成功鎮，資料集：F-D0047-037，時段：12/27 09:00）；同步比對：Open-Meteo 整點 11°C（12/27 09:00）／Google 10–14°C",
+          "altitudeWarning": false,
+          "terrainNote": "台 11 線東岸沿海迎風面，冬季東北季風強勁且偶有局部短暫雨，騎乘留意側風",
+          "comparison": {
+            "cwa": {
+              "temp": "15°C",
+              "wx": "陰",
+              "pop": 20,
+              "rh": 77,
+              "windKmh": null,
+              "location": "臺東縣成功鎮",
+              "window": "12/27 09:00",
+              "dataset": "F-D0047-037",
+              "isSpecial": false
+            },
+            "openMeteo": {
+              "temp": "11°C",
+              "wx": "陰天",
+              "pop": 0,
+              "rh": 76,
+              "windKmh": 15.0,
+              "window": "12/27 09:00",
+              "granularity": "hourly",
+              "elevationM": 22,
+              "calibrated": false
+            },
+            "google": {
+              "temp": "10–14°C",
+              "wx": "多雲時陰",
+              "pop": 10,
+              "rh": 76,
+              "windKmh": 23.0,
+              "window": "12/27 日間",
+              "granularity": "daily",
+              "cached": false
+            }
+          },
+          "timeline": {
+            "cwa": [
+              {
+                "temp": "14°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 82,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 00:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  0
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 82,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 01:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  1
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 83,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 02:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  2
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 82,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 03:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  3
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 82,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 04:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  4
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 81,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 05:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  5
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 80,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 06:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  6
+                ]
+              },
+              {
+                "temp": "13°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 79,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 07:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  7
+                ]
+              },
+              {
+                "temp": "14°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 78,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 08:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  8
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 77,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 09:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  9
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 76,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 10:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  10
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 75,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 11:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  11
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 74,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 12:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  12
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 74,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 13:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  13
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "陰",
+                "pop": 20,
+                "rh": 73,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 14:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  14
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "多雲",
+                "pop": 20,
+                "rh": 76,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 15:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  15
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "多雲",
+                "pop": 20,
+                "rh": 78,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 16:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  16
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "多雲",
+                "pop": 20,
+                "rh": 80,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 17:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  17
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 81,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 18:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  18
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 81,
+                "windKmh": null,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 19:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  19
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 82,
+                "windKmh": 18.0,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 20:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  20
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 82,
+                "windKmh": 18.0,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 21:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  21
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 82,
+                "windKmh": 18.0,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 22:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  22
+                ]
+              },
+              {
+                "temp": "15°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 82,
+                "windKmh": 18.0,
+                "location": "臺東縣成功鎮",
+                "window": "12/27 23:00",
+                "dataset": "F-D0047-037",
+                "isSpecial": false,
+                "hours": [
+                  23
+                ]
+              }
+            ],
+            "openMeteo": {
+              "00": {
+                "temp": "12°C",
+                "wx": "陰天",
+                "pop": 38,
+                "rh": 73,
+                "windKmh": 16.0,
+                "window": "12/27 00:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "01": {
+                "temp": "12°C",
+                "wx": "陰天",
+                "pop": 42,
+                "rh": 74,
+                "windKmh": 15.4,
+                "window": "12/27 01:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "02": {
+                "temp": "11°C",
+                "wx": "微毛毛雨",
+                "pop": 43,
+                "rh": 76,
+                "windKmh": 15.3,
+                "window": "12/27 02:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "03": {
+                "temp": "11°C",
+                "wx": "陰天",
+                "pop": 37,
+                "rh": 75,
+                "windKmh": 14.5,
+                "window": "12/27 03:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "04": {
+                "temp": "11°C",
+                "wx": "陰天",
+                "pop": 27,
+                "rh": 76,
+                "windKmh": 14.1,
+                "window": "12/27 04:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "05": {
+                "temp": "11°C",
+                "wx": "微毛毛雨",
+                "pop": 18,
+                "rh": 77,
+                "windKmh": 13.7,
+                "window": "12/27 05:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "06": {
+                "temp": "11°C",
+                "wx": "微毛毛雨",
+                "pop": 11,
+                "rh": 76,
+                "windKmh": 15.1,
+                "window": "12/27 06:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "07": {
+                "temp": "11°C",
+                "wx": "陰天",
+                "pop": 4,
+                "rh": 75,
+                "windKmh": 14.9,
+                "window": "12/27 07:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "08": {
+                "temp": "11°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 75,
+                "windKmh": 15.5,
+                "window": "12/27 08:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "09": {
+                "temp": "11°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 76,
+                "windKmh": 15.0,
+                "window": "12/27 09:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "10": {
+                "temp": "12°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 75,
+                "windKmh": 14.7,
+                "window": "12/27 10:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "11": {
+                "temp": "13°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 71,
+                "windKmh": 14.4,
+                "window": "12/27 11:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "12": {
+                "temp": "14°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 69,
+                "windKmh": 15.4,
+                "window": "12/27 12:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "13": {
+                "temp": "14°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 69,
+                "windKmh": 15.5,
+                "window": "12/27 13:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "14": {
+                "temp": "14°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 70,
+                "windKmh": 14.9,
+                "window": "12/27 14:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "15": {
+                "temp": "14°C",
+                "wx": "陰天",
+                "pop": 0,
+                "rh": 70,
+                "windKmh": 14.4,
+                "window": "12/27 15:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "16": {
+                "temp": "14°C",
+                "wx": "局部多雲",
+                "pop": 0,
+                "rh": 70,
+                "windKmh": 13.0,
+                "window": "12/27 16:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "17": {
+                "temp": "13°C",
+                "wx": "局部多雲",
+                "pop": 0,
+                "rh": 72,
+                "windKmh": 12.9,
+                "window": "12/27 17:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "18": {
+                "temp": "12°C",
+                "wx": "局部多雲",
+                "pop": 0,
+                "rh": 75,
+                "windKmh": 13.1,
+                "window": "12/27 18:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "19": {
+                "temp": "12°C",
+                "wx": "局部多雲",
+                "pop": 0,
+                "rh": 75,
+                "windKmh": 12.8,
+                "window": "12/27 19:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "20": {
+                "temp": "12°C",
+                "wx": "大致晴朗",
+                "pop": 0,
+                "rh": 76,
+                "windKmh": 11.8,
+                "window": "12/27 20:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "21": {
+                "temp": "12°C",
+                "wx": "大致晴朗",
+                "pop": 0,
+                "rh": 77,
+                "windKmh": 11.2,
+                "window": "12/27 21:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "22": {
+                "temp": "12°C",
+                "wx": "大致晴朗",
+                "pop": 0,
+                "rh": 78,
+                "windKmh": 11.4,
+                "window": "12/27 22:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              },
+              "23": {
+                "temp": "12°C",
+                "wx": "晴朗",
+                "pop": 0,
+                "rh": 78,
+                "windKmh": 10.7,
+                "window": "12/27 23:00",
+                "granularity": "hourly",
+                "elevationM": 22,
+                "calibrated": false
+              }
+            },
+            "google": {
+              "day": {
+                "temp": "10–14°C",
+                "wx": "多雲時陰",
+                "pop": 10,
+                "rh": 76,
+                "windKmh": 23.0,
+                "window": "12/27 日間",
+                "granularity": "daily",
+                "cached": false
+              },
+              "night": {
+                "temp": "10–14°C",
+                "wx": "局部多雲",
+                "pop": 5,
+                "rh": 82,
+                "windKmh": 18.0,
+                "window": "12/27 夜間",
+                "granularity": "daily",
+                "cached": false
               },
               "hours": {}
             }
