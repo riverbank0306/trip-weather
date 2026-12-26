@@ -5,10 +5,8 @@
   1. 中央氣象署（CWA）官方預報為主（3天逐3小時 → 1週日夜；高山鎖定官方育樂專區）
   2. Open-Meteo 為第二順位（全日24小時逐時預報＋高海拔 elevation 降尺度校正）
   3. Google 天氣為第三順位（10 小時冷卻＋429 等至台灣 16:00 重置保護＋僅補抓缺漏座標）
-本次除錯修正：
-  - 凍結已過期日期（d_obj < 今日）的歷史預報，不再清空舊資料或浪費 10 次 API 額度
-  - 今日已過時段若 CWA 官方區間已撤下，自動保留先前的 CWA 預報與時間軸
-  - 修正每小時排程下 Google 遇 429 或缺單站時反覆繞過冷卻重打的問題
+本次更新：
+  - 新增 12/27 09:00 成功（臺東縣成功鎮）於臺東之後、玉里之前（全行程共 30 站）
 """
 
 from __future__ import annotations
@@ -397,6 +395,19 @@ ITINERARY = [
                 "terrain_note": "清晨偏涼，留意北風與陣風",
             },
             {
+                "id": "d4_chenggong",
+                "time": "09:00",
+                "name": "成功",
+                "elevation": "東岸沿海",
+                "county": "臺東縣",
+                "townships": ["成功鎮"],
+                "lat": 23.1003,
+                "lon": 121.3792,
+                "high_altitude": False,
+                "wind_prone": True,
+                "terrain_note": "台 11 線東岸沿海迎風面，冬季東北季風強勁且偶有局部短暫雨，騎乘留意側風",
+            },
+            {
                 "id": "d4_yuli",
                 "time": "12:00",
                 "name": "玉里",
@@ -510,7 +521,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/2.0 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/2.1 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -1592,7 +1603,7 @@ def build_data() -> dict[str, Any]:
             skip_google_cooldown = True
         elif prev_ok_dt and (now_tw - prev_ok_dt).total_seconds() < cooldown_hours * 3600:
             if missing_google_coord_dates:
-                # 冷卻期內僅補抓剛新增／缺漏的站點座標（例如新加的墾丁僅耗 1 次）
+                # 冷卻期內僅補抓剛新增／缺漏的站點座標（例如新加的成功僅耗 1 次）
                 google_target_coords = missing_google_coord_dates
                 google_partial_fill = True
             else:
