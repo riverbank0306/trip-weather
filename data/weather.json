@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-27 04:39 CST",
+  "updatedAt": "2026-12-27 05:37 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "cwaUpdatedAt": "2026-12-27 04:39 CST",
-    "openMeteoUpdatedAt": "2026-12-27 04:39 CST",
+    "cwaUpdatedAt": "2026-12-27 05:37 CST",
+    "openMeteoUpdatedAt": "2026-12-27 05:37 CST",
     "googleUpdatedAt": "2026-12-27 03:39 CST",
     "googleLastAttemptAt": "2026-12-27 03:39 CST",
     "googleSkippedByCooldown": true,
@@ -7700,7 +7700,20 @@
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
-                  12,
+                  12
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 74,
+                "windKmh": 7.2,
+                "location": "花蓮縣花蓮市",
+                "window": "12/28 13:00",
+                "dataset": "F-D0047-041",
+                "isSpecial": false,
+                "hours": [
                   13
                 ]
               },
@@ -7708,10 +7721,10 @@
                 "temp": "19°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 77,
+                "rh": 74,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
-                "window": "12/28 15:00",
+                "window": "12/28 14:00",
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
@@ -7729,7 +7742,20 @@
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
-                  15,
+                  15
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 79,
+                "windKmh": 7.2,
+                "location": "花蓮縣花蓮市",
+                "window": "12/28 16:00",
+                "dataset": "F-D0047-041",
+                "isSpecial": false,
+                "hours": [
                   16
                 ]
               },
@@ -7737,10 +7763,10 @@
                 "temp": "18°C",
                 "wx": "多雲",
                 "pop": 10,
-                "rh": 82,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
-                "window": "12/28 18:00",
+                "window": "12/28 17:00",
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
@@ -8321,7 +8347,20 @@
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
-                  12,
+                  12
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 81,
+                "windKmh": 7.2,
+                "location": "花蓮縣秀林鄉",
+                "window": "12/28 13:00",
+                "dataset": "F-D0047-041",
+                "isSpecial": false,
+                "hours": [
                   13
                 ]
               },
@@ -8329,10 +8368,10 @@
                 "temp": "16°C",
                 "wx": "晴",
                 "pop": 10,
-                "rh": 85,
+                "rh": 82,
                 "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
-                "window": "12/28 15:00",
+                "window": "12/28 14:00",
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
@@ -8350,7 +8389,20 @@
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
-                  15,
+                  15
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 87,
+                "windKmh": 3.6,
+                "location": "花蓮縣秀林鄉",
+                "window": "12/28 16:00",
+                "dataset": "F-D0047-041",
+                "isSpecial": false,
+                "hours": [
                   16
                 ]
               },
@@ -8358,10 +8410,10 @@
                 "temp": "15°C",
                 "wx": "多雲",
                 "pop": 10,
-                "rh": 90,
+                "rh": 89,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
-                "window": "12/28 18:00",
+                "window": "12/28 17:00",
                 "dataset": "F-D0047-041",
                 "isSpecial": false,
                 "hours": [
@@ -8942,8 +8994,35 @@
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  12,
+                  12
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 74,
+                "windKmh": 7.2,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/28 13:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   13
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 75,
+                "windKmh": 7.2,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/28 14:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
+                  14
                 ]
               },
               {
@@ -8957,9 +9036,35 @@
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  14,
-                  15,
+                  15
+                ]
+              },
+              {
+                "temp": "17°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 79,
+                "windKmh": 7.2,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/28 16:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
                   16
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "多雲",
+                "pop": 10,
+                "rh": 81,
+                "windKmh": 3.6,
+                "location": "宜蘭縣宜蘭市",
+                "window": "12/28 17:00",
+                "dataset": "F-D0047-001",
+                "isSpecial": false,
+                "hours": [
+                  17
                 ]
               },
               {
@@ -8973,7 +9078,6 @@
                 "dataset": "F-D0047-001",
                 "isSpecial": false,
                 "hours": [
-                  17,
                   18,
                   19
                 ]
@@ -9550,8 +9654,35 @@
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  12,
+                  12
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 80,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/28 13:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   13
+                ]
+              },
+              {
+                "temp": "16°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 79,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/28 14:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
+                  14
                 ]
               },
               {
@@ -9565,9 +9696,35 @@
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  14,
-                  15,
+                  15
+                ]
+              },
+              {
+                "temp": "14°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 86,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/28 16:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
                   16
+                ]
+              },
+              {
+                "temp": "14°C",
+                "wx": "晴",
+                "pop": 10,
+                "rh": 89,
+                "windKmh": 7.2,
+                "location": "新北市坪林區",
+                "window": "12/28 17:00",
+                "dataset": "F-D0047-069",
+                "isSpecial": false,
+                "hours": [
+                  17
                 ]
               },
               {
@@ -9581,7 +9738,6 @@
                 "dataset": "F-D0047-069",
                 "isSpecial": false,
                 "hours": [
-                  17,
                   18,
                   19
                 ]
@@ -10145,8 +10301,35 @@
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  12,
+                  12
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 0,
+                "rh": 70,
+                "windKmh": 10.8,
+                "location": "臺北市南港區",
+                "window": "12/28 13:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
                   13
+                ]
+              },
+              {
+                "temp": "19°C",
+                "wx": "晴",
+                "pop": 0,
+                "rh": 68,
+                "windKmh": 10.8,
+                "location": "臺北市南港區",
+                "window": "12/28 14:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
+                  14
                 ]
               },
               {
@@ -10160,8 +10343,20 @@
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
-                  14,
-                  15,
+                  15
+                ]
+              },
+              {
+                "temp": "18°C",
+                "wx": "晴",
+                "pop": 0,
+                "rh": 75,
+                "windKmh": 10.8,
+                "location": "臺北市南港區",
+                "window": "12/28 16:00",
+                "dataset": "F-D0047-061",
+                "isSpecial": false,
+                "hours": [
                   16
                 ]
               },
@@ -10169,10 +10364,10 @@
                 "temp": "17°C",
                 "wx": "晴",
                 "pop": 0,
-                "rh": 80,
+                "rh": 79,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
-                "window": "12/28 18:00",
+                "window": "12/28 17:00",
                 "dataset": "F-D0047-061",
                 "isSpecial": false,
                 "hours": [
