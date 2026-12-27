@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-28 01:36 CST",
+  "updatedAt": "2026-12-28 02:46 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "cwaUpdatedAt": "2026-12-28 01:36 CST",
-    "openMeteoUpdatedAt": "2026-12-28 01:36 CST",
+    "cwaUpdatedAt": "2026-12-28 02:46 CST",
+    "openMeteoUpdatedAt": "2026-12-28 02:46 CST",
     "googleUpdatedAt": "2026-12-28 00:40 CST",
     "googleLastAttemptAt": "2026-12-28 00:40 CST",
     "googleSkippedByCooldown": true,
