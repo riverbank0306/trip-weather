@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-27 13:47 CST",
+  "updatedAt": "2026-12-27 14:56 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "cwaUpdatedAt": "2026-12-27 13:47 CST",
-    "openMeteoUpdatedAt": "2026-12-27 13:47 CST",
+    "cwaUpdatedAt": "2026-12-27 14:56 CST",
+    "openMeteoUpdatedAt": "2026-12-27 14:56 CST",
     "googleUpdatedAt": "2026-12-27 13:47 CST",
     "googleLastAttemptAt": "2026-12-27 13:47 CST",
-    "googleSkippedByCooldown": false,
+    "googleSkippedByCooldown": true,
     "googleQuotaHit": false,
     "cwaRecreationLoaded": {
       "F-B0053-035": 0,
@@ -4045,7 +4045,7 @@
           "windKmh": 18.0,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署 (已過時段保留)",
-          "sourceRemark": "以中央氣象署為主（站點：臺東縣臺東市，資料集：F-D0047-037，時段：12/27 08:00・已過時段保留）；同步比對：Open-Meteo 整點 15°C（12/27 08:00）／Google 13–16°C",
+          "sourceRemark": "以中央氣象署為主（站點：臺東縣臺東市，資料集：F-D0047-037，時段：12/27 08:00・已過時段保留）；同步比對：Open-Meteo 整點 15°C（12/27 08:00）／Google 13–16°C・快取",
           "altitudeWarning": false,
           "terrainNote": "清晨偏涼，留意北風與陣風",
           "comparison": {
@@ -4079,7 +4079,7 @@
               "windKmh": 21.0,
               "window": "12/27 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -4696,7 +4696,7 @@
                 "windKmh": 21.0,
                 "window": "12/27 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "13–16°C",
@@ -4706,7 +4706,7 @@
                 "windKmh": 18.0,
                 "window": "12/27 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -4731,7 +4731,7 @@
           "windKmh": null,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署 (已過時段保留)",
-          "sourceRemark": "以中央氣象署為主（站點：臺東縣成功鎮，資料集：F-D0047-037，時段：12/27 09:00・已過時段保留）；同步比對：Open-Meteo 整點 12°C（12/27 09:00）／Google 11–14°C",
+          "sourceRemark": "以中央氣象署為主（站點：臺東縣成功鎮，資料集：F-D0047-037，時段：12/27 09:00・已過時段保留）；同步比對：Open-Meteo 整點 12°C（12/27 09:00）／Google 11–14°C・快取",
           "altitudeWarning": false,
           "terrainNote": "台 11 線東岸沿海迎風面，冬季東北季風強勁且偶有局部短暫雨，騎乘留意側風",
           "comparison": {
@@ -4765,7 +4765,7 @@
               "windKmh": 23.0,
               "window": "12/27 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -5382,7 +5382,7 @@
                 "windKmh": 23.0,
                 "window": "12/27 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "11–14°C",
@@ -5392,7 +5392,7 @@
                 "windKmh": 18.0,
                 "window": "12/27 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -5417,7 +5417,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣玉里鎮，資料集：F-D0047-041，時段：12/27 12:00）；同步比對：Open-Meteo 整點 12°C（12/27 12:00）／Google 10–12°C",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣玉里鎮，資料集：F-D0047-041，時段：12/27 12:00）；同步比對：Open-Meteo 整點 12°C（12/27 12:00）／Google 10–12°C・快取",
           "altitudeWarning": false,
           "terrainNote": "縱谷受海岸山脈阻隔風較弱，但雲多偏涼",
           "comparison": {
@@ -5451,7 +5451,7 @@
               "windKmh": 13.0,
               "window": "12/27 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -6068,7 +6068,7 @@
                 "windKmh": 13.0,
                 "window": "12/27 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "10–12°C",
@@ -6078,7 +6078,7 @@
                 "windKmh": 10.0,
                 "window": "12/27 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -6103,7 +6103,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣鳳林鎮，資料集：F-D0047-041，時段：12/27 15:00）；同步比對：Open-Meteo 整點 12°C（12/27 15:00）／Google 10–13°C",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣鳳林鎮，資料集：F-D0047-041，時段：12/27 15:00）；同步比對：Open-Meteo 整點 12°C（12/27 15:00）／Google 10–13°C・快取",
           "altitudeWarning": false,
           "terrainNote": "往花蓮北段移動，水氣與涼意漸增",
           "comparison": {
@@ -6137,7 +6137,7 @@
               "windKmh": 6.0,
               "window": "12/27 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -6754,7 +6754,7 @@
                 "windKmh": 6.0,
                 "window": "12/27 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "10–13°C",
@@ -6764,7 +6764,7 @@
                 "windKmh": 5.0,
                 "window": "12/27 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -6789,7 +6789,7 @@
           "windKmh": 14.4,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/27 18:00）；同步比對：Open-Meteo 整點 13°C（12/27 18:00）／Google 12–14°C",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/27 18:00）；同步比對：Open-Meteo 整點 13°C（12/27 18:00）／Google 12–14°C・快取",
           "altitudeWarning": false,
           "terrainNote": "傍晚後明顯轉冷，留意局部短暫雨",
           "comparison": {
@@ -6823,7 +6823,7 @@
               "windKmh": 13.0,
               "window": "12/27 夜間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -7440,7 +7440,7 @@
                 "windKmh": 16.0,
                 "window": "12/27 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "12–14°C",
@@ -7450,7 +7450,7 @@
                 "windKmh": 13.0,
                 "window": "12/27 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -7482,7 +7482,7 @@
           "windKmh": 3.6,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/28 08:00）；同步比對：Open-Meteo 整點 16°C（12/28 08:00）／Google 14–18°C",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/28 08:00）；同步比對：Open-Meteo 整點 16°C（12/28 08:00）／Google 14–18°C・快取",
           "altitudeWarning": false,
           "terrainNote": "清晨偏冷，出發留意沿海濕度",
           "comparison": {
@@ -7516,7 +7516,7 @@
               "windKmh": 6.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -8133,7 +8133,7 @@
                 "windKmh": 6.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "14–18°C",
@@ -8143,7 +8143,7 @@
                 "windKmh": 5.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -8168,7 +8168,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣秀林鄉，資料集：F-D0047-041，時段：12/28 12:00）；同步比對：Open-Meteo 整點 18°C（12/28 12:00）／Google 13–18°C",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣秀林鄉，資料集：F-D0047-041，時段：12/28 12:00）；同步比對：Open-Meteo 整點 18°C（12/28 12:00）／Google 13–18°C・快取",
           "altitudeWarning": false,
           "terrainNote": "定位於台 9 線和平沿海段（排除秀林山區低溫網格）；迎風面留意陣風與降雨",
           "comparison": {
@@ -8202,7 +8202,7 @@
               "windKmh": 5.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -8819,7 +8819,7 @@
                 "windKmh": 5.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "13–18°C",
@@ -8829,7 +8829,7 @@
                 "windKmh": 5.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -8854,7 +8854,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：宜蘭縣宜蘭市，資料集：F-D0047-001，時段：12/28 15:00）；同步比對：Open-Meteo 整點 18°C（12/28 15:00）／Google 12–17°C",
+          "sourceRemark": "以中央氣象署為主（站點：宜蘭縣宜蘭市，資料集：F-D0047-001，時段：12/28 15:00）；同步比對：Open-Meteo 整點 18°C（12/28 15:00）／Google 12–17°C・快取",
           "altitudeWarning": false,
           "terrainNote": "東北季風迎風面，午後涼冷且降雨機率高",
           "comparison": {
@@ -8888,7 +8888,7 @@
               "windKmh": 8.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -9505,7 +9505,7 @@
                 "windKmh": 8.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "12–17°C",
@@ -9515,7 +9515,7 @@
                 "windKmh": 8.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -9540,7 +9540,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：新北市坪林區，資料集：F-D0047-069，時段：12/28 18:00）；同步比對：Open-Meteo 整點 14°C（12/28 18:00）／Google 9–14°C",
+          "sourceRemark": "以中央氣象署為主（站點：新北市坪林區，資料集：F-D0047-069，時段：12/28 18:00）；同步比對：Open-Meteo 整點 14°C（12/28 18:00）／Google 9–14°C・快取",
           "altitudeWarning": false,
           "terrainNote": "晚間低溫高濕易起濃霧，屬北返防寒與視線重點路段",
           "comparison": {
@@ -9574,7 +9574,7 @@
               "windKmh": 8.0,
               "window": "12/28 夜間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -10191,7 +10191,7 @@
                 "windKmh": 10.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "9–14°C",
@@ -10201,7 +10201,7 @@
                 "windKmh": 8.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
@@ -10226,7 +10226,7 @@
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：臺北市南港區，資料集：F-D0047-061，時段：12/28 20:00）；同步比對：Open-Meteo 整點 15°C（12/28 20:00）／Google 11–17°C",
+          "sourceRemark": "以中央氣象署為主（站點：臺北市南港區，資料集：F-D0047-061，時段：12/28 20:00）；同步比對：Open-Meteo 整點 15°C（12/28 20:00）／Google 11–17°C・快取",
           "altitudeWarning": false,
           "terrainNote": "入夜偏冷，迎風側南港與汐止降雨機率高於蘆洲",
           "comparison": {
@@ -10260,7 +10260,7 @@
               "windKmh": 11.0,
               "window": "12/28 夜間",
               "granularity": "daily",
-              "cached": false
+              "cached": true
             }
           },
           "timeline": {
@@ -10877,7 +10877,7 @@
                 "windKmh": 13.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "night": {
                 "temp": "11–17°C",
@@ -10887,7 +10887,7 @@
                 "windKmh": 11.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": false
+                "cached": true
               },
               "hours": {}
             }
