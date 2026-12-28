@@ -1,14 +1,14 @@
 {
-  "updatedAt": "2026-12-28 10:13 CST",
+  "updatedAt": "2026-12-28 11:59 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
     "googleConfigured": true,
-    "cwaUpdatedAt": "2026-12-28 10:13 CST",
-    "openMeteoUpdatedAt": "2026-12-28 10:13 CST",
-    "googleUpdatedAt": "2026-12-28 00:40 CST",
-    "googleLastAttemptAt": "2026-12-28 00:40 CST",
-    "googleSkippedByCooldown": true,
+    "cwaUpdatedAt": "2026-12-28 11:59 CST",
+    "openMeteoUpdatedAt": "2026-12-28 11:59 CST",
+    "googleUpdatedAt": "2026-12-28 11:59 CST",
+    "googleLastAttemptAt": "2026-12-28 11:59 CST",
+    "googleSkippedByCooldown": false,
     "googleQuotaHit": false,
     "cwaRecreationLoaded": {
       "F-B0053-035": 0,
@@ -7481,8 +7481,8 @@
           "rh": 86,
           "windKmh": 7.2,
           "sourceType": "cwa",
-          "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/28 08:00）；同步比對：Open-Meteo 整點 15°C（12/28 08:00）／Google 14–18°C・快取",
+          "sourceBadge": "🏛️ 中央氣象署 (已過時段保留)",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣花蓮市，資料集：F-D0047-041，時段：12/28 08:00・已過時段保留）；同步比對：Open-Meteo 整點 15°C（12/28 08:00）／Google 14–18°C",
           "altitudeWarning": false,
           "terrainNote": "清晨偏冷，出發留意沿海濕度",
           "comparison": {
@@ -7500,7 +7500,7 @@
             "openMeteo": {
               "temp": "15°C",
               "wx": "陰天",
-              "pop": 4,
+              "pop": 53,
               "rh": 74,
               "windKmh": 0.9,
               "window": "12/28 08:00",
@@ -7513,10 +7513,10 @@
               "wx": "多雲時陰",
               "pop": 10,
               "rh": 76,
-              "windKmh": 8.0,
+              "windKmh": 6.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": true
+              "cached": false
             }
           },
           "timeline": {
@@ -7691,9 +7691,9 @@
               },
               {
                 "temp": "20°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 73,
+                "rh": 70,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 12:00",
@@ -7705,9 +7705,9 @@
               },
               {
                 "temp": "20°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 73,
+                "rh": 71,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 13:00",
@@ -7719,9 +7719,9 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 73,
+                "rh": 72,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 14:00",
@@ -7733,9 +7733,9 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 75,
+                "rh": 74,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 15:00",
@@ -7747,7 +7747,7 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
                 "rh": 76,
                 "windKmh": 7.2,
@@ -7761,7 +7761,7 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
                 "rh": 78,
                 "windKmh": 7.2,
@@ -7777,7 +7777,7 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 81,
+                "rh": 79,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 18:00",
@@ -7791,7 +7791,7 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 83,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 19:00",
@@ -7805,7 +7805,7 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 85,
+                "rh": 83,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 20:00",
@@ -7818,8 +7818,8 @@
               {
                 "temp": "18°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 83,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 21:00",
@@ -7832,8 +7832,8 @@
               {
                 "temp": "18°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 22:00",
@@ -7844,10 +7844,10 @@
                 ]
               },
               {
-                "temp": "17°C",
+                "temp": "18°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "花蓮縣花蓮市",
                 "window": "12/28 23:00",
@@ -7873,7 +7873,7 @@
               "01": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 47,
+                "pop": 46,
                 "rh": 74,
                 "windKmh": 4.5,
                 "window": "12/28 01:00",
@@ -7895,7 +7895,7 @@
               "03": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 57,
+                "pop": 62,
                 "rh": 80,
                 "windKmh": 2.2,
                 "window": "12/28 03:00",
@@ -7906,7 +7906,7 @@
               "04": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 66,
+                "pop": 79,
                 "rh": 80,
                 "windKmh": 1.0,
                 "window": "12/28 04:00",
@@ -7917,7 +7917,7 @@
               "05": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 67,
+                "pop": 88,
                 "rh": 80,
                 "windKmh": 2.1,
                 "window": "12/28 05:00",
@@ -7928,7 +7928,7 @@
               "06": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 50,
+                "pop": 81,
                 "rh": 78,
                 "windKmh": 1.0,
                 "window": "12/28 06:00",
@@ -7939,7 +7939,7 @@
               "07": {
                 "temp": "15°C",
                 "wx": "陰天",
-                "pop": 23,
+                "pop": 67,
                 "rh": 77,
                 "windKmh": 0.5,
                 "window": "12/28 07:00",
@@ -7950,7 +7950,7 @@
               "08": {
                 "temp": "15°C",
                 "wx": "陰天",
-                "pop": 4,
+                "pop": 53,
                 "rh": 74,
                 "windKmh": 0.9,
                 "window": "12/28 08:00",
@@ -7961,7 +7961,7 @@
               "09": {
                 "temp": "16°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 44,
                 "rh": 77,
                 "windKmh": 1.1,
                 "window": "12/28 09:00",
@@ -7972,7 +7972,7 @@
               "10": {
                 "temp": "16°C",
                 "wx": "局部多雲",
-                "pop": 3,
+                "pop": 37,
                 "rh": 75,
                 "windKmh": 0.7,
                 "window": "12/28 10:00",
@@ -7983,7 +7983,7 @@
               "11": {
                 "temp": "16°C",
                 "wx": "局部多雲",
-                "pop": 6,
+                "pop": 29,
                 "rh": 74,
                 "windKmh": 1.1,
                 "window": "12/28 11:00",
@@ -7994,7 +7994,7 @@
               "12": {
                 "temp": "16°C",
                 "wx": "大致晴朗",
-                "pop": 5,
+                "pop": 19,
                 "rh": 75,
                 "windKmh": 2.0,
                 "window": "12/28 12:00",
@@ -8005,7 +8005,7 @@
               "13": {
                 "temp": "16°C",
                 "wx": "大致晴朗",
-                "pop": 3,
+                "pop": 9,
                 "rh": 74,
                 "windKmh": 2.3,
                 "window": "12/28 13:00",
@@ -8027,7 +8027,7 @@
               "15": {
                 "temp": "17°C",
                 "wx": "局部多雲",
-                "pop": 1,
+                "pop": 0,
                 "rh": 75,
                 "windKmh": 3.1,
                 "window": "12/28 15:00",
@@ -8060,7 +8060,7 @@
               "18": {
                 "temp": "16°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 1,
                 "rh": 80,
                 "windKmh": 3.9,
                 "window": "12/28 18:00",
@@ -8071,7 +8071,7 @@
               "19": {
                 "temp": "16°C",
                 "wx": "局部多雲",
-                "pop": 0,
+                "pop": 3,
                 "rh": 79,
                 "windKmh": 3.8,
                 "window": "12/28 19:00",
@@ -8082,7 +8082,7 @@
               "20": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 6,
                 "rh": 78,
                 "windKmh": 4.4,
                 "window": "12/28 20:00",
@@ -8093,7 +8093,7 @@
               "21": {
                 "temp": "16°C",
                 "wx": "陰天",
-                "pop": 1,
+                "pop": 8,
                 "rh": 80,
                 "windKmh": 2.2,
                 "window": "12/28 21:00",
@@ -8104,7 +8104,7 @@
               "22": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 3,
+                "pop": 11,
                 "rh": 79,
                 "windKmh": 3.0,
                 "window": "12/28 22:00",
@@ -8115,7 +8115,7 @@
               "23": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 6,
+                "pop": 18,
                 "rh": 79,
                 "windKmh": 3.5,
                 "window": "12/28 23:00",
@@ -8130,20 +8130,20 @@
                 "wx": "多雲時陰",
                 "pop": 10,
                 "rh": 76,
-                "windKmh": 8.0,
+                "windKmh": 6.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "night": {
                 "temp": "14–18°C",
                 "wx": "多雲時陰",
-                "pop": 20,
-                "rh": 84,
-                "windKmh": 6.0,
+                "pop": 10,
+                "rh": 83,
+                "windKmh": 5.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "hours": {}
             }
@@ -8164,11 +8164,11 @@
           "status": "陰 · 留意強陣風",
           "wx": "陰",
           "pop": 10,
-          "rh": 80,
+          "rh": 78,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：花蓮縣秀林鄉，資料集：F-D0047-041，時段：12/28 12:00）；同步比對：Open-Meteo 整點 17°C（12/28 12:00）／Google 13–18°C・快取",
+          "sourceRemark": "以中央氣象署為主（站點：花蓮縣秀林鄉，資料集：F-D0047-041，時段：12/28 12:00）；同步比對：Open-Meteo 整點 17°C（12/28 12:00）／Google 13–18°C",
           "altitudeWarning": false,
           "terrainNote": "定位於台 9 線和平沿海段（排除秀林山區低溫網格）；迎風面留意陣風與降雨",
           "comparison": {
@@ -8176,7 +8176,7 @@
               "temp": "17°C",
               "wx": "陰",
               "pop": 10,
-              "rh": 80,
+              "rh": 78,
               "windKmh": 7.2,
               "location": "花蓮縣秀林鄉",
               "window": "12/28 12:00",
@@ -8198,11 +8198,11 @@
               "temp": "13–18°C",
               "wx": "多雲時陰",
               "pop": 10,
-              "rh": 79,
-              "windKmh": 6.0,
+              "rh": 78,
+              "windKmh": 5.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": true
+              "cached": false
             }
           },
           "timeline": {
@@ -8379,7 +8379,7 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 80,
+                "rh": 78,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 12:00",
@@ -8393,7 +8393,7 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 81,
+                "rh": 79,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 13:00",
@@ -8407,8 +8407,8 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 82,
-                "windKmh": 7.2,
+                "rh": 81,
+                "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 14:00",
                 "dataset": "F-D0047-041",
@@ -8421,8 +8421,8 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 83,
-                "windKmh": 7.2,
+                "rh": 84,
+                "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 15:00",
                 "dataset": "F-D0047-041",
@@ -8432,11 +8432,11 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 84,
-                "windKmh": 7.2,
+                "rh": 86,
+                "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 16:00",
                 "dataset": "F-D0047-041",
@@ -8449,7 +8449,7 @@
                 "temp": "16°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 85,
+                "rh": 89,
                 "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 17:00",
@@ -8463,7 +8463,7 @@
                 "temp": "16°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 87,
+                "rh": 89,
                 "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 18:00",
@@ -8488,10 +8488,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 90,
+                "rh": 89,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 20:00",
@@ -8502,10 +8502,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 90,
+                "pop": 20,
+                "rh": 89,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
                 "window": "12/28 21:00",
@@ -8516,9 +8516,9 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
+                "pop": 20,
                 "rh": 90,
                 "windKmh": 7.2,
                 "location": "花蓮縣秀林鄉",
@@ -8530,9 +8530,9 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
+                "pop": 20,
                 "rh": 90,
                 "windKmh": 3.6,
                 "location": "花蓮縣秀林鄉",
@@ -8581,7 +8581,7 @@
               "03": {
                 "temp": "14°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 1,
                 "rh": 70,
                 "windKmh": 4.5,
                 "window": "12/28 03:00",
@@ -8592,7 +8592,7 @@
               "04": {
                 "temp": "14°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 2,
                 "rh": 71,
                 "windKmh": 3.8,
                 "window": "12/28 04:00",
@@ -8603,7 +8603,7 @@
               "05": {
                 "temp": "14°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 2,
                 "rh": 72,
                 "windKmh": 3.0,
                 "window": "12/28 05:00",
@@ -8614,7 +8614,7 @@
               "06": {
                 "temp": "14°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 2,
                 "rh": 74,
                 "windKmh": 1.8,
                 "window": "12/28 06:00",
@@ -8625,7 +8625,7 @@
               "07": {
                 "temp": "14°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 1,
                 "rh": 76,
                 "windKmh": 1.5,
                 "window": "12/28 07:00",
@@ -8713,7 +8713,7 @@
               "15": {
                 "temp": "17°C",
                 "wx": "大致晴朗",
-                "pop": 1,
+                "pop": 0,
                 "rh": 78,
                 "windKmh": 1.4,
                 "window": "12/28 15:00",
@@ -8724,7 +8724,7 @@
               "16": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 2,
+                "pop": 0,
                 "rh": 79,
                 "windKmh": 0.7,
                 "window": "12/28 16:00",
@@ -8735,7 +8735,7 @@
               "17": {
                 "temp": "16°C",
                 "wx": "大致晴朗",
-                "pop": 2,
+                "pop": 0,
                 "rh": 83,
                 "windKmh": 0.4,
                 "window": "12/28 17:00",
@@ -8746,7 +8746,7 @@
               "18": {
                 "temp": "16°C",
                 "wx": "大致晴朗",
-                "pop": 2,
+                "pop": 0,
                 "rh": 83,
                 "windKmh": 3.2,
                 "window": "12/28 18:00",
@@ -8757,7 +8757,7 @@
               "19": {
                 "temp": "16°C",
                 "wx": "陰天",
-                "pop": 1,
+                "pop": 0,
                 "rh": 82,
                 "windKmh": 3.2,
                 "window": "12/28 19:00",
@@ -8790,7 +8790,7 @@
               "22": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 1,
                 "rh": 81,
                 "windKmh": 2.0,
                 "window": "12/28 22:00",
@@ -8801,7 +8801,7 @@
               "23": {
                 "temp": "17°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 2,
                 "rh": 83,
                 "windKmh": 2.2,
                 "window": "12/28 23:00",
@@ -8815,21 +8815,21 @@
                 "temp": "13–18°C",
                 "wx": "多雲時陰",
                 "pop": 10,
-                "rh": 79,
-                "windKmh": 6.0,
+                "rh": 78,
+                "windKmh": 5.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "night": {
                 "temp": "13–18°C",
                 "wx": "多雲時陰",
-                "pop": 10,
-                "rh": 87,
-                "windKmh": 5.0,
+                "pop": 15,
+                "rh": 86,
+                "windKmh": 6.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "hours": {}
             }
@@ -8850,11 +8850,11 @@
           "status": "陰",
           "wx": "陰",
           "pop": 10,
-          "rh": 79,
-          "windKmh": 7.2,
+          "rh": 78,
+          "windKmh": 10.8,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：宜蘭縣宜蘭市，資料集：F-D0047-001，時段：12/28 15:00）；同步比對：Open-Meteo 整點 18°C（12/28 15:00）／Google 13–17°C・快取",
+          "sourceRemark": "以中央氣象署為主（站點：宜蘭縣宜蘭市，資料集：F-D0047-001，時段：12/28 15:00）；同步比對：Open-Meteo 整點 18°C（12/28 15:00）／Google 13–17°C",
           "altitudeWarning": false,
           "terrainNote": "東北季風迎風面，午後涼冷且降雨機率高",
           "comparison": {
@@ -8862,8 +8862,8 @@
               "temp": "18°C",
               "wx": "陰",
               "pop": 10,
-              "rh": 79,
-              "windKmh": 7.2,
+              "rh": 78,
+              "windKmh": 10.8,
               "location": "宜蘭縣宜蘭市",
               "window": "12/28 15:00",
               "dataset": "F-D0047-001",
@@ -8882,13 +8882,13 @@
             },
             "google": {
               "temp": "13–17°C",
-              "wx": "多雲時晴",
+              "wx": "陰",
               "pop": 20,
-              "rh": 78,
+              "rh": 74,
               "windKmh": 8.0,
               "window": "12/28 日間",
               "granularity": "daily",
-              "cached": true
+              "cached": false
             }
           },
           "timeline": {
@@ -9065,7 +9065,7 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 69,
+                "rh": 71,
                 "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 12:00",
@@ -9093,8 +9093,8 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 76,
-                "windKmh": 7.2,
+                "rh": 75,
+                "windKmh": 10.8,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 14:00",
                 "dataset": "F-D0047-001",
@@ -9107,8 +9107,8 @@
                 "temp": "18°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 79,
-                "windKmh": 7.2,
+                "rh": 78,
+                "windKmh": 10.8,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 15:00",
                 "dataset": "F-D0047-001",
@@ -9121,8 +9121,8 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 81,
-                "windKmh": 7.2,
+                "rh": 82,
+                "windKmh": 10.8,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 16:00",
                 "dataset": "F-D0047-001",
@@ -9135,8 +9135,8 @@
                 "temp": "17°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 83,
-                "windKmh": 3.6,
+                "rh": 85,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 17:00",
                 "dataset": "F-D0047-001",
@@ -9148,9 +9148,9 @@
               {
                 "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
+                "pop": 20,
                 "rh": 84,
-                "windKmh": 3.6,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 18:00",
                 "dataset": "F-D0047-001",
@@ -9162,9 +9162,9 @@
               {
                 "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
+                "pop": 20,
                 "rh": 84,
-                "windKmh": 3.6,
+                "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 19:00",
                 "dataset": "F-D0047-001",
@@ -9174,10 +9174,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 20:00",
@@ -9188,10 +9188,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 85,
+                "pop": 20,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 21:00",
@@ -9202,10 +9202,10 @@
                 ]
               },
               {
-                "temp": "15°C",
+                "temp": "16°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 86,
+                "pop": 20,
+                "rh": 85,
                 "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 22:00",
@@ -9218,8 +9218,8 @@
               {
                 "temp": "15°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 87,
+                "pop": 20,
+                "rh": 85,
                 "windKmh": 7.2,
                 "location": "宜蘭縣宜蘭市",
                 "window": "12/28 23:00",
@@ -9465,7 +9465,7 @@
               "21": {
                 "temp": "15°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 1,
                 "rh": 81,
                 "windKmh": 5.0,
                 "window": "12/28 21:00",
@@ -9476,7 +9476,7 @@
               "22": {
                 "temp": "15°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 2,
                 "rh": 79,
                 "windKmh": 6.5,
                 "window": "12/28 22:00",
@@ -9487,7 +9487,7 @@
               "23": {
                 "temp": "15°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 2,
                 "rh": 81,
                 "windKmh": 6.1,
                 "window": "12/28 23:00",
@@ -9499,23 +9499,23 @@
             "google": {
               "day": {
                 "temp": "13–17°C",
-                "wx": "多雲時晴",
+                "wx": "陰",
                 "pop": 20,
-                "rh": 78,
+                "rh": 74,
                 "windKmh": 8.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "night": {
                 "temp": "13–17°C",
                 "wx": "多雲時陰",
-                "pop": 10,
-                "rh": 87,
+                "pop": 15,
+                "rh": 85,
                 "windKmh": 8.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "hours": {}
             }
@@ -9533,22 +9533,22 @@
           "temp": "14°C",
           "emoji": "🌫️",
           "risk": "red",
-          "status": "高濕易起濃霧 (陰)",
-          "wx": "陰",
+          "status": "高濕易起濃霧 (多雲)",
+          "wx": "多雲",
           "pop": 10,
-          "rh": 90,
+          "rh": 91,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：新北市坪林區，資料集：F-D0047-069，時段：12/28 18:00）；同步比對：Open-Meteo 整點 15°C（12/28 18:00）／Google 9–14°C・快取",
+          "sourceRemark": "以中央氣象署為主（站點：新北市坪林區，資料集：F-D0047-069，時段：12/28 18:00）；同步比對：Open-Meteo 整點 15°C（12/28 18:00）／Google 9–14°C",
           "altitudeWarning": false,
           "terrainNote": "晚間低溫高濕易起濃霧，屬北返防寒與視線重點路段",
           "comparison": {
             "cwa": {
               "temp": "14°C",
-              "wx": "陰",
+              "wx": "多雲",
               "pop": 10,
-              "rh": 90,
+              "rh": 91,
               "windKmh": 7.2,
               "location": "新北市坪林區",
               "window": "12/28 18:00",
@@ -9568,13 +9568,13 @@
             },
             "google": {
               "temp": "9–14°C",
-              "wx": "局部多雲",
-              "pop": 5,
-              "rh": 99,
+              "wx": "陰",
+              "pop": 30,
+              "rh": 98,
               "windKmh": 10.0,
               "window": "12/28 夜間",
               "granularity": "daily",
-              "cached": true
+              "cached": false
             }
           },
           "timeline": {
@@ -9751,8 +9751,8 @@
                 "temp": "16°C",
                 "wx": "多雲",
                 "pop": 10,
-                "rh": 80,
-                "windKmh": 7.2,
+                "rh": 81,
+                "windKmh": 10.8,
                 "location": "新北市坪林區",
                 "window": "12/28 12:00",
                 "dataset": "F-D0047-069",
@@ -9765,8 +9765,8 @@
                 "temp": "16°C",
                 "wx": "多雲",
                 "pop": 10,
-                "rh": 80,
-                "windKmh": 7.2,
+                "rh": 81,
+                "windKmh": 10.8,
                 "location": "新北市坪林區",
                 "window": "12/28 13:00",
                 "dataset": "F-D0047-069",
@@ -9779,7 +9779,7 @@
                 "temp": "16°C",
                 "wx": "多雲",
                 "pop": 10,
-                "rh": 80,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 14:00",
@@ -9793,7 +9793,7 @@
                 "temp": "16°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 83,
+                "rh": 84,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 15:00",
@@ -9807,7 +9807,7 @@
                 "temp": "15°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 86,
+                "rh": 87,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 16:00",
@@ -9818,10 +9818,10 @@
                 ]
               },
               {
-                "temp": "14°C",
+                "temp": "15°C",
                 "wx": "陰",
                 "pop": 10,
-                "rh": 89,
+                "rh": 90,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 17:00",
@@ -9833,9 +9833,9 @@
               },
               {
                 "temp": "14°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 90,
+                "rh": 91,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 18:00",
@@ -9846,10 +9846,10 @@
                 ]
               },
               {
-                "temp": "13°C",
-                "wx": "陰",
+                "temp": "14°C",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 90,
+                "rh": 92,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 19:00",
@@ -9860,10 +9860,10 @@
                 ]
               },
               {
-                "temp": "13°C",
-                "wx": "陰",
+                "temp": "14°C",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 91,
+                "rh": 92,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 20:00",
@@ -9874,10 +9874,10 @@
                 ]
               },
               {
-                "temp": "13°C",
+                "temp": "14°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 88,
+                "pop": 20,
+                "rh": 93,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 21:00",
@@ -9888,10 +9888,10 @@
                 ]
               },
               {
-                "temp": "13°C",
+                "temp": "14°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 86,
+                "pop": 20,
+                "rh": 93,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 22:00",
@@ -9902,10 +9902,10 @@
                 ]
               },
               {
-                "temp": "13°C",
+                "temp": "14°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 84,
+                "pop": 20,
+                "rh": 93,
                 "windKmh": 7.2,
                 "location": "新北市坪林區",
                 "window": "12/28 23:00",
@@ -9953,7 +9953,7 @@
               "03": {
                 "temp": "10°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 1,
                 "rh": 76,
                 "windKmh": 5.2,
                 "window": "12/28 03:00",
@@ -9964,7 +9964,7 @@
               "04": {
                 "temp": "10°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 3,
                 "rh": 79,
                 "windKmh": 6.5,
                 "window": "12/28 04:00",
@@ -9975,7 +9975,7 @@
               "05": {
                 "temp": "9°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 4,
                 "rh": 82,
                 "windKmh": 7.2,
                 "window": "12/28 05:00",
@@ -9986,7 +9986,7 @@
               "06": {
                 "temp": "9°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 3,
                 "rh": 82,
                 "windKmh": 7.2,
                 "window": "12/28 06:00",
@@ -9997,7 +9997,7 @@
               "07": {
                 "temp": "9°C",
                 "wx": "局部多雲",
-                "pop": 0,
+                "pop": 1,
                 "rh": 80,
                 "windKmh": 9.0,
                 "window": "12/28 07:00",
@@ -10052,7 +10052,7 @@
               "12": {
                 "temp": "18°C",
                 "wx": "局部多雲",
-                "pop": 0,
+                "pop": 1,
                 "rh": 57,
                 "windKmh": 15.5,
                 "window": "12/28 12:00",
@@ -10063,7 +10063,7 @@
               "13": {
                 "temp": "18°C",
                 "wx": "大致晴朗",
-                "pop": 1,
+                "pop": 3,
                 "rh": 61,
                 "windKmh": 15.2,
                 "window": "12/28 13:00",
@@ -10074,7 +10074,7 @@
               "14": {
                 "temp": "18°C",
                 "wx": "局部多雲",
-                "pop": 2,
+                "pop": 4,
                 "rh": 64,
                 "windKmh": 15.8,
                 "window": "12/28 14:00",
@@ -10085,7 +10085,7 @@
               "15": {
                 "temp": "17°C",
                 "wx": "局部多雲",
-                "pop": 4,
+                "pop": 6,
                 "rh": 66,
                 "windKmh": 15.2,
                 "window": "12/28 15:00",
@@ -10096,7 +10096,7 @@
               "16": {
                 "temp": "16°C",
                 "wx": "局部多雲",
-                "pop": 7,
+                "pop": 8,
                 "rh": 71,
                 "windKmh": 14.2,
                 "window": "12/28 16:00",
@@ -10129,7 +10129,7 @@
               "19": {
                 "temp": "14°C",
                 "wx": "大致晴朗",
-                "pop": 3,
+                "pop": 2,
                 "rh": 87,
                 "windKmh": 13.2,
                 "window": "12/28 19:00",
@@ -10162,7 +10162,7 @@
               "22": {
                 "temp": "15°C",
                 "wx": "局部多雲",
-                "pop": 0,
+                "pop": 1,
                 "rh": 89,
                 "windKmh": 14.0,
                 "window": "12/28 22:00",
@@ -10173,7 +10173,7 @@
               "23": {
                 "temp": "15°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 2,
                 "rh": 88,
                 "windKmh": 15.9,
                 "window": "12/28 23:00",
@@ -10186,22 +10186,22 @@
               "day": {
                 "temp": "9–14°C",
                 "wx": "多雲時晴",
-                "pop": 15,
-                "rh": 92,
+                "pop": 10,
+                "rh": 89,
                 "windKmh": 10.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "night": {
                 "temp": "9–14°C",
-                "wx": "局部多雲",
-                "pop": 5,
-                "rh": 99,
+                "wx": "陰",
+                "pop": 30,
+                "rh": 98,
                 "windKmh": 10.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "hours": {}
             }
@@ -10216,25 +10216,25 @@
           "highAltitude": false,
           "fogProne": false,
           "windProne": false,
-          "temp": "16°C",
-          "emoji": "☁️",
+          "temp": "17°C",
+          "emoji": "⛅",
           "risk": "green",
-          "status": "陰",
-          "wx": "陰",
+          "status": "多雲",
+          "wx": "多雲",
           "pop": 10,
-          "rh": 82,
+          "rh": 80,
           "windKmh": 7.2,
           "sourceType": "cwa",
           "sourceBadge": "🏛️ 中央氣象署・鄉鎮逐3小時",
-          "sourceRemark": "以中央氣象署為主（站點：臺北市南港區，資料集：F-D0047-061，時段：12/28 20:00）；同步比對：Open-Meteo 整點 16°C（12/28 20:00）／Google 11–17°C・快取",
+          "sourceRemark": "以中央氣象署為主（站點：臺北市南港區，資料集：F-D0047-061，時段：12/28 20:00）；同步比對：Open-Meteo 整點 16°C（12/28 20:00）／Google 11–17°C",
           "altitudeWarning": false,
           "terrainNote": "入夜偏冷，迎風側南港與汐止降雨機率高於蘆洲",
           "comparison": {
             "cwa": {
-              "temp": "16°C",
-              "wx": "陰",
+              "temp": "17°C",
+              "wx": "多雲",
               "pop": 10,
-              "rh": 82,
+              "rh": 80,
               "windKmh": 7.2,
               "location": "臺北市南港區",
               "window": "12/28 20:00",
@@ -10254,13 +10254,13 @@
             },
             "google": {
               "temp": "11–17°C",
-              "wx": "局部多雲",
-              "pop": 10,
-              "rh": 87,
+              "wx": "陰",
+              "pop": 20,
+              "rh": 85,
               "windKmh": 11.0,
               "window": "12/28 夜間",
               "granularity": "daily",
-              "cached": true
+              "cached": false
             }
           },
           "timeline": {
@@ -10435,7 +10435,7 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
                 "rh": 72,
                 "windKmh": 10.8,
@@ -10449,9 +10449,9 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 71,
+                "rh": 72,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/28 13:00",
@@ -10463,9 +10463,9 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 70,
+                "rh": 72,
                 "windKmh": 10.8,
                 "location": "臺北市南港區",
                 "window": "12/28 14:00",
@@ -10477,7 +10477,7 @@
               },
               {
                 "temp": "19°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
                 "rh": 73,
                 "windKmh": 10.8,
@@ -10491,7 +10491,7 @@
               },
               {
                 "temp": "18°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
                 "rh": 75,
                 "windKmh": 10.8,
@@ -10504,10 +10504,10 @@
                 ]
               },
               {
-                "temp": "17°C",
-                "wx": "陰",
+                "temp": "18°C",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 78,
+                "rh": 77,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 17:00",
@@ -10519,9 +10519,9 @@
               },
               {
                 "temp": "17°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 80,
+                "rh": 78,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 18:00",
@@ -10533,9 +10533,9 @@
               },
               {
                 "temp": "17°C",
-                "wx": "陰",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 81,
+                "rh": 79,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 19:00",
@@ -10546,10 +10546,10 @@
                 ]
               },
               {
-                "temp": "16°C",
-                "wx": "陰",
+                "temp": "17°C",
+                "wx": "多雲",
                 "pop": 10,
-                "rh": 82,
+                "rh": 80,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 20:00",
@@ -10560,10 +10560,10 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 83,
+                "pop": 20,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 21:00",
@@ -10574,10 +10574,10 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 83,
+                "pop": 20,
+                "rh": 81,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 22:00",
@@ -10588,10 +10588,10 @@
                 ]
               },
               {
-                "temp": "16°C",
+                "temp": "17°C",
                 "wx": "陰",
-                "pop": 10,
-                "rh": 84,
+                "pop": 20,
+                "rh": 82,
                 "windKmh": 7.2,
                 "location": "臺北市南港區",
                 "window": "12/28 23:00",
@@ -10617,7 +10617,7 @@
               "01": {
                 "temp": "12°C",
                 "wx": "陰天",
-                "pop": 3,
+                "pop": 2,
                 "rh": 65,
                 "windKmh": 4.9,
                 "window": "12/28 01:00",
@@ -10639,7 +10639,7 @@
               "03": {
                 "temp": "12°C",
                 "wx": "局部多雲",
-                "pop": 3,
+                "pop": 8,
                 "rh": 66,
                 "windKmh": 5.2,
                 "window": "12/28 03:00",
@@ -10650,7 +10650,7 @@
               "04": {
                 "temp": "12°C",
                 "wx": "大致晴朗",
-                "pop": 1,
+                "pop": 12,
                 "rh": 71,
                 "windKmh": 5.6,
                 "window": "12/28 04:00",
@@ -10661,7 +10661,7 @@
               "05": {
                 "temp": "11°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 14,
                 "rh": 74,
                 "windKmh": 7.0,
                 "window": "12/28 05:00",
@@ -10672,7 +10672,7 @@
               "06": {
                 "temp": "11°C",
                 "wx": "大致晴朗",
-                "pop": 0,
+                "pop": 11,
                 "rh": 74,
                 "windKmh": 7.0,
                 "window": "12/28 06:00",
@@ -10683,7 +10683,7 @@
               "07": {
                 "temp": "11°C",
                 "wx": "陰天",
-                "pop": 0,
+                "pop": 5,
                 "rh": 74,
                 "windKmh": 8.5,
                 "window": "12/28 07:00",
@@ -10873,21 +10873,21 @@
                 "temp": "11–17°C",
                 "wx": "多雲時晴",
                 "pop": 5,
-                "rh": 78,
+                "rh": 74,
                 "windKmh": 13.0,
                 "window": "12/28 日間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "night": {
                 "temp": "11–17°C",
-                "wx": "局部多雲",
-                "pop": 10,
-                "rh": 87,
+                "wx": "陰",
+                "pop": 20,
+                "rh": 85,
                 "windKmh": 11.0,
                 "window": "12/28 夜間",
                 "granularity": "daily",
-                "cached": true
+                "cached": false
               },
               "hours": {}
             }
