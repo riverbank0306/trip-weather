@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """
-2026/12/24 - 12/28 環島天氣自動更新腳本（三來源＋全日24小時時間軸・每小時強化版）
+2027/02/27 - 03/01 福壽山賞櫻天氣自動更新腳本（三來源＋全日24小時時間軸・智慧預報視窗版）
 優先順序：
-  1. 中央氣象署（CWA）官方預報為主（3天逐3小時 → 1週日夜；高山鎖定官方育樂專區）
+  1. 中央氣象署（CWA）官方預報為主（3天逐3小時 → 1週日夜；福壽山／梨山鎖定官方育樂與農場專區）
   2. Open-Meteo 為第二順位（全日24小時逐時預報＋高海拔 elevation 降尺度校正）
   3. Google 天氣為第三順位（10 小時冷卻＋429 等至台灣 16:00 重置保護＋僅補抓缺漏座標）
-本次更新：
-  - 新增 12/27 09:00 成功（臺東縣成功鎮）於臺東之後、玉里之前（全行程共 30 站）
+智慧節省配額與提交機制：
+  - 依各來源實際預報天數自動啟動抓取：Open-Meteo（出發前 14 天，2/14 起）、Google（前 10 天，2/18 起）、CWA（前 7 天，2/21 起）
+  - 尚未進入預報期或行程結束後，不呼叫外部 API 且凍結 updatedAt，避免產生無意義的每小時空提交
+  - 已過期日期完整凍結歷史預報；當日已過時段若 CWA 官方區間撤下則自動保留舊紀錄
 """
 
 from __future__ import annotations
@@ -34,23 +36,18 @@ OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 COUNTY_DATASETS = {
     "宜蘭縣": {"3d": "F-D0047-001", "7d": "F-D0047-003"},
+    "桃園市": {"3d": "F-D0047-005", "7d": "F-D0047-007"},
+    "新竹縣": {"3d": "F-D0047-009", "7d": "F-D0047-011"},
+    "苗栗縣": {"3d": "F-D0047-013", "7d": "F-D0047-015"},
     "南投縣": {"3d": "F-D0047-021", "7d": "F-D0047-023"},
-    "嘉義縣": {"3d": "F-D0047-029", "7d": "F-D0047-031"},
-    "屏東縣": {"3d": "F-D0047-033", "7d": "F-D0047-035"},
-    "臺東縣": {"3d": "F-D0047-037", "7d": "F-D0047-039"},
-    "花蓮縣": {"3d": "F-D0047-041", "7d": "F-D0047-043"},
     "臺北市": {"3d": "F-D0047-061", "7d": "F-D0047-063"},
-    "高雄市": {"3d": "F-D0047-065", "7d": "F-D0047-067"},
     "新北市": {"3d": "F-D0047-069", "7d": "F-D0047-071"},
     "臺中市": {"3d": "F-D0047-073", "7d": "F-D0047-075"},
 }
 
 CWA_RECREATION_DATASETS = {
-    "F-B0053-035": {"gran": "3d", "label": "中央氣象署・登山逐3小時"},
-    "F-B0053-033": {"gran": "7d", "label": "中央氣象署・登山一週日夜"},
-    "F-B0053-039": {"gran": "7d", "label": "中央氣象署・國家公園一週"},
+    "F-B0053-013": {"gran": "7d", "label": "中央氣象署・農場旅遊一週"},
     "F-B0053-045": {"gran": "7d", "label": "中央氣象署・國家風景區一週"},
-    "F-B0053-057": {"gran": "7d", "label": "中央氣象署・森林遊樂區一週"},
 }
 
 WMO_CODE_ZH = {
@@ -86,37 +83,25 @@ WMO_CODE_ZH = {
 
 ITINERARY = [
     {
-        "date": "2026-12-24",
-        "label": "12/24 (四)",
-        "summary": "預報資料更新中",
+        "date": "2027-02-27",
+        "label": "02/27 (六)",
+        "summary": "尚未進入預報期（2/14 起自動更新）",
         "stops": [
             {
-                "id": "d1_luzhou_xizhi",
+                "id": "d1_shenkeng",
                 "time": "05:00",
-                "name": "蘆洲、汐止",
+                "name": "深坑",
                 "elevation": "平地／近山",
                 "county": "新北市",
-                "townships": ["汐止區", "蘆洲區"],
-                "lat": 25.0671,
-                "lon": 121.6615,
+                "townships": ["深坑區"],
+                "lat": 25.0014,
+                "lon": 121.6176,
                 "high_altitude": False,
-                "terrain_note": "汐止偏東北迎風面，清晨降雨機率高於蘆洲",
-            },
-            {
-                "id": "d1_nangang",
-                "time": "05:30",
-                "name": "南港",
-                "elevation": "近山迎風",
-                "county": "臺北市",
-                "townships": ["南港區"],
-                "lat": 25.0547,
-                "lon": 121.6070,
-                "high_altitude": False,
-                "terrain_note": "鄰近南港山系，清晨偏涼濕度較高",
+                "terrain_note": "出發點（北深路一帶）；清晨盆地邊緣偏涼，出發前確認雨具與防風層",
             },
             {
                 "id": "d1_pinglin",
-                "time": "06:30",
+                "time": "05:30",
                 "name": "坪林",
                 "elevation": "山區",
                 "county": "新北市",
@@ -125,11 +110,11 @@ ITINERARY = [
                 "lon": 121.7115,
                 "high_altitude": False,
                 "fog_prone": True,
-                "terrain_note": "北宜山區迎風地形，實溫低於平地、高濕易起霧",
+                "terrain_note": "北宜公路迎風山區，清晨低溫且高濕易起霧，留意路面潮濕",
             },
             {
                 "id": "d1_yilan",
-                "time": "07:30",
+                "time": "06:30",
                 "name": "宜蘭",
                 "elevation": "平地",
                 "county": "宜蘭縣",
@@ -137,12 +122,24 @@ ITINERARY = [
                 "lat": 24.7570,
                 "lon": 121.7530,
                 "high_altitude": False,
-                "terrain_note": "東北季風迎風面，留意局部短暫雨",
+                "terrain_note": "蘭陽平原迎風面，冬末初春易受東北季風影響出現局部短暫雨",
+            },
+            {
+                "id": "d1_datong",
+                "time": "07:00",
+                "name": "大同鄉",
+                "elevation": "蘭陽溪谷",
+                "county": "宜蘭縣",
+                "townships": ["大同鄉"],
+                "lat": 24.6806,
+                "lon": 121.6073,
+                "high_altitude": False,
+                "terrain_note": "台 7 線進入蘭陽溪谷段（定位於崙埤行政中心），河谷清晨偏涼且風勢略增",
             },
             {
                 "id": "d1_nanshan",
-                "time": "09:30",
-                "name": "南山",
+                "time": "08:30",
+                "name": "南山村",
                 "elevation": "1,200m",
                 "elevation_m": 1200,
                 "county": "宜蘭縣",
@@ -151,12 +148,30 @@ ITINERARY = [
                 "lon": 121.3802,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "中海拔迎風山谷易起霧與低溫；CWA Open Data 無原鄉部落公開代碼，請點左側 CWA 專頁或參考 Open-Meteo 1,200m 海拔校正值",
+                "terrain_note": "台 7 甲線中海拔迎風高麗菜谷，極易起濃霧與低溫；CWA 無原鄉公開 API，請點左側原鄉南山專頁或看 Open-Meteo 1,200m 校正值",
+            },
+            {
+                "id": "d1_fushoushan",
+                "time": "11:00",
+                "name": "福壽山農場",
+                "elevation": "2,215m",
+                "elevation_m": 2215,
+                "county": "臺中市",
+                "townships": ["和平區"],
+                "recreation_lookups": [
+                    ("F-B0053-013", ["福壽山農場", "福壽山"]),
+                    ("F-B0053-045", ["梨山遊客中心", "梨山"]),
+                ],
+                "lat": 24.2449,
+                "lon": 121.2430,
+                "high_altitude": True,
+                "fog_prone": True,
+                "terrain_note": "高海拔賞櫻核心區（千櫻園周邊約 2,200m）；CWA 優先抓取農場旅遊專區「福壽山農場」，Open-Meteo 已指定 2,215m 海拔校正",
             },
             {
                 "id": "d1_lishan",
-                "time": "11:00",
-                "name": "梨山",
+                "time": "18:00",
+                "name": "梨山里",
                 "elevation": "1,950m",
                 "elevation_m": 1950,
                 "county": "臺中市",
@@ -167,30 +182,78 @@ ITINERARY = [
                 "lat": 24.2547,
                 "lon": 121.2494,
                 "high_altitude": True,
-                "terrain_note": "高海拔山區；CWA 優先抓取「參山國家風景區(梨山遊客中心)」，Open-Meteo 已指定 1,950m 校正",
+                "terrain_note": "入夜後高山輻射冷卻降溫極快；CWA 優先抓取「參山國家風景區(梨山遊客中心)」，Open-Meteo 已指定 1,950m 校正",
+            },
+        ],
+    },
+    {
+        "date": "2027-02-28",
+        "label": "02/28 (日)",
+        "summary": "尚未進入預報期（2/14 起自動更新）",
+        "stops": [
+            {
+                "id": "d2_lishan",
+                "time": "05:00",
+                "name": "梨山里",
+                "elevation": "1,950m",
+                "elevation_m": 1950,
+                "county": "臺中市",
+                "townships": ["和平區"],
+                "recreation_lookups": [
+                    ("F-B0053-045", ["梨山遊客中心", "梨山"]),
+                ],
+                "lat": 24.2547,
+                "lon": 121.2494,
+                "high_altitude": True,
+                "terrain_note": "清晨接近當日最低溫，高山路面留意結霜與低溫保暖",
             },
             {
-                "id": "d1_wuling",
-                "time": "13:30",
-                "name": "武嶺",
-                "elevation": "3,275m",
-                "elevation_m": 3275,
-                "county": "南投縣",
-                "townships": ["仁愛鄉"],
+                "id": "d2_fushoushan",
+                "time": "07:30",
+                "name": "福壽山農場",
+                "elevation": "2,215m",
+                "elevation_m": 2215,
+                "county": "臺中市",
+                "townships": ["和平區"],
                 "recreation_lookups": [
-                    ("F-B0053-035", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
-                    ("F-B0053-033", ["合歡山主峰", "合歡山東峰", "合歡山北峰", "合歡山"]),
-                    ("F-B0053-057", ["合歡山國家森林遊樂區", "合歡山"]),
+                    ("F-B0053-013", ["福壽山農場", "福壽山"]),
+                    ("F-B0053-045", ["梨山遊客中心", "梨山"]),
                 ],
-                "lat": 24.1370,
-                "lon": 121.2757,
+                "lat": 24.2449,
+                "lon": 121.2430,
                 "high_altitude": True,
                 "fog_prone": True,
-                "terrain_note": "高山午後易起霧與強陣風；CWA 優先抓取登山逐3小時／合歡山專區，Open-Meteo 已指定 3,275m 海拔校正",
+                "terrain_note": "清晨賞櫻體感寒冷但能見度通常較午後佳；CWA 優先抓取「福壽山農場」專區，Open-Meteo 已指定 2,215m 校正",
             },
             {
-                "id": "d1_puli",
-                "time": "16:30",
+                "id": "d2_cuihua",
+                "time": "11:00",
+                "name": "仁愛鄉翠華村",
+                "elevation": "高山部落",
+                "county": "南投縣",
+                "townships": ["仁愛鄉"],
+                "lat": 24.1934,
+                "lon": 121.2266,
+                "high_altitude": True,
+                "fog_prone": True,
+                "terrain_note": "力行產業道路（華崗／翠巒一帶）高海拔路段，若遇降雨極易泥濘落石與起霧；CWA 無原鄉公開 API，請點左側原鄉翠華專頁或參考 Open-Meteo 地形實測高程值",
+            },
+            {
+                "id": "d2_datong_renai",
+                "time": "13:00",
+                "name": "仁愛鄉大同村",
+                "elevation": "約 1,150m",
+                "county": "南投縣",
+                "townships": ["仁愛鄉"],
+                "lat": 24.0222,
+                "lon": 121.1320,
+                "high_altitude": True,
+                "fog_prone": True,
+                "terrain_note": "定位於大同村霧社（台 14 線／投 89 線交會處，海拔約 1,150m）；若上行至清境農場（約 1,750m）氣溫會再低 3–4°C，可點下方清境專頁對照",
+            },
+            {
+                "id": "d2_puli",
+                "time": "14:00",
                 "name": "埔里",
                 "elevation": "450m",
                 "county": "南投縣",
@@ -198,319 +261,111 @@ ITINERARY = [
                 "lat": 23.9663,
                 "lon": 120.9675,
                 "high_altitude": False,
-                "terrain_note": "背風盆地天氣相對穩定，但日夜溫差顯著",
-            },
-            {
-                "id": "d1_shuili",
-                "time": "19:00",
-                "name": "水里",
-                "elevation": "河谷",
-                "county": "南投縣",
-                "townships": ["水里鄉"],
-                "lat": 23.8126,
-                "lon": 120.8551,
-                "high_altitude": False,
-                "terrain_note": "入夜後輻射冷卻降溫快",
+                "terrain_note": "下山回到背風盆地，氣溫明顯回暖但日夜溫差大",
             },
         ],
     },
     {
-        "date": "2026-12-25",
-        "label": "12/25 (五)",
-        "summary": "預報資料更新中",
+        "date": "2027-03-01",
+        "label": "03/01 (一)",
+        "summary": "尚未進入預報期（2/14 起自動更新）",
         "stops": [
             {
-                "id": "d2_shuili",
-                "time": "06:00",
-                "name": "水里",
-                "elevation": "河谷",
+                "id": "d3_puli",
+                "time": "08:00",
+                "name": "埔里",
+                "elevation": "450m",
                 "county": "南投縣",
-                "townships": ["水里鄉"],
-                "lat": 23.8126,
-                "lon": 120.8551,
+                "townships": ["埔里鎮"],
+                "lat": 23.9663,
+                "lon": 120.9675,
                 "high_altitude": False,
                 "fog_prone": True,
-                "terrain_note": "清晨接近當日低溫，留意河谷晨霧",
+                "terrain_note": "盆地清晨偏涼，偶有輻射晨霧",
             },
             {
-                "id": "d2_tataka",
-                "time": "09:00",
-                "name": "塔塔加",
-                "elevation": "2,610m",
-                "elevation_m": 2610,
-                "county": "南投縣",
-                "townships": ["信義鄉"],
-                "recreation_lookups": [
-                    ("F-B0053-039", ["塔塔加遊客中心", "塔塔加"]),
-                    ("F-B0053-035", ["塔塔加", "麟趾山", "鹿林山"]),
-                    ("F-B0053-033", ["塔塔加", "麟趾山", "鹿林山"]),
-                ],
-                "lat": 23.4875,
-                "lon": 120.8886,
-                "high_altitude": True,
-                "terrain_note": "高海拔鞍部；CWA 鎖定「玉山國家公園塔塔加遊客中心（2,610m）」避免誤抓較高海拔山頭，Open-Meteo 已指定 2,610m 校正",
-            },
-            {
-                "id": "d2_alishan",
-                "time": "10:00",
-                "name": "阿里山",
-                "elevation": "2,200m",
-                "elevation_m": 2200,
-                "county": "嘉義縣",
-                "townships": ["阿里山鄉"],
-                "recreation_lookups": [
-                    ("F-B0053-035", ["阿里山", "祝山", "大塔山"]),
-                    ("F-B0053-057", ["阿里山國家森林遊樂區", "阿里山"]),
-                    ("F-B0053-033", ["阿里山", "祝山", "大塔山"]),
-                ],
-                "lat": 23.5103,
-                "lon": 120.8038,
-                "high_altitude": True,
-                "terrain_note": "72 小時內優先抓取 CWA 登山逐3小時，其餘時間採用「阿里山國家森林遊樂區」，Open-Meteo 已指定 2,200m 校正",
-            },
-            {
-                "id": "d2_namaxia",
-                "time": "14:00",
-                "name": "那瑪夏",
-                "elevation": "500–800m",
-                "county": "高雄市",
-                "townships": ["那瑪夏區"],
-                "lat": 23.2683,
-                "lon": 120.7192,
+                "id": "d3_baileng",
+                "time": "09:30",
+                "name": "白冷",
+                "elevation": "約 620m",
+                "county": "臺中市",
+                "townships": ["和平區"],
+                "lat": 24.1827,
+                "lon": 120.9298,
                 "high_altitude": False,
-                "terrain_note": "山區河谷背風側，白天相對穩定",
+                "terrain_note": "台 8 線和平區天輪里（定位於白冷測站 619m）；注意 CWA 和平區鄉鎮預報涵蓋高海拔區域，平緩溪谷氣溫請同步參考右側 Open-Meteo",
             },
             {
-                "id": "d2_jiaxian",
-                "time": "16:00",
-                "name": "甲仙",
-                "elevation": "淺山河谷",
-                "county": "高雄市",
-                "townships": ["甲仙區"],
-                "lat": 23.0811,
-                "lon": 120.5886,
-                "high_altitude": False,
-                "terrain_note": "16:00 後山谷轉涼速度加快",
-            },
-            {
-                "id": "d2_fangliao",
-                "time": "20:00",
-                "name": "枋寮",
-                "elevation": "沿海",
-                "county": "屏東縣",
-                "townships": ["枋寮鄉"],
-                "lat": 22.3652,
-                "lon": 120.5944,
-                "high_altitude": False,
-                "terrain_note": "冷空氣南下過程，沿海風勢可能略增",
-            },
-        ],
-    },
-    {
-        "date": "2026-12-26",
-        "label": "12/26 (六)",
-        "summary": "預報資料更新中",
-        "stops": [
-            {
-                "id": "d3_fangliao",
-                "time": "08:00",
-                "name": "枋寮",
-                "elevation": "沿海",
-                "county": "屏東縣",
-                "townships": ["枋寮鄉"],
-                "lat": 22.3652,
-                "lon": 120.5944,
-                "high_altitude": False,
-                "terrain_note": "降溫有感，上午西岸相對較乾",
-            },
-            {
-                "id": "d3_kenting",
-                "time": "10:30",
-                "name": "墾丁",
-                "elevation": "恆春半島沿海",
-                "county": "屏東縣",
-                "townships": ["恆春鎮"],
-                "lat": 21.9444,
-                "lon": 120.7988,
-                "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "恆春半島受冬季落山風與東北季風影響顯著，騎乘沿海與台 26 線留意強陣風與側風",
-            },
-            {
-                "id": "d3_xuhai",
+                "id": "d3_shitan",
                 "time": "12:00",
-                "name": "旭海",
-                "elevation": "東岸迎風",
-                "county": "屏東縣",
-                "townships": ["牡丹鄉"],
-                "lat": 22.1965,
-                "lon": 120.8878,
+                "name": "獅潭",
+                "elevation": "台3線山城",
+                "county": "苗栗縣",
+                "townships": ["獅潭鄉"],
+                "lat": 24.5400,
+                "lon": 120.9200,
                 "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "面太平洋受落山風與東北季風直接吹拂，風勢與局部雨機率較高",
+                "terrain_note": "台 3 線苗栗內山河谷段，中午氣溫舒適，留意彎道陰影處濕滑",
             },
             {
-                "id": "d3_jinlun",
-                "time": "14:00",
-                "name": "金崙",
-                "elevation": "東岸沿海",
-                "county": "臺東縣",
-                "townships": ["太麻里鄉"],
-                "lat": 22.5326,
-                "lon": 120.9631,
+                "id": "d3_zhudong",
+                "time": "13:00",
+                "name": "竹東",
+                "elevation": "淺山丘陵",
+                "county": "新竹縣",
+                "townships": ["竹東鎮"],
+                "lat": 24.6955,
+                "lon": 121.0975,
                 "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "東岸沿海東北風增強，留意側風",
+                "terrain_note": "台 3 線新竹丘陵段，午後風勢可能略增",
             },
             {
-                "id": "d3_taitung",
-                "time": "18:00",
-                "name": "臺東",
-                "elevation": "市區平地",
-                "county": "臺東縣",
-                "townships": ["臺東市"],
-                "lat": 22.7583,
-                "lon": 121.1444,
-                "high_altitude": False,
-                "terrain_note": "入夜後東北風強、體感轉涼",
-            },
-        ],
-    },
-    {
-        "date": "2026-12-27",
-        "label": "12/27 (日)",
-        "summary": "預報資料更新中",
-        "stops": [
-            {
-                "id": "d4_taitung",
-                "time": "08:00",
-                "name": "臺東",
-                "elevation": "市區平地",
-                "county": "臺東縣",
-                "townships": ["臺東市"],
-                "lat": 22.7583,
-                "lon": 121.1444,
-                "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "清晨偏涼，留意北風與陣風",
-            },
-            {
-                "id": "d4_chenggong",
-                "time": "09:00",
-                "name": "成功",
-                "elevation": "東岸沿海",
-                "county": "臺東縣",
-                "townships": ["成功鎮"],
-                "lat": 23.1003,
-                "lon": 121.3792,
-                "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "台 11 線東岸沿海迎風面，冬季東北季風強勁且偶有局部短暫雨，騎乘留意側風",
-            },
-            {
-                "id": "d4_yuli",
-                "time": "12:00",
-                "name": "玉里",
-                "elevation": "花東縱谷",
-                "county": "花蓮縣",
-                "townships": ["玉里鎮"],
-                "lat": 23.3365,
-                "lon": 121.3164,
-                "high_altitude": False,
-                "terrain_note": "縱谷受海岸山脈阻隔風較弱，但雲多偏涼",
-            },
-            {
-                "id": "d4_fenglin",
+                "id": "d3_daxi",
                 "time": "15:00",
-                "name": "鳳林",
-                "elevation": "花東縱谷",
-                "county": "花蓮縣",
-                "townships": ["鳳林鎮"],
-                "lat": 23.7445,
-                "lon": 121.4488,
+                "name": "大溪",
+                "elevation": "台3線河階",
+                "county": "桃園市",
+                "townships": ["大溪區"],
+                "lat": 24.8829,
+                "lon": 121.2655,
                 "high_altitude": False,
-                "terrain_note": "往花蓮北段移動，水氣與涼意漸增",
+                "terrain_note": "進入北部迎風側邊緣，若遇東北季風雲量與水氣會開始增加",
             },
             {
-                "id": "d4_hualien",
-                "time": "18:00",
-                "name": "花蓮",
-                "elevation": "北段沿海",
-                "county": "花蓮縣",
-                "townships": ["花蓮市"],
-                "lat": 23.9872,
-                "lon": 121.6015,
-                "high_altitude": False,
-                "terrain_note": "傍晚後明顯轉冷，留意局部短暫雨",
-            },
-        ],
-    },
-    {
-        "date": "2026-12-28",
-        "label": "12/28 (一)",
-        "summary": "預報資料更新中",
-        "stops": [
-            {
-                "id": "d5_hualien",
-                "time": "08:00",
-                "name": "花蓮",
-                "elevation": "北段沿海",
-                "county": "花蓮縣",
-                "townships": ["花蓮市"],
-                "lat": 23.9872,
-                "lon": 121.6015,
-                "high_altitude": False,
-                "terrain_note": "清晨偏冷，出發留意沿海濕度",
-            },
-            {
-                "id": "d5_xiulin",
-                "time": "12:00",
-                "name": "秀林鄉 (蘇花沿海)",
-                "elevation": "蘇花廊道",
-                "county": "花蓮縣",
-                "townships": ["秀林鄉"],
-                "lat": 24.3036,
-                "lon": 121.7495,
-                "high_altitude": False,
-                "wind_prone": True,
-                "terrain_note": "定位於台 9 線和平沿海段（排除秀林山區低溫網格）；迎風面留意陣風與降雨",
-            },
-            {
-                "id": "d5_yilan",
-                "time": "15:00",
-                "name": "宜蘭",
-                "elevation": "平地",
-                "county": "宜蘭縣",
-                "townships": ["宜蘭市"],
-                "lat": 24.7570,
-                "lon": 121.7530,
-                "high_altitude": False,
-                "terrain_note": "東北季風迎風面，午後涼冷且降雨機率高",
-            },
-            {
-                "id": "d5_pinglin",
-                "time": "18:00",
-                "name": "坪林",
-                "elevation": "山區",
-                "county": "新北市",
-                "townships": ["坪林區"],
-                "lat": 24.9373,
-                "lon": 121.7115,
-                "high_altitude": False,
-                "fog_prone": True,
-                "terrain_note": "晚間低溫高濕易起濃霧，屬北返防寒與視線重點路段",
-            },
-            {
-                "id": "d5_taipei_return",
-                "time": "20:00",
-                "name": "南港、汐止、蘆洲",
-                "elevation": "平地／近山",
+                "id": "d3_taipei",
+                "time": "17:00",
+                "name": "臺北",
+                "elevation": "盆地市區",
                 "county": "臺北市",
-                "townships": ["南港區"],
-                "lat": 25.0547,
-                "lon": 121.6070,
+                "townships": ["中正區"],
+                "lat": 25.0478,
+                "lon": 121.5171,
                 "high_altitude": False,
-                "terrain_note": "入夜偏冷，迎風側南港與汐止降雨機率高於蘆洲",
+                "terrain_note": "傍晚進入大臺北都會區，留意車流與日落後降溫",
+            },
+            {
+                "id": "d3_luzhou",
+                "time": "18:00",
+                "name": "蘆洲",
+                "elevation": "平地",
+                "county": "新北市",
+                "townships": ["蘆洲區"],
+                "lat": 25.0833,
+                "lon": 121.4667,
+                "high_altitude": False,
+                "terrain_note": "臺北盆地西北側平地，降雨機率通常略低於迎風側汐止",
+            },
+            {
+                "id": "d3_xizhi",
+                "time": "18:00",
+                "name": "汐止",
+                "elevation": "平地／近山",
+                "county": "新北市",
+                "townships": ["汐止區"],
+                "lat": 25.0671,
+                "lon": 121.6615,
+                "high_altitude": False,
+                "terrain_note": "大臺北東北迎風面，入夜後濕度與局部短暫雨機率較高",
             },
         ],
     },
@@ -521,7 +376,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/2.1 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/2.2 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -621,6 +476,8 @@ def build_day_summary(day_stops: list[dict[str, Any]], fallback: str) -> str:
     """依據當日所有站點最新抓取數據，自動生成即時天氣摘要。"""
     if not day_stops:
         return fallback
+    if all(st.get("sourceType") == "pending" for st in day_stops):
+        return fallback
 
     plain_temps: list[int] = []
     all_temps: list[int] = []
@@ -633,6 +490,8 @@ def build_day_summary(day_stops: list[dict[str, Any]], fallback: str) -> str:
     cloudy_cnt = 0
 
     for st in day_stops:
+        if st.get("sourceType") == "pending":
+            continue
         sname = _short_stop_name(st["name"])
         wx = st.get("wx") or ""
         pop = st.get("pop")
@@ -677,6 +536,8 @@ def build_day_summary(day_stops: list[dict[str, Any]], fallback: str) -> str:
     parts: list[str] = []
 
     t_pool = plain_temps or all_temps
+    if not t_pool and not rain_stops:
+        return fallback
     if t_pool:
         lo, hi = min(t_pool), max(t_pool)
         temp_range = f"{lo}°C" if lo == hi else f"{lo}–{hi}°C"
@@ -1437,7 +1298,7 @@ def build_stop_timeline(
     """為單一站點建立 00:00–23:00 全日時間軸，今日已過時段自動保留先前 CWA 快取。"""
     cwa_slots: list[dict[str, Any]] = []
     covered_cwa_hours: set[int] = set()
-    if cwa_key:
+    if cwa_key and cwa_cache:
         slot_index: dict[tuple[Any, ...], dict[str, Any]] = {}
         for hr in range(24):
             t_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hr, 0, tzinfo=TZ_TW)
@@ -1455,7 +1316,6 @@ def build_stop_timeline(
             else:
                 slot_index[sig]["hours"].append(hr)
 
-    # 今日已過時段若 CWA 官方已撤除，從舊時間軸補回已過小時的 CWA 紀錄
     if d_obj == today_tw and old_stop:
         old_cwa_tl = (old_stop.get("timeline") or {}).get("cwa") or []
         preserved_slots: list[dict[str, Any]] = []
@@ -1539,52 +1399,65 @@ def build_data() -> dict[str, Any]:
     cooldown_hours = float(os.environ.get("GOOGLE_COOLDOWN_HOURS", "10"))
 
     total_stops = sum(len(d["stops"]) for d in ITINERARY)
+    current_trip_dates = [d["date"] for d in ITINERARY]
     baseline_by_id: dict[str, dict[str, Any]] = {}
     baseline_day_summary: dict[str, str] = {}
+    prev_updated_at: str | None = None
     prev_cwa_updated_at: str | None = None
     prev_om_updated_at: str | None = None
     prev_google_updated_at: str | None = None
     prev_google_attempt_at: str | None = None
     prev_google_quota_hit = False
+    same_itinerary_in_file = False
 
     if DATA_PATH.exists():
         try:
             old = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-            old_st = old.get("sourcesStatus") or {}
-            prev_cwa_updated_at = old_st.get("cwaUpdatedAt") or (old.get("updatedAt") if old_st.get("cwaStopsCount") else None)
-            prev_om_updated_at = old_st.get("openMeteoUpdatedAt") or (old.get("updatedAt") if old_st.get("openMeteoStopsCount") else None)
-            prev_google_updated_at = old_st.get("googleUpdatedAt")
-            prev_google_attempt_at = old_st.get("googleLastAttemptAt") or prev_google_updated_at
-            prev_google_quota_hit = bool(old_st.get("googleQuotaHit"))
-            for d in old.get("days", []):
-                if d.get("date") and d.get("summary"):
-                    baseline_day_summary[d["date"]] = d["summary"]
-                for s in d.get("stops", []):
-                    baseline_by_id[s["id"]] = s
+            old_dates = [d.get("date") for d in old.get("days", [])]
+            same_itinerary_in_file = old_dates == current_trip_dates
+            if same_itinerary_in_file:
+                prev_updated_at = old.get("updatedAt")
+                old_st = old.get("sourcesStatus") or {}
+                prev_cwa_updated_at = old_st.get("cwaUpdatedAt")
+                prev_om_updated_at = old_st.get("openMeteoUpdatedAt")
+                prev_google_updated_at = old_st.get("googleUpdatedAt")
+                prev_google_attempt_at = old_st.get("googleLastAttemptAt") or prev_google_updated_at
+                prev_google_quota_hit = bool(old_st.get("googleQuotaHit"))
+                for d in old.get("days", []):
+                    if d.get("date") and d.get("summary"):
+                        baseline_day_summary[d["date"]] = d["summary"]
+                    for s in d.get("stops", []):
+                        baseline_by_id[s["id"]] = s
         except Exception:
             pass
 
-    # 只針對「今天與未來日期（d_obj >= today_tw）」查詢即時 API；已過期日期（如 12/24–12/25）凍結保留舊資料
-    active_counties: set[str] = set()
-    active_recreation_ids: set[str] = set()
+    # 依各氣象來源實際預報天數上限過濾有效抓取目標（未進入預報視窗或已過期都不浪費請求）
+    cwa_active_counties: set[str] = set()
+    cwa_active_rec_ids: set[str] = set()
     active_google_coord_dates: dict[tuple[float, float], set[dt.date]] = {}
     missing_google_coord_dates: dict[tuple[float, float], set[dt.date]] = {}
     active_om_keys: set[tuple[float, float, int | None]] = set()
 
     for day in ITINERARY:
         d_obj = dt.date.fromisoformat(day["date"])
-        if d_obj < today_tw:
+        days_ahead = (d_obj - today_tw).days
+        if days_ahead < 0:
             continue
         for stop in day["stops"]:
-            active_counties.add(stop["county"])
-            for ds_id, _ in stop.get("recreation_lookups") or []:
-                active_recreation_ids.add(ds_id)
-            coord = (round(stop["lat"], 4), round(stop["lon"], 4))
-            active_google_coord_dates.setdefault(coord, set()).add(d_obj)
-            old_stop = baseline_by_id.get(stop["id"])
-            if not (old_stop and (old_stop.get("comparison") or {}).get("google")):
-                missing_google_coord_dates.setdefault(coord, set()).add(d_obj)
-            active_om_keys.add((round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m")))
+            if days_ahead <= 7:
+                cwa_active_counties.add(stop["county"])
+                for ds_id, _ in stop.get("recreation_lookups") or []:
+                    cwa_active_rec_ids.add(ds_id)
+            if days_ahead <= 10:
+                coord = (round(stop["lat"], 4), round(stop["lon"], 4))
+                active_google_coord_dates.setdefault(coord, set()).add(d_obj)
+                old_stop = baseline_by_id.get(stop["id"])
+                if not (old_stop and (old_stop.get("comparison") or {}).get("google")):
+                    missing_google_coord_dates.setdefault(coord, set()).add(d_obj)
+            if days_ahead <= 13:
+                active_om_keys.add((round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m")))
+
+    any_source_in_window = bool(cwa_active_counties or active_google_coord_dates or active_om_keys)
 
     # Google 冷卻與 HTTP 429 重置保護（避免每小時排程連撞 429）
     skip_google_cooldown = False
@@ -1599,11 +1472,9 @@ def build_data() -> dict[str, Any]:
         if force_google:
             google_target_coords = active_google_coord_dates
         elif prev_google_quota_hit and prev_attempt_dt and prev_attempt_dt >= last_reset:
-            # 本配額週期（16:00 CST 後）已撞過 429，等下次 16:00 重置後才重試
             skip_google_cooldown = True
         elif prev_ok_dt and (now_tw - prev_ok_dt).total_seconds() < cooldown_hours * 3600:
             if missing_google_coord_dates:
-                # 冷卻期內僅補抓剛新增／缺漏的站點座標（例如新加的成功僅耗 1 次）
                 google_target_coords = missing_google_coord_dates
                 google_partial_fill = True
             else:
@@ -1615,8 +1486,8 @@ def build_data() -> dict[str, Any]:
 
     cwa_cache: dict[str, list[dict[str, Any]]] = {}
     cwa_errors: list[str] = []
-    if cwa_key and active_counties:
-        cwa_cache, cwa_errors = fetch_cwa_all(cwa_key, active_counties, active_recreation_ids)
+    if cwa_key and cwa_active_counties:
+        cwa_cache, cwa_errors = fetch_cwa_all(cwa_key, cwa_active_counties, cwa_active_rec_ids)
 
     google_cache: dict[tuple[float, float], dict[str, Any]] = {}
     google_errors: list[str] = []
@@ -1664,13 +1535,15 @@ def build_data() -> dict[str, Any]:
 
     for day in ITINERARY:
         d_obj = dt.date.fromisoformat(day["date"])
-        is_past_day = d_obj < today_tw
+        days_ahead = (d_obj - today_tw).days
+        is_past_day = days_ahead < 0
+        is_far_future = days_ahead > 13
         day_stops: list[dict[str, Any]] = []
 
         for stop in day["stops"]:
             old_stop = baseline_by_id.get(stop["id"])
 
-            # 已過期日期（如 12/24、12/25）：完整凍結保留舊紀錄，避免清空歷史預報
+            # 已過期日期：完整凍結保留舊紀錄
             if is_past_day and old_stop:
                 preserved = dict(old_stop)
                 day_stops.append(preserved)
@@ -1684,7 +1557,7 @@ def build_data() -> dict[str, Any]:
                     om_primary_count += 1
                 elif st_type == "google":
                     google_used_count += 1
-                else:
+                elif st_type != "pending":
                     fallback_used_count += 1
                 if comp.get("openMeteo"):
                     om_loaded_stops += 1
@@ -1692,10 +1565,46 @@ def build_data() -> dict[str, Any]:
                     google_loaded_stops += 1
                 continue
 
+            # 距離出發仍超過 14 天（尚未進入任何即時預報視窗）
+            if is_far_future:
+                open_date_str = (d_obj - dt.timedelta(days=13)).strftime("%m/%d")
+                day_stops.append(
+                    {
+                        "id": stop["id"],
+                        "time": stop["time"],
+                        "name": stop["name"],
+                        "elevation": stop["elevation"],
+                        "county": stop["county"],
+                        "highAltitude": bool(stop.get("high_altitude")),
+                        "fogProne": bool(stop.get("fog_prone")),
+                        "windProne": bool(stop.get("wind_prone")),
+                        "temp": "尚未發布",
+                        "emoji": "🗓️",
+                        "risk": "green",
+                        "status": f"尚未進入預報期（預計 {open_date_str} 起自動抓取）",
+                        "wx": "尚未發布",
+                        "pop": None,
+                        "rh": None,
+                        "windKmh": None,
+                        "sourceType": "pending",
+                        "sourceBadge": "🗓️ 待進入預報視窗",
+                        "sourceRemark": (
+                            f"Open-Meteo 最早於出發前 14 天（{(d_obj - dt.timedelta(days=13)).strftime('%m/%d')}）、"
+                            f"Google 於前 10 天（{(d_obj - dt.timedelta(days=9)).strftime('%m/%d')}）、"
+                            f"中央氣象署於前 7 天（{(d_obj - dt.timedelta(days=6)).strftime('%m/%d')}）起陸續發布預報。"
+                        ),
+                        "altitudeWarning": False,
+                        "terrainNote": stop["terrain_note"],
+                        "comparison": {"cwa": None, "openMeteo": None, "google": None},
+                        "timeline": {"cwa": [], "openMeteo": {}, "google": {"day": None, "night": None, "hours": {}}},
+                    }
+                )
+                continue
+
             hh, mm = map(int, stop["time"].split(":"))
             target_dt = dt.datetime(d_obj.year, d_obj.month, d_obj.day, hh, mm, tzinfo=TZ_TW)
 
-            cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if cwa_key else None
+            cwa_rec = lookup_cwa_for_stop(cwa_cache, stop, target_dt) if (cwa_key and cwa_cache) else None
             cwa_from_cache = False
             if cwa_rec is not None:
                 cwa_live_hits += 1
@@ -1764,10 +1673,8 @@ def build_data() -> dict[str, Any]:
                     f"資料集：{cwa_rec.get('dataset_id')}，時段：{cwa_rec.get('matched_window') or '當日'}{cache_tag}）{suffix}"
                 )
                 if altitude_warning:
-                    source_remark += " ⚠️ 注意：CWA 僅抓到鄉鎮平均網格，請點左側 CWA 專頁或參考 Open-Meteo 海拔校正溫度"
+                    source_remark += " ⚠️ 注意：CWA 僅抓到鄉鎮平均網格，請點左側 CWA 專頁或參考 Open-Meteo 實測地形／海拔校正溫度"
             elif om_rec:
-                if stop.get("high_altitude") and not om_rec.get("calibrated"):
-                    altitude_warning = True
                 primary_rec = om_rec
                 source_type = "openmeteo"
                 om_primary_count += 1
@@ -1863,8 +1770,14 @@ def build_data() -> dict[str, Any]:
     cwa_updated_at = now_str if (cwa_key and cwa_live_hits > 0) else prev_cwa_updated_at
     om_updated_at = now_str if om_live_hits > 0 else prev_om_updated_at
 
+    # 若尚未進入預報期或行程已全部結束，且舊檔已是同行程，凍結 updatedAt 以避免每小時空提交
+    if not any_source_in_window and same_itinerary_in_file and prev_updated_at:
+        effective_updated_at = prev_updated_at
+    else:
+        effective_updated_at = now_str
+
     return {
-        "updatedAt": now_str,
+        "updatedAt": effective_updated_at,
         "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
         "sourcesStatus": {
             "cwaConfigured": bool(cwa_key),
