@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>⛰️ 切地瓜環島天氣 (12/24–12/28)</title>
+  <title>🌸 福壽山賞櫻天氣 (02/27–03/01)</title>
   <style>
     :root {
       color-scheme: dark;
@@ -1010,7 +1010,7 @@
   <div class="container" id="appContainer">
     <header>
       <div class="header-top">
-        <h1>⛰️ 切地瓜環島天氣</h1>
+        <h1>🌸 福壽山賞櫻天氣</h1>
         <div class="header-actions">
           <button class="theme-btn" id="themeBtn" type="button" title="切換外觀：跟隨系統／白底／黑底">🌗 自動</button>
           <button class="reset-all-btn" id="resetAllTimesBtn" type="button">↺ 重設自訂時間</button>
@@ -1048,7 +1048,7 @@
 
     <section class="bottom-info-card">
       <div class="rule-banner" id="priorityRule">
-        左側固定以中央氣象署為主；預設搭配 Open-Meteo（整點＋高山海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）、打直恢復原模式。行程期間開啟網頁將自動跳轉至當日分頁。
+        左側固定以中央氣象署為主；預設搭配 Open-Meteo（整點＋高山海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）、打直恢復原模式。2027/02/14 起依序自動啟動 Open-Meteo、Google、CWA 預報抓取；行程期間開啟網頁將自動跳轉至當日分頁。
       </div>
       <div class="legend-bar">
         <span class="legend-item">🕒 點擊時間可改時段</span>
@@ -1060,7 +1060,7 @@
     </section>
 
     <footer>
-      固定分享網址 · 由 GitHub Actions 每小時自動更新 CWA 與 Open-Meteo · 外觀、自訂時間儲存於本機瀏覽器
+      固定分享網址 · 預報期內每小時自動更新 CWA 與 Open-Meteo · 外觀與自訂時間儲存於本機瀏覽器
     </footer>
   </div>
 
@@ -1136,7 +1136,6 @@
     let savedPortraitMode = localStorage.getItem(LS_MODE_KEY) || 'openmeteo';
     if (!['openmeteo', 'google', 'all'].includes(savedPortraitMode)) savedPortraitMode = 'openmeteo';
 
-    // 徹底避免跨時區裝置日光節約誤差：直接以 UTC 時間戳 + 8 小時取 UTC 年月日
     function getTaiwanTodayIso() {
       const tw = new Date(Date.now() + 8 * 3600000);
       const y = tw.getUTCFullYear();
@@ -1206,89 +1205,76 @@
     }
 
     const CWA_URL_MAP = {
-      d1_luzhou_xizhi: {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100',
-        label: 'CWA 汐止區',
-        extras: [
-          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
-          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
-        ]
-      },
-      d1_nangang: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900', label: 'CWA 南港區' },
+      d1_shenkeng: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501800', label: 'CWA 深坑區' },
       d1_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
       d1_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
+      d1_datong: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000211', label: 'CWA 大同鄉' },
       d1_nanshan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000211A04', label: 'CWA 原鄉南山' },
-      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉梨山' },
-      d1_wuling: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E007', label: 'CWA 合歡山' },
-      d1_puli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000802', label: 'CWA 埔里鎮' },
-      d1_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
-
-      d2_shuili: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000811', label: 'CWA 水里鄉' },
-      d2_tataka: { url: 'https://www.cwa.gov.tw/V8/C/L/NatPark/NatPark.html?PID=E013', label: 'CWA 塔塔加' },
-      d2_alishan: { url: 'https://www.cwa.gov.tw/V8/C/L/NatForest/NatForest.html?PID=E032', label: 'CWA 阿里山' },
-      d2_namaxia: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403800', label: 'CWA 那瑪夏區' },
-      d2_jiaxian: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6403300', label: 'CWA 甲仙區' },
-      d2_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
-
-      d3_fangliao: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001316', label: 'CWA 枋寮鄉' },
-      d3_kenting: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001304', label: 'CWA 恆春鎮(墾丁)' },
-      d3_xuhai: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001333', label: 'CWA 牡丹鄉(旭海)' },
-      d3_jinlun: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001409', label: 'CWA 太麻里(金崙)' },
-      d3_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
-
-      d4_taitung: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001401', label: 'CWA 臺東市' },
-      d4_chenggong: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001402', label: 'CWA 成功鎮' },
-      d4_yuli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001503', label: 'CWA 玉里鎮' },
-      d4_fenglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001502', label: 'CWA 鳳林鎮' },
-      d4_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
-
-      d5_hualien: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001501', label: 'CWA 花蓮市' },
-      d5_xiulin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1001511', label: 'CWA 秀林鄉' },
-      d5_yilan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000201', label: 'CWA 宜蘭市' },
-      d5_pinglin: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6502000', label: 'CWA 坪林區' },
-      d5_taipei_return: {
-        url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300900',
-        label: 'CWA 南港區',
+      d1_fushoushan: {
+        url: 'https://www.cwa.gov.tw/V8/C/L/Farm/Farm.html?PID=E034',
+        label: 'CWA 福壽山農場',
         extras: [
-          { label: '🏛️ CWA 汐止區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100' },
-          { label: '🏛️ CWA 蘆洲區', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400' },
-          { label: '📍 Google 汐止', googleQuery: '新北市汐止區' },
-          { label: '📍 Google 蘆洲', googleQuery: '新北市蘆洲區' }
+          { label: '🌌 CWA 觀星福壽山', url: 'https://www.cwa.gov.tw/V8/C/L/StarView/StarView.html?PID=F020' }
         ]
-      }
+      },
+      d1_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉梨山' },
+
+      d2_lishan: { url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-6600029A08', label: 'CWA 原鄉梨山' },
+      d2_fushoushan: {
+        url: 'https://www.cwa.gov.tw/V8/C/L/Farm/Farm.html?PID=E034',
+        label: 'CWA 福壽山農場',
+        extras: [
+          { label: '🌌 CWA 觀星福壽山', url: 'https://www.cwa.gov.tw/V8/C/L/StarView/StarView.html?PID=F020' }
+        ]
+      },
+      d2_cuihua: {
+        url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=007-1000813A09',
+        label: 'CWA 原鄉翠華',
+        extras: [
+          { label: '🏛️ CWA 仁愛鄉', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000813' }
+        ]
+      },
+      d2_datong_renai: {
+        url: 'https://www.cwa.gov.tw/V8/C/L/Tribes/Tribes.html?PID=009-1000813A11',
+        label: 'CWA 原鄉霧社(大同村)',
+        extras: [
+          { label: '🏛️ CWA 清境農場', url: 'https://www.cwa.gov.tw/V8/C/L/Farm/Farm.html?PID=E011' },
+          { label: '🏛️ CWA 仁愛鄉', url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000813' }
+        ]
+      },
+      d2_puli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000802', label: 'CWA 埔里鎮' },
+
+      d3_puli: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000802', label: 'CWA 埔里鎮' },
+      d3_baileng: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6602900', label: 'CWA 和平區(白冷)' },
+      d3_shitan: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000517', label: 'CWA 獅潭鄉' },
+      d3_zhudong: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=1000402', label: 'CWA 竹東鎮' },
+      d3_daxi: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6800300', label: 'CWA 大溪區' },
+      d3_taipei: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6300500', label: 'CWA 臺北市中正區' },
+      d3_luzhou: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501400', label: 'CWA 蘆洲區' },
+      d3_xizhi: { url: 'https://www.cwa.gov.tw/V8/C/W/Town/Town.html?TID=6501100', label: 'CWA 汐止區' }
     };
 
     const GOOGLE_PLACE_MAP = {
-      d1_luzhou_xizhi: '新北市汐止區',
-      d1_nangang: '台北市南港區',
+      d1_shenkeng: '新北市深坑區',
       d1_pinglin: '新北市坪林區',
       d1_yilan: '宜蘭市',
+      d1_datong: '宜蘭縣大同鄉',
       d1_nanshan: '宜蘭縣大同鄉南山村',
-      d1_lishan: '台中市和平區梨山',
-      d1_wuling: '南投縣仁愛鄉武嶺',
-      d1_puli: '南投縣埔里鎮',
-      d1_shuili: '南投縣水里鄉',
-      d2_shuili: '南投縣水里鄉',
-      d2_tataka: '南投縣信義鄉塔塔加',
-      d2_alishan: '嘉義縣阿里山',
-      d2_namaxia: '高雄市那瑪夏區',
-      d2_jiaxian: '高雄市甲仙區',
-      d2_fangliao: '屏東縣枋寮鄉',
-      d3_fangliao: '屏東縣枋寮鄉',
-      d3_kenting: '屏東縣恆春鎮墾丁',
-      d3_xuhai: '屏東縣牡丹鄉旭海',
-      d3_jinlun: '台東縣太麻里鄉金崙',
-      d3_taitung: '台東市',
-      d4_taitung: '台東市',
-      d4_chenggong: '台東縣成功鎮',
-      d4_yuli: '花蓮縣玉里鎮',
-      d4_fenglin: '花蓮縣鳳林鎮',
-      d4_hualien: '花蓮市',
-      d5_hualien: '花蓮市',
-      d5_xiulin: '花蓮縣秀林鄉和平村',
-      d5_yilan: '宜蘭市',
-      d5_pinglin: '新北市坪林區',
-      d5_taipei_return: '台北市南港區'
+      d1_fushoushan: '台中市和平區福壽山農場',
+      d1_lishan: '台中市和平區梨山里',
+      d2_lishan: '台中市和平區梨山里',
+      d2_fushoushan: '台中市和平區福壽山農場',
+      d2_cuihua: '南投縣仁愛鄉翠華村',
+      d2_datong_renai: '南投縣仁愛鄉大同村',
+      d2_puli: '南投縣埔里鎮',
+      d3_puli: '南投縣埔里鎮',
+      d3_baileng: '台中市和平區白冷',
+      d3_shitan: '苗栗縣獅潭鄉',
+      d3_zhudong: '新竹縣竹東鎮',
+      d3_daxi: '桃園市大溪區',
+      d3_taipei: '台北市',
+      d3_luzhou: '新北市蘆洲區',
+      d3_xizhi: '新北市汐止區'
     };
 
     function parseHHMM(str) {
@@ -1311,6 +1297,27 @@
 
     function resolveStopForTime(st, timeStr) {
       const isCustom = Boolean(customTimes[st.id] && customTimes[st.id] !== st.time);
+      const baseCwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
+      const baseOm = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
+      const baseGgl = st.comparison && st.comparison.google ? st.comparison.google : null;
+
+      // Bug 修復：未自訂時間時直接使用後端比對結果，絕不被 timeline 缺小時覆蓋
+      if (!isCustom) {
+        return {
+          displayTime: st.time,
+          isCustom: false,
+          cwa: baseCwa,
+          om: baseOm,
+          ggl: baseGgl,
+          sourceType: st.sourceType,
+          risk: st.risk,
+          emoji: st.emoji,
+          status: st.status,
+          altitudeWarning: st.altitudeWarning,
+          sourceRemark: st.sourceRemark
+        };
+      }
+
       const { hh, mm } = parseHHMM(timeStr);
       const nearestHr = mm >= 30 ? Math.min(23, hh + 1) : hh;
       const nearestHrKey = String(nearestHr).padStart(2, '0');
@@ -1318,9 +1325,9 @@
       const isNight = hh < 6 || hh >= 18;
 
       const tl = st.timeline || null;
-      let cwa = st.comparison && st.comparison.cwa ? st.comparison.cwa : null;
-      let om = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
-      let ggl = st.comparison && st.comparison.google ? st.comparison.google : null;
+      let cwa = baseCwa;
+      let om = baseOm;
+      let ggl = baseGgl;
 
       if (tl) {
         if (Array.isArray(tl.cwa) && tl.cwa.length > 0) {
@@ -1341,19 +1348,19 @@
         }
       }
 
-      if (!isCustom) {
+      if (st.sourceType === 'pending' && !cwa && !om && !ggl) {
         return {
-          displayTime: st.time,
-          isCustom: false,
-          cwa,
-          om,
-          ggl,
-          sourceType: st.sourceType,
-          risk: st.risk,
-          emoji: st.emoji,
+          displayTime: timeStr,
+          isCustom: true,
+          cwa: null,
+          om: null,
+          ggl: null,
+          sourceType: 'pending',
+          risk: 'green',
+          emoji: '🗓️',
           status: st.status,
-          altitudeWarning: st.altitudeWarning,
-          sourceRemark: st.sourceRemark
+          altitudeWarning: false,
+          sourceRemark: `已設定自訂時間 ${timeStr}（原預設 ${st.time}）；${st.sourceRemark}`
         };
       }
 
@@ -1368,7 +1375,6 @@
       } else if (om) {
         sourceType = 'openmeteo';
         primary = om;
-        if (st.highAltitude && !om.calibrated) altitudeWarning = true;
       } else if (ggl) {
         sourceType = 'google';
         primary = ggl;
@@ -1500,10 +1506,11 @@
       return buildGoogleUrl(place, isoDate);
     }
 
-    function riskDot(risk) {
-      if (risk === 'red') return '🔴';
-      if (risk === 'yellow') return '🟡';
-      return '🟢';
+    function riskDot(risk, sourceType) {
+      if (sourceType === 'pending') return '';
+      if (risk === 'red') return '🔴 ';
+      if (risk === 'yellow') return '🟡 ';
+      return '🟢 ';
     }
 
     function applyModeUI() {
@@ -1541,7 +1548,6 @@
       const s = weatherData.sourcesStatus || {};
       document.getElementById('updatedAt').textContent = `看板最後同步：${weatherData.updatedAt}`;
 
-      // 準確呈現各來源實際成功更新時間（不把整批失敗誤報為剛更新）
       const cwaTs = s.cwaUpdatedAt || (s.cwaStopsCount > 0 ? weatherData.updatedAt : null);
       const omTs = s.openMeteoUpdatedAt || (s.openMeteoStopsCount > 0 ? weatherData.updatedAt : null);
       const gTs = s.googleUpdatedAt || null;
@@ -1611,7 +1617,7 @@
         ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(cwa.wx, cwa.pop)}</span><span>${cwa.wx || '—'}</span></div>
            ${renderMetricsHtml(cwa)}
            <div class="box-meta">${cwa.location || ''}${cwa.window ? `｜${cwa.window}` : ''}</div>`
-        : `<div class="box-meta">尚未進入官方預報區間</div>`;
+        : `<div class="box-meta">尚未進入 7 日官方預報區間</div>`;
 
       return `
         <a class="source-box source-box-link ${isCwaPrimary ? 'is-primary-cwa' : ''}" href="${cwaLink.url}" target="_blank" rel="noopener noreferrer">
@@ -1633,7 +1639,7 @@
       const isOmPrimary = resolved.sourceType === 'openmeteo';
       const omTempHtml = om
         ? `<div class="box-temp">${om.temp || '—'}</div>`
-        : `<div class="box-temp empty">尚無 Open-Meteo 資料</div>`;
+        : `<div class="box-temp empty">尚未進入預報期</div>`;
       const elevTxt = om && om.elevationM != null
         ? (om.calibrated ? `｜校正 ${om.elevationM}m` : `｜${om.elevationM}m`)
         : '';
@@ -1641,7 +1647,7 @@
         ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(om.wx, om.pop)}</span><span>${om.wx || '—'}</span></div>
            ${renderMetricsHtml(om)}
            <div class="box-meta">${om.granularity === 'hourly' ? '逐時' : '每日'}${om.window ? `｜${om.window}` : ''}${elevTxt}</div>`
-        : `<div class="box-meta">待 Actions 更新抓取</div>`;
+        : `<div class="box-meta">出發前 14 天自動啟動抓取</div>`;
 
       return `
         <a class="source-box source-box-link is-om ${isOmPrimary ? 'is-primary-om' : ''}" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">
@@ -1663,12 +1669,12 @@
       const isGooglePrimary = resolved.sourceType === 'google';
       const gglTempHtml = ggl
         ? `<div class="box-temp">${ggl.temp || '—'}</div>`
-        : `<div class="box-temp empty">無即時數據</div>`;
+        : `<div class="box-temp empty">尚未進入預報期</div>`;
       const gglSubHtml = ggl
         ? `<div class="box-wx"><span class="wx-icon">${pickWxIcon(ggl.wx, ggl.pop)}</span><span>${ggl.wx || '—'}</span></div>
            ${renderMetricsHtml(ggl)}
            <div class="box-meta">${ggl.granularity === 'hourly' ? '逐時' : '每日'}${ggl.window ? `｜${ggl.window}` : ''}${ggl.cached ? ' (快取)' : ''}</div>`
-        : `<div class="box-meta">點擊下方直接搜尋當日</div>`;
+        : `<div class="box-meta">出發前 10 天啟動／點擊查詢</div>`;
 
       return `
         <a class="source-box source-box-link ${isGooglePrimary ? 'is-primary-google' : ''}" href="${googleUrl}" target="_blank" rel="noopener noreferrer">
@@ -1727,7 +1733,7 @@
             const txt = ex.googleQuery && dtInfo.short ? `${ex.label} ${dtInfo.short}` : ex.label;
             return `<a class="sub-link-chip" href="${href}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>`;
           }).join('');
-          extrasHtml = `<div class="sub-links"><span>同站其他地點：</span>${chips}</div>`;
+          extrasHtml = `<div class="sub-links"><span>相關專頁：</span>${chips}</div>`;
         }
 
         card.innerHTML = `
@@ -1741,8 +1747,8 @@
                 <span class="loc-name">${st.name}</span>
                 <span class="elev-tag">${st.elevation}</span>
               </div>
-              <div class="status-line">${riskDot(res.risk)} ${res.emoji} ${res.status}</div>
-              ${res.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：CWA 尚無公開專區代碼，請點左側 CWA 專頁或參考右側 Open-Meteo 校正值</div>' : ''}
+              <div class="status-line">${riskDot(res.risk, res.sourceType)}${res.emoji} ${res.status}</div>
+              ${res.altitudeWarning ? '<div class="alt-warn-tag">⚠️ 高海拔提示：CWA 尚無公開專區代碼，請點左側 CWA 專頁或參考右側 Open-Meteo 地形／海拔校正值</div>' : ''}
             </div>
           </div>
 
@@ -1788,7 +1794,7 @@
       else customTimes[modalStop.id] = origCustom;
 
       const fmtLine = (rec) => {
-        if (!rec) return '<span style="color:var(--empty-fg);">無該時段資料</span>';
+        if (!rec) return '<span style="color:var(--empty-fg);">尚無該時段資料</span>';
         const popS = rec.pop != null ? ` · ☔${rec.pop}%` : '';
         const windS = rec.windKmh != null ? ` · 💨${Math.round(rec.windKmh)}km/h` : '';
         const winS = rec.window ? ` <span style="color:var(--muted);">(${rec.window})</span>` : '';
@@ -1876,7 +1882,6 @@
       const todayIso = getTaiwanTodayIso();
       const todayIdx = weatherData.days.findIndex(d => d.date === todayIso);
 
-      // 若同一天、同分頁內已手動切換日期後按重新整理，停留在剛檢視的日期
       try {
         const raw = sessionStorage.getItem(SS_DATE_KEY);
         if (raw) {
@@ -1888,12 +1893,10 @@
         }
       } catch (e) {}
 
-      // 行程發生中（今天就在行程日期內）：打開網頁直接跳到當天
       if (todayIdx >= 0) {
         return todayIdx;
       }
 
-      // 非行程日期：回到上次檢視日期或第一天
       const savedDate = localStorage.getItem(LS_DATE_KEY);
       if (savedDate) {
         const foundIdx = weatherData.days.findIndex(d => d.date === savedDate);
