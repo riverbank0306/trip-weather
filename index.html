@@ -1094,7 +1094,7 @@
     const LS_MODE_KEY = 'moto_weather_view_mode_v2';
     const LS_DATE_KEY = 'moto_weather_active_date';
     const SS_DATE_KEY = 'moto_weather_session_date';
-    const LS_TIMES_KEY = 'moto_weather_custom_times';
+    const LS_TIMES_KEY = 'moto_weather_custom_times_202702';
     const LS_THEME_KEY = 'moto_weather_theme';
 
     // --- 外觀主題切換（auto / light / dark）---
@@ -1301,7 +1301,6 @@
       const baseOm = st.comparison && st.comparison.openMeteo ? st.comparison.openMeteo : null;
       const baseGgl = st.comparison && st.comparison.google ? st.comparison.google : null;
 
-      // Bug 修復：未自訂時間時直接使用後端比對結果，絕不被 timeline 缺小時覆蓋
       if (!isCustom) {
         return {
           displayTime: st.time,
