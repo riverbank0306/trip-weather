@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28 23:48 CST",
+  "updatedAt": "2026-12-29 08:42 CST",
   "priorityRule": "左側一律以中央氣象署（CWA）為主；預設搭配 Open-Meteo（整點＋海拔校正），螢幕打橫自動切換三來源並列（CWA｜Open-Meteo｜Google）。",
   "sourcesStatus": {
     "cwaConfigured": true,
@@ -108,7 +108,7 @@
         },
         {
           "id": "d1_yilan",
-          "time": "06:30",
+          "time": "07:00",
           "name": "宜蘭",
           "elevation": "平地",
           "county": "宜蘭縣",
@@ -145,7 +145,7 @@
         },
         {
           "id": "d1_datong",
-          "time": "07:00",
+          "time": "07:30",
           "name": "大同鄉",
           "elevation": "蘭陽溪谷",
           "county": "宜蘭縣",
@@ -182,7 +182,7 @@
         },
         {
           "id": "d1_nanshan",
-          "time": "08:30",
+          "time": "08:00",
           "name": "南山村",
           "elevation": "1,200m",
           "county": "宜蘭縣",
@@ -529,7 +529,7 @@
         },
         {
           "id": "d3_baileng",
-          "time": "09:30",
+          "time": "10:00",
           "name": "白冷",
           "elevation": "約 620m",
           "county": "臺中市",
