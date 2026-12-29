@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-2027/02/27 - 03/01 福壽山賞櫻天氣自動更新腳本（三來源＋全日24小時時間軸・智慧預報視窗版）
+2027/02/27 - 03/01 福壽山賞櫻天氣自動更新腳本（三來源＋全日24小時時間軸・除錯強化版）
 優先順序：
   1. 中央氣象署（CWA）官方預報為主（3天逐3小時 → 1週日夜；福壽山／梨山鎖定官方育樂與農場專區）
   2. Open-Meteo 為第二順位（全日24小時逐時預報＋高海拔 elevation 降尺度校正）
-  3. Google 天氣為第三順位（10 小時冷卻＋429 等至台灣 16:00 重置保護＋僅補抓缺漏座標）
-智慧節省配額與提交機制：
-  - 依各來源實際預報天數自動啟動抓取：Open-Meteo（出發前 14 天，2/14 起）、Google（前 10 天，2/18 起）、CWA（前 7 天，2/21 起）
-  - 尚未進入預報期或行程結束後，不呼叫外部 API 且凍結 updatedAt，避免產生無意義的每小時空提交
-  - 已過期日期完整凍結歷史預報；當日已過時段若 CWA 官方區間撤下則自動保留舊紀錄
+  3. Google 天氣為第三順位（10 小時冷卻＋429 等至台灣 16:00 重置保護＋僅補抓真正新增站點）
+本次更正與除錯：
+  - 更正時間：02/27 07:00 宜蘭、07:30 大同鄉、08:00 南山村；03/01 10:00 白冷
+  - 修正 Google 10 天預報天數差一天（days_ahead <= 9，原 <= 10 會於 2/17–2/19 每小時重複補抓撞 429）
+  - 修正冷卻期補抓邏輯：僅對「先前檔案不存在的新站點」才在冷卻期補抓，避免單站缺值時每小時重試
+  - 修正行程微調時（如改時間）仍能正確刷新 updatedAt，同時在資料無變動時維持零空提交
 """
 
 from __future__ import annotations
@@ -114,7 +115,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_yilan",
-                "time": "06:30",
+                "time": "07:00",
                 "name": "宜蘭",
                 "elevation": "平地",
                 "county": "宜蘭縣",
@@ -126,7 +127,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_datong",
-                "time": "07:00",
+                "time": "07:30",
                 "name": "大同鄉",
                 "elevation": "蘭陽溪谷",
                 "county": "宜蘭縣",
@@ -138,7 +139,7 @@ ITINERARY = [
             },
             {
                 "id": "d1_nanshan",
-                "time": "08:30",
+                "time": "08:00",
                 "name": "南山村",
                 "elevation": "1,200m",
                 "elevation_m": 1200,
@@ -285,7 +286,7 @@ ITINERARY = [
             },
             {
                 "id": "d3_baileng",
-                "time": "09:30",
+                "time": "10:00",
                 "name": "白冷",
                 "elevation": "約 620m",
                 "county": "臺中市",
@@ -376,7 +377,7 @@ def http_get_text(url: str, timeout: int = 30) -> tuple[str | None, str | None, 
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "TaiwanMotoWeatherBot/2.2 (+https://pages.github.com)",
+            "User-Agent": "TaiwanMotoWeatherBot/2.3 (+https://pages.github.com)",
             "Accept": "application/json, application/xml, text/xml, */*",
         },
     )
@@ -1402,6 +1403,7 @@ def build_data() -> dict[str, Any]:
     current_trip_dates = [d["date"] for d in ITINERARY]
     baseline_by_id: dict[str, dict[str, Any]] = {}
     baseline_day_summary: dict[str, str] = {}
+    old_days_payload: list[dict[str, Any]] | None = None
     prev_updated_at: str | None = None
     prev_cwa_updated_at: str | None = None
     prev_om_updated_at: str | None = None
@@ -1416,6 +1418,7 @@ def build_data() -> dict[str, Any]:
             old_dates = [d.get("date") for d in old.get("days", [])]
             same_itinerary_in_file = old_dates == current_trip_dates
             if same_itinerary_in_file:
+                old_days_payload = old.get("days")
                 prev_updated_at = old.get("updatedAt")
                 old_st = old.get("sourcesStatus") or {}
                 prev_cwa_updated_at = old_st.get("cwaUpdatedAt")
@@ -1431,11 +1434,14 @@ def build_data() -> dict[str, Any]:
         except Exception:
             pass
 
-    # 依各氣象來源實際預報天數上限過濾有效抓取目標（未進入預報視窗或已過期都不浪費請求）
+    # 依各氣象來源實際預報天數上限過濾有效抓取目標：
+    # - CWA 一週：days_ahead <= 7（涵蓋發布緩衝）
+    # - Google 10 天：days_ahead <= 9（0..9 共 10 天，修正原 <= 10 造成提早 1 天每小時空打的 Bug）
+    # - Open-Meteo 14 天：days_ahead <= 13（0..13 共 14 天）
     cwa_active_counties: set[str] = set()
     cwa_active_rec_ids: set[str] = set()
     active_google_coord_dates: dict[tuple[float, float], set[dt.date]] = {}
-    missing_google_coord_dates: dict[tuple[float, float], set[dt.date]] = {}
+    new_stop_google_coord_dates: dict[tuple[float, float], set[dt.date]] = {}
     active_om_keys: set[tuple[float, float, int | None]] = set()
 
     for day in ITINERARY:
@@ -1448,12 +1454,13 @@ def build_data() -> dict[str, Any]:
                 cwa_active_counties.add(stop["county"])
                 for ds_id, _ in stop.get("recreation_lookups") or []:
                     cwa_active_rec_ids.add(ds_id)
-            if days_ahead <= 10:
+            if days_ahead <= 9:
                 coord = (round(stop["lat"], 4), round(stop["lon"], 4))
                 active_google_coord_dates.setdefault(coord, set()).add(d_obj)
                 old_stop = baseline_by_id.get(stop["id"])
-                if not (old_stop and (old_stop.get("comparison") or {}).get("google")):
-                    missing_google_coord_dates.setdefault(coord, set()).add(d_obj)
+                # 僅針對「剛新增的站點」或「剛跨進預報視窗的新日期」進行單點補抓
+                if old_stop is None or (old_stop.get("sourceType") == "pending"):
+                    new_stop_google_coord_dates.setdefault(coord, set()).add(d_obj)
             if days_ahead <= 13:
                 active_om_keys.add((round(stop["lat"], 4), round(stop["lon"], 4), stop.get("elevation_m")))
 
@@ -1474,8 +1481,8 @@ def build_data() -> dict[str, Any]:
         elif prev_google_quota_hit and prev_attempt_dt and prev_attempt_dt >= last_reset:
             skip_google_cooldown = True
         elif prev_ok_dt and (now_tw - prev_ok_dt).total_seconds() < cooldown_hours * 3600:
-            if missing_google_coord_dates:
-                google_target_coords = missing_google_coord_dates
+            if new_stop_google_coord_dates:
+                google_target_coords = new_stop_google_coord_dates
                 google_partial_fill = True
             else:
                 skip_google_cooldown = True
@@ -1770,8 +1777,9 @@ def build_data() -> dict[str, Any]:
     cwa_updated_at = now_str if (cwa_key and cwa_live_hits > 0) else prev_cwa_updated_at
     om_updated_at = now_str if om_live_hits > 0 else prev_om_updated_at
 
-    # 若尚未進入預報期或行程已全部結束，且舊檔已是同行程，凍結 updatedAt 以避免每小時空提交
-    if not any_source_in_window and same_itinerary_in_file and prev_updated_at:
+    # 若尚未進入預報期或行程已結束，且站點內容完全沒變動，凍結 updatedAt 以避免無意義空提交
+    days_unchanged = (old_days_payload == output_days)
+    if not any_source_in_window and same_itinerary_in_file and prev_updated_at and days_unchanged:
         effective_updated_at = prev_updated_at
     else:
         effective_updated_at = now_str
